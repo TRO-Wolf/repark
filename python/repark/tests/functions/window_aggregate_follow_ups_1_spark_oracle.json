@@ -790,6 +790,13 @@
      "filterExpr": "\"0\""
     }
    },
+   "filter_order/having_after_non_deterministic": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+    "filterExpr": "(rand(1) > 0.5)",
+    "parameters": {
+     "filterExpr": "\"(rand(1) > 0.5)\""
+    }
+   },
    "filter_order/non_deterministic": {
     "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
     "filterExpr": "rand(1)",
@@ -809,6 +816,48 @@
     "filterExpr": "(rand(1) > 0.5)",
     "parameters": {
      "filterExpr": "\"(rand(1) > 0.5)\""
+    }
+   },
+   "filter_order/non_deterministic_boolean_then_not_boolean": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x",
+    "parameters": {
+     "filterExpr": "\"x\""
+    }
+   },
+   "filter_order/non_deterministic_randn": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+    "filterExpr": "(randn(1) > 0)",
+    "parameters": {
+     "filterExpr": "\"(randn(1) > 0)\""
+    }
+   },
+   "filter_order/non_deterministic_randstr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+    "filterExpr": "randstr(3, 0)",
+    "parameters": {
+     "filterExpr": "\"randstr(3, 0)\""
+    }
+   },
+   "filter_order/non_deterministic_shuffle": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+    "filterExpr": "shuffle(a)",
+    "parameters": {
+     "filterExpr": "\"shuffle(a)\""
+    }
+   },
+   "filter_order/non_deterministic_uniform": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+    "filterExpr": "uniform(1, 10, 0)",
+    "parameters": {
+     "filterExpr": "\"uniform(1, 10, 0)\""
+    }
+   },
+   "filter_order/non_deterministic_uuid": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+    "filterExpr": "(uuid() IS NOT NULL)",
+    "parameters": {
+     "filterExpr": "\"(uuid() IS NOT NULL)\""
     }
    },
    "filter_order/outer_and_inner": {
@@ -839,11 +888,81 @@
      "filterExpr": "\"1\""
     }
    },
+   "filter_order/subquery_inside_case": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "sub",
+    "parameters": {
+     "filterExpr": "\"sub\""
+    }
+   },
+   "filter_order/subquery_inside_filter": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "sub",
+    "parameters": {
+     "filterExpr": "\"sub\""
+    }
+   },
+   "filter_order/two_windows_first_written": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "w1",
+    "parameters": {
+     "filterExpr": "\"w1\""
+    }
+   },
+   "filter_order/two_windows_partitions": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x",
+    "parameters": {
+     "filterExpr": "\"x\""
+    }
+   },
+   "filter_order/window_non_deterministic_boolean_then_not_boolean": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x",
+    "parameters": {
+     "filterExpr": "\"x\""
+    }
+   },
    "filter_order/window_over_aggregate": {
     "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
     "filterExpr": "x",
     "parameters": {
      "filterExpr": "\"x\""
+    }
+   },
+   "filter_order/window_over_aggregate_case": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CASE WHEN (count(v) > 1) THEN 1 END",
+    "parameters": {
+     "filterExpr": "\"CASE WHEN (count(v) > 1) THEN 1 END\""
+    }
+   },
+   "filter_order/window_over_aggregate_output": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "count(v)",
+    "parameters": {
+     "filterExpr": "\"count(v)\""
+    }
+   },
+   "filter_order/window_over_aggregate_output_select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "count(v)",
+    "parameters": {
+     "filterExpr": "\"count(v)\""
+    }
+   },
+   "filter_order/window_over_aggregate_output_view": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "count(v)",
+    "parameters": {
+     "filterExpr": "\"count(v)\""
+    }
+   },
+   "filter_order/window_over_group_expression": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(g + 1)",
+    "parameters": {
+     "filterExpr": "\"(g + 1)\""
     }
    },
    "filter_text/aggregate_inside/api_group": {
@@ -872,6 +991,34 @@
     "filterExpr": "max(v)",
     "parameters": {
      "filterExpr": "\"max(v)\""
+    }
+   },
+   "filter_text/binary_literal/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "X'01'",
+    "parameters": {
+     "filterExpr": "\"X'01'\""
+    }
+   },
+   "filter_text/binary_literal/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "X'01'",
+    "parameters": {
+     "filterExpr": "\"X'01'\""
+    }
+   },
+   "filter_text/binary_literal/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "X'01'",
+    "parameters": {
+     "filterExpr": "\"X'01'\""
+    }
+   },
+   "filter_text/binary_literal/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "X'01'",
+    "parameters": {
+     "filterExpr": "\"X'01'\""
     }
    },
    "filter_text/case/api_group": {
@@ -930,6 +1077,34 @@
      "filterExpr": "\"CAST(v AS STRING)\""
     }
    },
+   "filter_text/date_in_case/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CASE WHEN f THEN DATE '2024-01-01' END",
+    "parameters": {
+     "filterExpr": "\"CASE WHEN f THEN DATE '2024-01-01' END\""
+    }
+   },
+   "filter_text/date_in_case/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CASE WHEN f THEN DATE '2024-01-01' END",
+    "parameters": {
+     "filterExpr": "\"CASE WHEN f THEN DATE '2024-01-01' END\""
+    }
+   },
+   "filter_text/date_in_case/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CASE WHEN f THEN DATE '2024-01-01' END",
+    "parameters": {
+     "filterExpr": "\"CASE WHEN f THEN DATE '2024-01-01' END\""
+    }
+   },
+   "filter_text/date_in_case/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CASE WHEN f THEN DATE '2024-01-01' END",
+    "parameters": {
+     "filterExpr": "\"CASE WHEN f THEN DATE '2024-01-01' END\""
+    }
+   },
    "filter_text/date_literal/api_group": {
     "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
     "filterExpr": "DATE '2024-01-01'",
@@ -984,6 +1159,174 @@
     "filterExpr": "CAST(1.5 AS DOUBLE)",
     "parameters": {
      "filterExpr": "\"CAST(1.5 AS DOUBLE)\""
+    }
+   },
+   "filter_text/narrowing_cast/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(d AS INT)",
+    "parameters": {
+     "filterExpr": "\"CAST(d AS INT)\""
+    }
+   },
+   "filter_text/narrowing_cast/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(d AS INT)",
+    "parameters": {
+     "filterExpr": "\"CAST(d AS INT)\""
+    }
+   },
+   "filter_text/narrowing_cast/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(d AS INT)",
+    "parameters": {
+     "filterExpr": "\"CAST(d AS INT)\""
+    }
+   },
+   "filter_text/narrowing_cast/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(d AS INT)",
+    "parameters": {
+     "filterExpr": "\"CAST(d AS INT)\""
+    }
+   },
+   "filter_text/nested_cast/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(CAST(v AS STRING) AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(CAST(v AS STRING) AS DOUBLE)\""
+    }
+   },
+   "filter_text/nested_cast/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(CAST(v AS STRING) AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(CAST(v AS STRING) AS DOUBLE)\""
+    }
+   },
+   "filter_text/nested_cast/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(CAST(v AS STRING) AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(CAST(v AS STRING) AS DOUBLE)\""
+    }
+   },
+   "filter_text/nested_cast/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(CAST(v AS STRING) AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(CAST(v AS STRING) AS DOUBLE)\""
+    }
+   },
+   "filter_text/short_date_literal/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "DATE '2024-01-01'",
+    "parameters": {
+     "filterExpr": "\"DATE '2024-01-01'\""
+    }
+   },
+   "filter_text/short_date_literal/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "DATE '2024-01-01'",
+    "parameters": {
+     "filterExpr": "\"DATE '2024-01-01'\""
+    }
+   },
+   "filter_text/short_date_literal/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "DATE '2024-01-01'",
+    "parameters": {
+     "filterExpr": "\"DATE '2024-01-01'\""
+    }
+   },
+   "filter_text/short_date_literal/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "DATE '2024-01-01'",
+    "parameters": {
+     "filterExpr": "\"DATE '2024-01-01'\""
+    }
+   },
+   "filter_text/string_to_double/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(s AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(s AS DOUBLE)\""
+    }
+   },
+   "filter_text/string_to_double/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(s AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(s AS DOUBLE)\""
+    }
+   },
+   "filter_text/string_to_double/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(s AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(s AS DOUBLE)\""
+    }
+   },
+   "filter_text/string_to_double/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(s AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(s AS DOUBLE)\""
+    }
+   },
+   "filter_text/timestamp_ntz_literal/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TIMESTAMP_NTZ '2024-01-01 10:00:00'",
+    "parameters": {
+     "filterExpr": "\"TIMESTAMP_NTZ '2024-01-01 10:00:00'\""
+    }
+   },
+   "filter_text/timestamp_ntz_literal/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TIMESTAMP_NTZ '2024-01-01 10:00:00'",
+    "parameters": {
+     "filterExpr": "\"TIMESTAMP_NTZ '2024-01-01 10:00:00'\""
+    }
+   },
+   "filter_text/timestamp_ntz_literal/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TIMESTAMP_NTZ '2024-01-01 10:00:00'",
+    "parameters": {
+     "filterExpr": "\"TIMESTAMP_NTZ '2024-01-01 10:00:00'\""
+    }
+   },
+   "filter_text/timestamp_ntz_literal/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TIMESTAMP_NTZ '2024-01-01 10:00:00'",
+    "parameters": {
+     "filterExpr": "\"TIMESTAMP_NTZ '2024-01-01 10:00:00'\""
+    }
+   },
+   "filter_text/try_cast/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TRY_CAST(s AS INT)",
+    "parameters": {
+     "filterExpr": "\"TRY_CAST(s AS INT)\""
+    }
+   },
+   "filter_text/try_cast/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TRY_CAST(s AS INT)",
+    "parameters": {
+     "filterExpr": "\"TRY_CAST(s AS INT)\""
+    }
+   },
+   "filter_text/try_cast/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TRY_CAST(s AS INT)",
+    "parameters": {
+     "filterExpr": "\"TRY_CAST(s AS INT)\""
+    }
+   },
+   "filter_text/try_cast/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TRY_CAST(s AS INT)",
+    "parameters": {
+     "filterExpr": "\"TRY_CAST(s AS INT)\""
     }
    },
    "ignore_nulls/first_value/column/group": {
@@ -4081,6 +4424,13 @@
      "filterExpr": "\"0\""
     }
    },
+   "filter_order/having_after_non_deterministic": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+    "filterExpr": "(rand(1) > 0.5)",
+    "parameters": {
+     "filterExpr": "\"(rand(1) > 0.5)\""
+    }
+   },
    "filter_order/non_deterministic": {
     "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
     "filterExpr": "rand(1)",
@@ -4100,6 +4450,48 @@
     "filterExpr": "(rand(1) > 0.5)",
     "parameters": {
      "filterExpr": "\"(rand(1) > 0.5)\""
+    }
+   },
+   "filter_order/non_deterministic_boolean_then_not_boolean": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x",
+    "parameters": {
+     "filterExpr": "\"x\""
+    }
+   },
+   "filter_order/non_deterministic_randn": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+    "filterExpr": "(randn(1) > 0)",
+    "parameters": {
+     "filterExpr": "\"(randn(1) > 0)\""
+    }
+   },
+   "filter_order/non_deterministic_randstr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+    "filterExpr": "randstr(3, 0)",
+    "parameters": {
+     "filterExpr": "\"randstr(3, 0)\""
+    }
+   },
+   "filter_order/non_deterministic_shuffle": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+    "filterExpr": "shuffle(a)",
+    "parameters": {
+     "filterExpr": "\"shuffle(a)\""
+    }
+   },
+   "filter_order/non_deterministic_uniform": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+    "filterExpr": "uniform(1, 10, 0)",
+    "parameters": {
+     "filterExpr": "\"uniform(1, 10, 0)\""
+    }
+   },
+   "filter_order/non_deterministic_uuid": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC",
+    "filterExpr": "(uuid() IS NOT NULL)",
+    "parameters": {
+     "filterExpr": "\"(uuid() IS NOT NULL)\""
     }
    },
    "filter_order/outer_and_inner": {
@@ -4130,11 +4522,81 @@
      "filterExpr": "\"1\""
     }
    },
+   "filter_order/subquery_inside_case": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "sub",
+    "parameters": {
+     "filterExpr": "\"sub\""
+    }
+   },
+   "filter_order/subquery_inside_filter": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "sub",
+    "parameters": {
+     "filterExpr": "\"sub\""
+    }
+   },
+   "filter_order/two_windows_first_written": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "w1",
+    "parameters": {
+     "filterExpr": "\"w1\""
+    }
+   },
+   "filter_order/two_windows_partitions": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x",
+    "parameters": {
+     "filterExpr": "\"x\""
+    }
+   },
+   "filter_order/window_non_deterministic_boolean_then_not_boolean": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "x",
+    "parameters": {
+     "filterExpr": "\"x\""
+    }
+   },
    "filter_order/window_over_aggregate": {
     "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
     "filterExpr": "x",
     "parameters": {
      "filterExpr": "\"x\""
+    }
+   },
+   "filter_order/window_over_aggregate_case": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CASE WHEN (count(v) > 1) THEN 1 END",
+    "parameters": {
+     "filterExpr": "\"CASE WHEN (count(v) > 1) THEN 1 END\""
+    }
+   },
+   "filter_order/window_over_aggregate_output": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "count(v)",
+    "parameters": {
+     "filterExpr": "\"count(v)\""
+    }
+   },
+   "filter_order/window_over_aggregate_output_select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "count(v)",
+    "parameters": {
+     "filterExpr": "\"count(v)\""
+    }
+   },
+   "filter_order/window_over_aggregate_output_view": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "count(v)",
+    "parameters": {
+     "filterExpr": "\"count(v)\""
+    }
+   },
+   "filter_order/window_over_group_expression": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "(g + 1)",
+    "parameters": {
+     "filterExpr": "\"(g + 1)\""
     }
    },
    "filter_text/aggregate_inside/api_group": {
@@ -4163,6 +4625,34 @@
     "filterExpr": "max(v)",
     "parameters": {
      "filterExpr": "\"max(v)\""
+    }
+   },
+   "filter_text/binary_literal/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "X'01'",
+    "parameters": {
+     "filterExpr": "\"X'01'\""
+    }
+   },
+   "filter_text/binary_literal/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "X'01'",
+    "parameters": {
+     "filterExpr": "\"X'01'\""
+    }
+   },
+   "filter_text/binary_literal/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "X'01'",
+    "parameters": {
+     "filterExpr": "\"X'01'\""
+    }
+   },
+   "filter_text/binary_literal/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "X'01'",
+    "parameters": {
+     "filterExpr": "\"X'01'\""
     }
    },
    "filter_text/case/api_group": {
@@ -4221,6 +4711,34 @@
      "filterExpr": "\"CAST(v AS STRING)\""
     }
    },
+   "filter_text/date_in_case/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CASE WHEN f THEN DATE '2024-01-01' END",
+    "parameters": {
+     "filterExpr": "\"CASE WHEN f THEN DATE '2024-01-01' END\""
+    }
+   },
+   "filter_text/date_in_case/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CASE WHEN f THEN DATE '2024-01-01' END",
+    "parameters": {
+     "filterExpr": "\"CASE WHEN f THEN DATE '2024-01-01' END\""
+    }
+   },
+   "filter_text/date_in_case/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CASE WHEN f THEN DATE '2024-01-01' END",
+    "parameters": {
+     "filterExpr": "\"CASE WHEN f THEN DATE '2024-01-01' END\""
+    }
+   },
+   "filter_text/date_in_case/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CASE WHEN f THEN DATE '2024-01-01' END",
+    "parameters": {
+     "filterExpr": "\"CASE WHEN f THEN DATE '2024-01-01' END\""
+    }
+   },
    "filter_text/date_literal/api_group": {
     "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
     "filterExpr": "DATE '2024-01-01'",
@@ -4275,6 +4793,174 @@
     "filterExpr": "CAST(1.5 AS DOUBLE)",
     "parameters": {
      "filterExpr": "\"CAST(1.5 AS DOUBLE)\""
+    }
+   },
+   "filter_text/narrowing_cast/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(d AS INT)",
+    "parameters": {
+     "filterExpr": "\"CAST(d AS INT)\""
+    }
+   },
+   "filter_text/narrowing_cast/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(d AS INT)",
+    "parameters": {
+     "filterExpr": "\"CAST(d AS INT)\""
+    }
+   },
+   "filter_text/narrowing_cast/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(d AS INT)",
+    "parameters": {
+     "filterExpr": "\"CAST(d AS INT)\""
+    }
+   },
+   "filter_text/narrowing_cast/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(d AS INT)",
+    "parameters": {
+     "filterExpr": "\"CAST(d AS INT)\""
+    }
+   },
+   "filter_text/nested_cast/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(CAST(v AS STRING) AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(CAST(v AS STRING) AS DOUBLE)\""
+    }
+   },
+   "filter_text/nested_cast/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(CAST(v AS STRING) AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(CAST(v AS STRING) AS DOUBLE)\""
+    }
+   },
+   "filter_text/nested_cast/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(CAST(v AS STRING) AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(CAST(v AS STRING) AS DOUBLE)\""
+    }
+   },
+   "filter_text/nested_cast/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(CAST(v AS STRING) AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(CAST(v AS STRING) AS DOUBLE)\""
+    }
+   },
+   "filter_text/short_date_literal/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "DATE '2024-01-01'",
+    "parameters": {
+     "filterExpr": "\"DATE '2024-01-01'\""
+    }
+   },
+   "filter_text/short_date_literal/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "DATE '2024-01-01'",
+    "parameters": {
+     "filterExpr": "\"DATE '2024-01-01'\""
+    }
+   },
+   "filter_text/short_date_literal/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "DATE '2024-01-01'",
+    "parameters": {
+     "filterExpr": "\"DATE '2024-01-01'\""
+    }
+   },
+   "filter_text/short_date_literal/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "DATE '2024-01-01'",
+    "parameters": {
+     "filterExpr": "\"DATE '2024-01-01'\""
+    }
+   },
+   "filter_text/string_to_double/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(s AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(s AS DOUBLE)\""
+    }
+   },
+   "filter_text/string_to_double/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(s AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(s AS DOUBLE)\""
+    }
+   },
+   "filter_text/string_to_double/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(s AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(s AS DOUBLE)\""
+    }
+   },
+   "filter_text/string_to_double/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "CAST(s AS DOUBLE)",
+    "parameters": {
+     "filterExpr": "\"CAST(s AS DOUBLE)\""
+    }
+   },
+   "filter_text/timestamp_ntz_literal/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TIMESTAMP_NTZ '2024-01-01 10:00:00'",
+    "parameters": {
+     "filterExpr": "\"TIMESTAMP_NTZ '2024-01-01 10:00:00'\""
+    }
+   },
+   "filter_text/timestamp_ntz_literal/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TIMESTAMP_NTZ '2024-01-01 10:00:00'",
+    "parameters": {
+     "filterExpr": "\"TIMESTAMP_NTZ '2024-01-01 10:00:00'\""
+    }
+   },
+   "filter_text/timestamp_ntz_literal/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TIMESTAMP_NTZ '2024-01-01 10:00:00'",
+    "parameters": {
+     "filterExpr": "\"TIMESTAMP_NTZ '2024-01-01 10:00:00'\""
+    }
+   },
+   "filter_text/timestamp_ntz_literal/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TIMESTAMP_NTZ '2024-01-01 10:00:00'",
+    "parameters": {
+     "filterExpr": "\"TIMESTAMP_NTZ '2024-01-01 10:00:00'\""
+    }
+   },
+   "filter_text/try_cast/api_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TRY_CAST(s AS INT)",
+    "parameters": {
+     "filterExpr": "\"TRY_CAST(s AS INT)\""
+    }
+   },
+   "filter_text/try_cast/select_expr": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TRY_CAST(s AS INT)",
+    "parameters": {
+     "filterExpr": "\"TRY_CAST(s AS INT)\""
+    }
+   },
+   "filter_text/try_cast/sql_global": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TRY_CAST(s AS INT)",
+    "parameters": {
+     "filterExpr": "\"TRY_CAST(s AS INT)\""
+    }
+   },
+   "filter_text/try_cast/sql_group": {
+    "error": "AnalysisException:INVALID_AGGREGATE_FILTER.NOT_BOOLEAN",
+    "filterExpr": "TRY_CAST(s AS INT)",
+    "parameters": {
+     "filterExpr": "\"TRY_CAST(s AS INT)\""
     }
    },
    "ignore_nulls/first_value/column/group": {

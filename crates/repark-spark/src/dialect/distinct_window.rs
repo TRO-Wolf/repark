@@ -1,13 +1,17 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use datafusion::arrow::datatypes::DataType;
-use datafusion::arrow::util::display::array_value_to_string;
+use datafusion::arrow::util::display::{ArrayFormatter, FormatOptions, array_value_to_string};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
 use datafusion::common::{Column, DFSchema, DataFusionError, Result, ScalarValue};
-use datafusion::logical_expr::expr::{Case, NullTreatment, ScalarFunction, WindowFunction};
+use datafusion::logical_expr::expr::{
+    Case, Exists, InSubquery, NullTreatment, ScalarFunction, SetComparison, WindowFunction,
+};
+use datafusion::logical_expr::utils::grouping_set_to_exprlist;
 use datafusion::logical_expr::{
-    Expr, ExprSchemable, LogicalPlan, WindowFrame, WindowFrameBound, WindowFrameUnits,
+    Aggregate, Expr, ExprSchemable, LogicalPlan, WindowFrame, WindowFrameBound, WindowFrameUnits,
 };
 use datafusion::optimizer::AnalyzerRule;
 use repark_analyzer::{BoundText, Edge, FrameUnit, WindowName, WindowRefusal, WindowRules};
@@ -45,6 +49,25 @@ const SPARK_OPERATORS: &[(&str, &str)] = &[
     ("__repark_spark_int_sub__", "-"),
 ];
 
+const SPARK_CASTS: &[(&str, &str, &str)] = &[
+    ("__repark_cast_timestamp_ntz__", "CAST", "TIMESTAMP_NTZ"),
+    ("__repark_decimal_to_double__", "CAST", "DOUBLE"),
+    ("__repark_float_to_string__", "CAST", "STRING"),
+    ("__repark_narrow_to_bigint__", "CAST", "BIGINT"),
+    ("__repark_narrow_to_int__", "CAST", "INT"),
+    ("__repark_narrow_to_smallint__", "CAST", "SMALLINT"),
+    ("__repark_narrow_to_tinyint__", "CAST", "TINYINT"),
+    ("__repark_parse_java_double__", "CAST", "DOUBLE"),
+    ("__repark_parse_java_float__", "CAST", "FLOAT"),
+    ("__repark_string_to_bigint__", "CAST", "BIGINT"),
+    ("__repark_string_to_date__", "CAST", "DATE"),
+    ("__repark_string_to_int__", "CAST", "INT"),
+    ("__repark_string_to_smallint__", "CAST", "SMALLINT"),
+    ("__repark_string_to_tinyint__", "CAST", "TINYINT"),
+    ("__repark_timestamp_to_string__", "CAST", "STRING"),
+    ("__repark_try_string_to_date__", "TRY_CAST", "DATE"),
+];
+
 const SPARK_NAMES: &[(&str, &str)] = &[
     ("approx_distinct", "approx_count_distinct"),
     ("array_agg", "collect_list"),
@@ -56,7 +79,7 @@ pub(crate) struct SparkDistinctWindow;
 
 impl AnalyzerRule for SparkDistinctWindow {
     fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> Result<LogicalPlan> {
-        refuse_filters(&plan)?;
+        refuse_filters(&plan, None)?;
         plan.apply_with_subqueries(|node| {
             if let LogicalPlan::Window(window) = node {
                 for expr in &window.window_expr {
@@ -78,81 +101,250 @@ impl AnalyzerRule for SparkDistinctWindow {
     }
 }
 
-fn refuse_filters(plan: &LogicalPlan) -> Result<()> {
+const NON_DETERMINISTIC_FILTER: (&str, &str) =
+    ("NON_DETERMINISTIC", "a deterministic FILTER expression");
+
+const NOT_BOOLEAN_FILTER: (&str, &str) = ("NOT_BOOLEAN", "a FILTER expression of the BOOLEAN type");
+
+struct Found<'a> {
+    filter: &'a Expr,
+    schema: &'a DFSchema,
+    below: Option<&'a Aggregate>,
+    written: Option<&'a str>,
+}
+
+fn refuse_filters(plan: &LogicalPlan, parent: Option<&LogicalPlan>) -> Result<()> {
     for input in plan.inputs() {
-        refuse_filters(input)?;
+        refuse_filters(input, Some(plan))?;
     }
     match plan {
         LogicalPlan::Aggregate(aggregate) => {
+            let mut found = Vec::new();
             for expr in &aggregate.aggr_expr {
-                filters(expr, aggregate.input.schema())?;
+                filters_in(expr, aggregate.input.schema(), None, None, &mut found)?;
             }
+            refuse(&found, matches!(parent, Some(LogicalPlan::Filter(_))))?;
         }
-        LogicalPlan::Window(window) => {
-            for expr in &window.window_expr {
-                filters(expr, window.input.schema())?;
+        LogicalPlan::Window(_) if !matches!(parent, Some(LogicalPlan::Window(_))) => {
+            let mut found = Vec::new();
+            let mut node = plan;
+            while let LogicalPlan::Window(window) = node {
+                let below = aggregate_below(&window.input);
+                let inputs = window.input.schema().fields().len();
+                let mut own = Vec::new();
+                for (index, expr) in window.window_expr.iter().enumerate() {
+                    let written = window.schema.fields().get(inputs + index);
+                    let written = written.map(|field| field.name().as_str());
+                    filters_in(expr, window.input.schema(), below, written, &mut own)?;
+                }
+                found.splice(0..0, own);
+                node = &window.input;
             }
+            if let Some(LogicalPlan::Projection(projection)) = parent
+                && found.len() > 1
+            {
+                let order = written_order(&projection.expr)?;
+                found.sort_by_key(|found| {
+                    found
+                        .written
+                        .and_then(|name| order.get(name).copied())
+                        .unwrap_or(usize::MAX)
+                });
+            }
+            refuse(&found, false)?;
         }
         _ => {}
     }
-    plan.apply_subqueries(|subquery| refuse_filters(subquery).map(|()| TreeNodeRecursion::Continue))
-        .map(|_| ())
+    plan.apply_subqueries(|subquery| {
+        refuse_filters(subquery, None).map(|()| TreeNodeRecursion::Continue)
+    })
+    .map(|_| ())
 }
 
-fn filters(expr: &Expr, schema: &DFSchema) -> Result<()> {
+fn written_order(items: &[Expr]) -> Result<HashMap<&str, usize>> {
+    let mut order = HashMap::new();
+    for (at, item) in items.iter().enumerate() {
+        item.apply(|part| {
+            if let Expr::Column(column) = part {
+                order.entry(column.name.as_str()).or_insert(at);
+            }
+            Ok(TreeNodeRecursion::Continue)
+        })?;
+    }
+    Ok(order)
+}
+
+fn aggregate_below(plan: &LogicalPlan) -> Option<&Aggregate> {
+    match plan {
+        LogicalPlan::Aggregate(aggregate) => Some(aggregate),
+        LogicalPlan::Filter(filter) => aggregate_below(&filter.input),
+        LogicalPlan::Window(window) => aggregate_below(&window.input),
+        _ => None,
+    }
+}
+
+fn filters_in<'a>(
+    expr: &'a Expr,
+    schema: &'a DFSchema,
+    below: Option<&'a Aggregate>,
+    written: Option<&'a str>,
+    found: &mut Vec<Found<'a>>,
+) -> Result<()> {
     expr.apply(|inner| {
         let filter = match inner {
             Expr::AggregateFunction(function) => function.params.filter.as_deref(),
             Expr::WindowFunction(function) => function.params.filter.as_deref(),
             _ => None,
         };
-        let Some(filter) = filter else {
-            return Ok(TreeNodeRecursion::Continue);
-        };
-        let refused = if filter.exists(|part| {
-            Ok(matches!(part, Expr::ScalarFunction(call) if NON_DETERMINISTIC.contains(&call.name())))
-        })? {
-            ("NON_DETERMINISTIC", "a deterministic FILTER expression")
-        } else if filter.get_type(schema)? != DataType::Boolean {
-            ("NOT_BOOLEAN", "a FILTER expression of the BOOLEAN type")
-        } else {
-            return Ok(TreeNodeRecursion::Continue);
-        };
-        Err(DataFusionError::Plan(format!(
-            "[INVALID_AGGREGATE_FILTER.{}] The FILTER expression \"{}\" in an aggregate \
-             function is invalid. Expected {}. SQLSTATE: 42903",
-            refused.0,
-            filter_text(filter),
-            refused.1
-        )))
+        if let Some(filter) = filter {
+            found.push(Found {
+                filter,
+                schema,
+                below,
+                written,
+            });
+        }
+        Ok(TreeNodeRecursion::Continue)
     })
     .map(|_| ())
 }
 
+fn refuse(found: &[Found<'_>], in_order: bool) -> Result<()> {
+    let mut random = Vec::with_capacity(found.len());
+    for one in found {
+        let mut chance = false;
+        one.filter.apply(|part| {
+            match part {
+                Expr::Exists(Exists { subquery, .. })
+                | Expr::InSubquery(InSubquery { subquery, .. })
+                | Expr::SetComparison(SetComparison { subquery, .. })
+                | Expr::ScalarSubquery(subquery) => refuse_filters(&subquery.subquery, None)?,
+                Expr::ScalarFunction(call) if NON_DETERMINISTIC.contains(&call.name()) => {
+                    chance = true;
+                }
+                _ => {}
+            }
+            Ok(TreeNodeRecursion::Continue)
+        })?;
+        if chance && in_order {
+            return Err(invalid(NON_DETERMINISTIC_FILTER, one));
+        }
+        if one.filter.get_type(one.schema)? != DataType::Boolean {
+            let refused = if chance {
+                NON_DETERMINISTIC_FILTER
+            } else {
+                NOT_BOOLEAN_FILTER
+            };
+            return Err(invalid(refused, one));
+        }
+        random.push(chance);
+    }
+    match found.iter().zip(random).find(|(_, chance)| *chance) {
+        Some((one, _)) => Err(invalid(NON_DETERMINISTIC_FILTER, one)),
+        None => Ok(()),
+    }
+}
+
+fn invalid(refused: (&str, &str), found: &Found<'_>) -> DataFusionError {
+    DataFusionError::Plan(format!(
+        "[INVALID_AGGREGATE_FILTER.{}] The FILTER expression \"{}\" in an aggregate function is \
+         invalid. Expected {}. SQLSTATE: 42903",
+        refused.0,
+        filter_text(&through_aggregate(found.filter, found.schema, found.below)),
+        refused.1
+    ))
+}
+
+fn through_aggregate(filter: &Expr, schema: &DFSchema, below: Option<&Aggregate>) -> Expr {
+    let Some(aggregate) = below else {
+        return filter.clone();
+    };
+    let Ok(grouped) = grouping_set_to_exprlist(&aggregate.group_expr) else {
+        return filter.clone();
+    };
+    let outputs = aggregate.schema.fields().len();
+    let first_aggregate = outputs.saturating_sub(aggregate.aggr_expr.len());
+    let written = filter.clone().transform(|part| {
+        let found = match &part {
+            Expr::Column(column) => match schema.index_of_column(column) {
+                Ok(index) if index < grouped.len() => grouped.get(index).copied(),
+                Ok(index) if index >= first_aggregate && index < outputs => {
+                    aggregate.aggr_expr.get(index - first_aggregate)
+                }
+                _ => None,
+            },
+            _ => None,
+        };
+        Ok(match found {
+            Some(expr) => Transformed::yes(expr.clone()),
+            None => Transformed::no(part),
+        })
+    });
+    written.map_or_else(|_| filter.clone(), |done| done.data)
+}
+
 fn filter_text(expr: &Expr) -> String {
-    let (inner, field) = match expr {
-        Expr::Cast(cast) => (cast.expr.as_ref(), &cast.field),
-        Expr::TryCast(cast) => (cast.expr.as_ref(), &cast.field),
+    let (inner, field, written_as) = match expr {
+        Expr::Cast(cast) => (cast.expr.as_ref(), &cast.field, "CAST"),
+        Expr::TryCast(cast) => (cast.expr.as_ref(), &cast.field, "TRY_CAST"),
+        Expr::ScalarFunction(call) => {
+            return match (
+                SPARK_CASTS.iter().find(|(ours, ..)| *ours == call.name()),
+                call.args.as_slice(),
+            ) {
+                (Some((_, written_as, name)), [argument]) => {
+                    format!("{written_as}({} AS {name})", filter_text(argument))
+                }
+                _ => expr_text(expr),
+            };
+        }
         other => return expr_text(other),
     };
-    let written = match inner {
-        Expr::Literal(
-            ScalarValue::Utf8(Some(text))
-            | ScalarValue::Utf8View(Some(text))
-            | ScalarValue::LargeUtf8(Some(text)),
-            _,
-        ) => Some(text),
-        _ => None,
-    };
-    match (field.data_type(), written) {
-        (DataType::Date32, Some(text)) => format!("DATE '{text}'"),
-        (DataType::Timestamp(_, Some(_)), Some(text)) => format!("TIMESTAMP '{text}'"),
-        (DataType::Timestamp(_, None), Some(text)) => format!("TIMESTAMP_NTZ '{text}'"),
-        (data_type, _) => match spark_type(data_type) {
-            Some(name) => format!("CAST({} AS {name})", expr_text(inner)),
-            None => expr_text(inner),
-        },
+    if written_as == "CAST"
+        && let Some(text) = typed_literal(inner, field.data_type())
+    {
+        return text;
     }
+    match spark_type(field.data_type()) {
+        Some(name) => format!("{written_as}({} AS {name})", filter_text(inner)),
+        None => expr_text(inner),
+    }
+}
+
+fn typed_literal(inner: &Expr, data_type: &DataType) -> Option<String> {
+    let Expr::Literal(
+        ScalarValue::Utf8(Some(text))
+        | ScalarValue::Utf8View(Some(text))
+        | ScalarValue::LargeUtf8(Some(text)),
+        _,
+    ) = inner
+    else {
+        return None;
+    };
+    let keyword = match data_type {
+        DataType::Date32 => "DATE",
+        DataType::Timestamp(_, Some(_)) => "TIMESTAMP",
+        DataType::Timestamp(_, None) => "TIMESTAMP_NTZ",
+        _ => return None,
+    };
+    let value = ScalarValue::Utf8(Some(text.clone()))
+        .cast_to(data_type)
+        .ok();
+    let normal = value
+        .as_ref()
+        .and_then(spark_instant)
+        .unwrap_or_else(|| text.clone());
+    Some(format!("{keyword} '{normal}'"))
+}
+
+fn spark_instant(value: &ScalarValue) -> Option<String> {
+    let array = value.to_array().ok()?;
+    let options = FormatOptions::default()
+        .with_date_format(Some("%Y-%m-%d"))
+        .with_timestamp_format(Some("%Y-%m-%d %H:%M:%S%.f"))
+        .with_timestamp_tz_format(Some("%Y-%m-%d %H:%M:%S%.f"));
+    let formatter = ArrayFormatter::try_new(array.as_ref(), &options).ok()?;
+    formatter.value(0).try_to_string().ok()
 }
 
 fn spark_type(data_type: &DataType) -> Option<String> {
@@ -319,7 +511,8 @@ fn expr_text(expr: &Expr) -> String {
     match expr {
         Expr::Column(column) | Expr::OuterReferenceColumn(_, column) => column.name.clone(),
         Expr::Literal(value, _) => literal_text(value),
-        Expr::Cast(cast) => expr_text(&cast.expr),
+        Expr::Cast(cast) => typed_literal(&cast.expr, cast.field.data_type())
+            .unwrap_or_else(|| expr_text(&cast.expr)),
         Expr::TryCast(cast) => expr_text(&cast.expr),
         Expr::Alias(alias) => expr_text(&alias.expr),
         Expr::ScalarFunction(call) => call_text(call),
@@ -377,6 +570,12 @@ fn call_text(call: &ScalarFunction) -> String {
             ],
             [base, _],
         ) => format!("{base}.{field}"),
+        ("__repark_timestamp_ntz__", [Expr::Literal(ScalarValue::Int64(Some(micros)), _)], _) => {
+            spark_instant(&ScalarValue::TimestampMicrosecond(Some(*micros), None)).map_or_else(
+                || arguments.join(", "),
+                |text| format!("TIMESTAMP_NTZ '{text}'"),
+            )
+        }
         (internal, _, _) if internal.starts_with("__repark_") => arguments.join(", "),
         _ => format!("{name}({})", arguments.join(", ")),
     }
@@ -425,6 +624,14 @@ fn literal_text(value: &ScalarValue) -> String {
         | ScalarValue::Utf8View(Some(text))
         | ScalarValue::LargeUtf8(Some(text)) => text.clone(),
         other if other.is_null() => "NULL".to_string(),
+        ScalarValue::Binary(Some(bytes))
+        | ScalarValue::BinaryView(Some(bytes))
+        | ScalarValue::LargeBinary(Some(bytes)) => {
+            let hex = bytes
+                .iter()
+                .fold(String::new(), |hex, byte| hex + &format!("{byte:02X}"));
+            format!("X'{hex}'")
+        }
         other => other
             .to_array()
             .ok()

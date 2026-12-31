@@ -487,3 +487,218 @@ async fn a_filter_refusal_names_the_predicate_spark_names_as_spark_writes_it() {
         assert_eq!(answer(&session, sql).await, expected, "{sql}");
     }
 }
+
+#[tokio::test]
+async fn a_window_filter_over_an_aggregate_names_the_aggregate_as_spark_writes_it() {
+    let session = session();
+    session
+        .sql("CREATE TEMP VIEW tv AS SELECT g, v FROM t")
+        .await
+        .expect("view");
+    for (sql, written) in [
+        (
+            "SELECT g, sum(sum(v)) FILTER (WHERE count(v)) OVER () AS r FROM t GROUP BY g",
+            "count(v)",
+        ),
+        (
+            "SELECT g, sum(sum(v)) FILTER (WHERE count(v)) OVER () AS r FROM tv GROUP BY g",
+            "count(v)",
+        ),
+        (
+            "SELECT g, sum(count(DISTINCT v)) FILTER (WHERE count(DISTINCT v)) OVER () AS r FROM \
+             t GROUP BY g",
+            "count(DISTINCT v)",
+        ),
+        (
+            "SELECT g + 1 AS k, sum(g + 1) FILTER (WHERE g + 1) OVER () AS r FROM t GROUP BY g + 1",
+            "(g + 1)",
+        ),
+        (
+            "SELECT g, sum(count(v)) FILTER (WHERE CASE WHEN count(v) > 1 THEN 1 END) OVER () AS \
+             r FROM t GROUP BY g",
+            "CASE WHEN (count(v) > 1) THEN 1 END",
+        ),
+        (
+            "SELECT g, sum(sum(v)) FILTER (WHERE max(v)) OVER () AS r FROM t GROUP BY g HAVING \
+             count(v) > 0",
+            "max(v)",
+        ),
+        (
+            "SELECT g, sum(sum(v)) OVER (ORDER BY g) AS a, sum(sum(v)) FILTER (WHERE count(v)) \
+             OVER () AS r FROM t GROUP BY g",
+            "count(v)",
+        ),
+        (
+            "SELECT a.g, sum(count(a.v)) FILTER (WHERE count(b.v)) OVER () AS r FROM t a JOIN t b \
+             ON a.i = b.i GROUP BY a.g",
+            "count(v)",
+        ),
+    ] {
+        assert_eq!(
+            refusal(&session, sql).await,
+            filter_refusal("NOT_BOOLEAN", written),
+            "{sql}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_filter_refusal_names_the_filter_spark_resolves_first() {
+    let session = session();
+    for (sql, condition, written) in [
+        (
+            "SELECT i, sum(v) FILTER (WHERE 'w1') OVER (PARTITION BY g) AS a, sum(v) FILTER \
+             (WHERE 2) OVER (ORDER BY i) AS b FROM t",
+            "NOT_BOOLEAN",
+            "w1",
+        ),
+        (
+            "SELECT i, sum(v) FILTER (WHERE 2) OVER (ORDER BY i) AS b, sum(v) FILTER (WHERE \
+             'w1') OVER (PARTITION BY g) AS a FROM t",
+            "NOT_BOOLEAN",
+            "2",
+        ),
+        (
+            "SELECT i, sum(v) FILTER (WHERE 'x') OVER (PARTITION BY g) AS a, sum(v) FILTER \
+             (WHERE 2) OVER (PARTITION BY i) AS b FROM t",
+            "NOT_BOOLEAN",
+            "x",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE (SELECT sum(v) FILTER (WHERE 'sub') FROM t)) AS r FROM t",
+            "NOT_BOOLEAN",
+            "sub",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE CASE WHEN v IN (SELECT max(v) FILTER (WHERE 'sub') \
+             FROM t) THEN 1 END) AS r FROM t",
+            "NOT_BOOLEAN",
+            "sub",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE rand(1) > 0.5) AS b, sum(v) FILTER (WHERE 'x') AS a \
+             FROM t",
+            "NOT_BOOLEAN",
+            "x",
+        ),
+        (
+            "SELECT i, sum(v) FILTER (WHERE rand(1) > 0.5) OVER (PARTITION BY g) AS a, sum(v) \
+             FILTER (WHERE 'x') OVER (PARTITION BY g) AS b FROM t",
+            "NOT_BOOLEAN",
+            "x",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE rand(1)) AS a, sum(v) FILTER (WHERE 'x') AS b FROM t",
+            "NON_DETERMINISTIC",
+            "rand(1)",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE rand(1) > 0.5) AS a, count(v) FILTER (WHERE uuid() IS \
+             NULL) AS b FROM t",
+            "NON_DETERMINISTIC",
+            "(rand(1) > 0.5)",
+        ),
+        (
+            "SELECT g, sum(v) FILTER (WHERE rand(1) > 0.5) AS a FROM t GROUP BY g HAVING sum(v) \
+             FILTER (WHERE 'h') > 0",
+            "NON_DETERMINISTIC",
+            "(rand(1) > 0.5)",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE randn(1) > 0) AS r FROM t",
+            "NON_DETERMINISTIC",
+            "(randn(1) > 0)",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE uuid() IS NOT NULL) AS r FROM t",
+            "NON_DETERMINISTIC",
+            "(uuid() IS NOT NULL)",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE uniform(1, 10, 0)) AS r FROM t",
+            "NON_DETERMINISTIC",
+            "uniform(1, 10, 0)",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE randstr(3, 0)) AS r FROM t",
+            "NON_DETERMINISTIC",
+            "randstr(3, 0)",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE shuffle(a)) AS r FROM (SELECT v, array(v) AS a FROM t) q",
+            "NON_DETERMINISTIC",
+            "shuffle(a)",
+        ),
+    ] {
+        assert_eq!(
+            refusal(&session, sql).await,
+            filter_refusal(condition, written),
+            "{sql}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_filter_refusal_writes_casts_and_typed_literals_as_spark_does() {
+    let session = session();
+    for (predicate, written) in [
+        ("CAST(v AS INT)", "CAST(v AS INT)"),
+        ("CAST(v AS SMALLINT)", "CAST(v AS SMALLINT)"),
+        ("CAST(v AS TINYINT)", "CAST(v AS TINYINT)"),
+        ("CAST(dt AS TIMESTAMP_NTZ)", "CAST(dt AS TIMESTAMP_NTZ)"),
+        ("CAST('5' AS INT)", "CAST(5 AS INT)"),
+        (
+            "CAST(CAST(v AS STRING) AS DOUBLE)",
+            "CAST(CAST(v AS STRING) AS DOUBLE)",
+        ),
+        (
+            "CAST(CAST(v AS DOUBLE) AS STRING)",
+            "CAST(CAST(v AS DOUBLE) AS STRING)",
+        ),
+        (
+            "CAST(CAST(v AS INT) AS BIGINT)",
+            "CAST(CAST(v AS INT) AS BIGINT)",
+        ),
+        ("TRY_CAST(v AS INT)", "TRY_CAST(v AS INT)"),
+        ("X'01'", "X'01'"),
+        ("DATE '2024-1-1'", "DATE '2024-01-01'"),
+        (
+            "TIMESTAMP_NTZ '2024-01-01 10:00:00'",
+            "TIMESTAMP_NTZ '2024-01-01 10:00:00'",
+        ),
+        (
+            "CASE WHEN fl THEN DATE '2024-01-01' END",
+            "CASE WHEN fl THEN DATE '2024-01-01' END",
+        ),
+    ] {
+        let sql = format!("SELECT sum(v) FILTER (WHERE {predicate}) AS r FROM t");
+        assert_eq!(
+            refusal(&session, &sql).await,
+            filter_refusal("NOT_BOOLEAN", written),
+            "{sql}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_filter_refusal_names_no_qualifier_and_no_internal_function() {
+    let session = session();
+    for predicate in [
+        "CASE WHEN t.v IN (1, 5) THEN 1 END",
+        "CASE WHEN t.v BETWEEN 1 AND 5 THEN 1 END",
+        "CASE WHEN CAST(t.v AS STRING) LIKE '1%' THEN 1 END",
+        "CASE WHEN t.v IS DISTINCT FROM 1 THEN 1 END",
+    ] {
+        let sql = format!("SELECT sum(v) FILTER (WHERE {predicate}) AS r FROM t");
+        let text = refusal(&session, &sql).await;
+        let written = text.split('"').nth(1).expect("a quoted predicate");
+        assert!(
+            text.starts_with("[INVALID_AGGREGATE_FILTER.NOT_BOOLEAN]")
+                && written.contains('v')
+                && !written.contains("t.v")
+                && !written.contains("datafusion")
+                && !written.contains("__repark_"),
+            "{sql}: {text}"
+        );
+    }
+}
