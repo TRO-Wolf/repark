@@ -30,4 +30,25 @@
 
 **First step** (Fable's §2): measure `SET` then CTAS into an Iceberg v2 table. If the column type differs from Spark's, the rating goes to the owner. Then choose between honouring the key and refusing the `SET` loud.
 
+## Append (2026-12-31): the map of `to_timestamp` beside a DATE keeps `timestamp` in a run-time-set session
+
+Measured by the records agent (`claude-opus-5-5`) on the CI wheel of `staging` `b305724ef`, against Spark 4.1.2 live; raw outputs are outside the tree. From the draft update of the closing round of #1716, after the review of #1716 at `146db4427`
+(`review/1716-146db4427.md` in the orchestrator's plan folder) and the round's own live recordings.
+
+- `spark.sql.timestampType=TIMESTAMP_NTZ` set at run time, `s = '2024-03-10 02:30:00'`, `d = 2024-03-10`:
+  `df.select('rid', F.create_map(F.lit('k'), F.to_timestamp(F.col('s')), F.lit('j'), F.col('d')).alias('v'))`.
+
+| zone | Spark 4.1.2 | `staging` `b305724ef` |
+|---|---|---|
+| UTC | `map<string,timestamp_ntz>`; `k` 02:30, `j` 00:00 | `map<string,timestamp>`; `k` 02:30, `j` 00:00 |
+| Asia/Kolkata | `map<string,timestamp_ntz>`; `k` 02:30, `j` 00:00 | `map<string,timestamp>`; collected `k` 08:00, `j` 05:30 |
+
+- The round's counts on #1716's head: 8 map cells; 12 appends into `MAP<STRING, TIMESTAMP_NTZ>` refused
+  `[INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST]` where Spark stores 12 of 12; 36 run-time-set casts, not a
+  difference by ruling; 372 cells that `staging` refused now answering other rows (312 run-time-set, 60 built).
+  Pinned as named differences in `python/repark/tests/timestamps/test_date_timestamp_class_1_named.py`. The
+  orchestrator accepted the 8 map cells as a trade of this card on 2026-12-28; the owner may reverse it.
+- Repair, by the review's reading: type `to_timestamp`, and `TIMESTAMP` in a run-time-set session, as
+  `TIMESTAMP_NTZ` in an NTZ session.
+
 Up: [map.md](map.md).

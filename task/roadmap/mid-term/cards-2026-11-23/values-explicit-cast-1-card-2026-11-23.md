@@ -40,4 +40,17 @@ ANSI-on evaluation failures inside inline `VALUES` tables with Spark's
 `[INVALID_INLINE_TABLE.FAILED_SQL_EXPRESSION_EVALUATION]` (`SQLSTATE: 42000`) while keeping uncast store assignments
 refused. Pin both the string-to-integer and narrowing numeric `VALUES` cells in both ANSI modes.
 
+## Append (2026-12-31): a string cast to a timestamp type in `VALUES` names `CAST_INVALID_INPUT` where Spark names the inline table
+
+Measured by the records agent (`claude-opus-5-5`) on the CI wheel of `staging` `b305724ef`, against Spark 4.1.2 live; raw outputs are outside the tree. From the draft update of the records clerk (`claude-sonnet-5-5`) of 2026-12-28, after unit NG1
+(`handback/ng1.md` in the orchestrator's plan folder, "What is left").
+
+- ANSI on, `SELECT * FROM VALUES (CAST('not a time' AS TIMESTAMP)) AS t(v)`: Spark 4.1.2
+  `[INVALID_INLINE_TABLE.FAILED_SQL_EXPRESSION_EVALUATION] Invalid inline table. Failed to evaluate the SQL expression
+  "CAST(not a time AS TIMESTAMP)"`; `staging` `b305724ef` `[CAST_INVALID_INPUT] The value 'not a time' of the type
+  "STRING" cannot be cast to "TIMESTAMP" because it is malformed.` The same pair with `TIMESTAMP_NTZ`.
+- NG1's string grid: the door `VALUES` is 1,745 of 2,000 equal to Spark in each session kind; the 255 that differ per
+  kind are the ANSI-on cells with this pair of names, the same on its base.
+- Not known: whether `CAST_INVALID_INPUT` is this card's Arrow text after a rename, or a second seat.
+
 Up: [map.md](map.md).
