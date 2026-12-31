@@ -16363,7 +16363,10 @@ Shared roster pin for every heading:
   4.1.2, including `regr_sxy`'s infinity while the first column's only infinity is among the
   frame's last two rows. Spark's own order stays for `sum` and `avg` over a frame of at most 60
   rows without tied ORDER BY keys, where it gives Spark's bits, and for a frame holding a value
-  above 1e300 (a sum) or 1e150 (a moment or pair). Nothing else is read again. `min`, `max` and
+  above 1e300 (a sum) or 1e150 (a moment or pair). On the Spark door alone, a moving `corr` or
+  `regr_r2` over a frame of at most 60 rows without tied ORDER BY keys answers in Spark's order
+  where that answer lies within 16 units in the last place of the exact state's; the native door
+  answers the exact state. Nothing else is read again. `min`, `max` and
   `bit_xor` keep DataFusion's sliding loop and answer NULL once no valued row is left;
   `regr_count` answers 0 over a frame that holds no row. `corr` raises `DIVIDE_BY_ZERO` with ANSI
   on where a frame holds no spread and answers NULL with it off; the native door, which has no
@@ -16416,11 +16419,15 @@ Shared roster pin for every heading:
 
 - **repark** — On the Spark door each keeps its distinct input tuples, -0.0 and NaN folded, and feeds them to its
   kernel in sorted order (`crates/repark-functions/src/aggregate/spark_distinct.rs`); `regr_avgx` and `regr_sxx` keep x
-  alone, `regr_avgy` and `regr_syy` y alone; `nth_value(DISTINCT)` refuses with
+  alone, `regr_avgy` and `regr_syy` y alone. With a DOUBLE result, `regr_avgx`, `regr_avgy`, `regr_sxx`, `regr_syy`,
+  `var_samp`, `var_pop`, `stddev` and `stddev_pop` take Spark's own formulas over the distinct values (a mean is a sum
+  over a count, the moments Spark's update and its merge into an empty buffer), so an infinity or values near 1e300
+  answer Spark's NaN or infinity. `nth_value(DISTINCT)` refuses with
   `INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX`. `avg`, `mean` and `try_avg` with DISTINCT answer for every
   input type, alone and beside other aggregates (AVG-DISTINCT-MIXED-1). On the native door the fourteen aggregates
   whose kernels ignore DISTINCT refuse by name in GROUP BY, as in a window
-  (`crates/repark-functions/src/aggregate/native_distinct.rs`).
+  (`crates/repark-functions/src/aggregate/native_distinct.rs`), and its DataFrame API road gives every DISTINCT call of
+  these kernels back to the engine's own, so `F.expr("stddev(DISTINCT x)")` refuses where native SQL refuses.
 - **spark** — Spark 4.1.2 dedupes before the kernel; `regr_avgx`, `regr_sxx`, `regr_avgy` and `regr_syy` are
   `If(both present, one side, NULL)` replacements, so DISTINCT dedupes that side. *(oracle:
   `python/repark/tests/functions/spark_distinct_aggregates_1_spark_oracle.json`, 320 cells a mode, recorded 2026-12-30.)*
@@ -16433,11 +16440,12 @@ Shared roster pin for every heading:
 
 - **repark** — The Spark door registers a Spark `concat_ws` (`crates/repark-functions/src/string/concat_ws.rs`) and the
   DataFrame API's `F.concat_ws` builds the same kernel, so SQL, `F.expr`, `selectExpr` and the API reach one kernel;
-  over strings alone it is the engine's own. On the native door a rule gives every road the engine's own
+  over strings alone it is the engine's own. Each element of a float or double array is written as Spark's cast of it
+  to a string, Java's text (`1.0E20`, `1.0E7`, `9.0E-4`, `NaN`, `Infinity`, `-0.0`). On the native door a rule gives every road the engine's own
   `concat_ws`, so `F.expr` and `F.concat_ws` keep what native SQL answers (the array's text).
 - **spark** — Spark joins an array's elements, skips NULL elements and NULL arrays, answers `''` for a separator
   alone and NULL for a NULL separator. *(oracle: `python/repark/tests/functions/spark_concat_ws_array_1_spark_oracle.json`,
-  54 cells a mode, recorded 2026-12-31.)*
+  65 cells a mode, recorded 2026-12-31.)*
 
 ### COLLECT-IGNORE-NULLS-1 — `array_agg(DISTINCT v) IGNORE NULLS` and `collect_list(v) IGNORE NULLS` answer or refuse unlike Spark — **OPEN (the refusal waits for #1736)**
 
