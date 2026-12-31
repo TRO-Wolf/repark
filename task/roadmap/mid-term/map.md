@@ -597,5 +597,5 @@ Evaluated intakes awaiting an owner charter. A document here names its unit list
 - [cards-2026-12-18/](cards-2026-12-18/map.md) — **cards (2026-12-18):** EXISTS-OVER-AGGREGATE-1, GROUP-BY-MODIFIER-DROP-1 and TABLESAMPLE-DROP-1 (S0), three S1, three S2, three S3 and two not rated
 - [cards-2026-12-24/](cards-2026-12-24/map.md) — **cards (2026-12-24):** proposed ratings, none the owner's: JOIN-FILTER-NULL-KEYS-1 and WINDOW-LIMIT-FRAMES-1 (S1, part 1 of each fixed), three S2, four S3 and SPEC-ID-NULLABLE-1 (S4)
 - [cards-2026-12-25/](cards-2026-12-25/map.md) — **cards (2026-12-25):** proposed: 2 S1, 4 S2, 1 S3, 1 unrated.
-- [cards-2026-12-31/](cards-2026-12-31/map.md) — **cards (2026-12-31):** proposed: 1 S0, 17 S2, 11 S3, 4 S4, 1 unrated.
+- [cards-2026-12-31/](cards-2026-12-31/map.md) — **cards (2026-12-31):** proposed: 1 S0, 12 S2, 16 S3, 4 S4, 1 unrated.
 - [cards-2026-11-23/](cards-2026-11-23/map.md) — **cards (2026-11-23, not dispatched):** PARQUET-PARTITION-DISCOVERY-1 (S1), ARROW-ERROR-NUL-ABORT-1 (S2), SETOP-MIXED-TYPE-COERCION-1 (S3 proposed), VALUES-EXPLICIT-CAST-1 (S2 proposed).
