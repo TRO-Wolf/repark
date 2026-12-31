@@ -28,7 +28,10 @@ use crate::spark_string_timestamp::{
     StringCastFailure, cast_columnar_strings_to_ltz, is_string_type, rewrite_string_try_cast,
     spark_string_literal,
 };
-use crate::spark_type_planner::{is_written_keyword, is_written_ltz_cast, planned_instant_cast};
+use crate::spark_type_planner::{
+    is_written_keyword, is_written_ltz, is_written_ltz_cast, planned_instant_cast,
+    written_ltz_literal,
+};
 use crate::timestamp_type::{SparkTimestampType, spark_timestamp_type_from_options};
 
 const STAGED_FIELD: &str = "staged";
@@ -562,6 +565,7 @@ impl AnalyzerRule for SparkLtzTimestampCast {
             &|cell: Expr| {
                 cell.transform_up(|node| Ok(rewrite_cast(node, &empty, zone_ref, timestamp_type)))
                     .data()
+                    .and_then(crate::spark_type_planner::unwritten_literals)
             },
             timestamp_type.is_ntz(),
         )?;
@@ -718,6 +722,9 @@ fn rewrite_cast(
             if retyped && targeting_timestamp && !targeting_ns && is_wall_clock_cast_source(&source)
             {
                 if let Some(literal) = spark_string_literal(&cast.expr, zone) {
+                    if !timestamp_type.is_ntz() && is_written_ltz(&cast.field) {
+                        return Transformed::yes(written_ltz_literal(literal));
+                    }
                     return Transformed::yes(literal);
                 }
                 let udf = if timestamp_type.is_ntz() && !is_string_type(&source) {

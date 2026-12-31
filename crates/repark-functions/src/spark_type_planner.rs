@@ -1,12 +1,14 @@
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, TimeUnit};
 use datafusion::common::config::ConfigOptions;
+use datafusion::common::metadata::FieldMetadata;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
 use datafusion::common::{DFSchema, Result};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::planner::TypePlanner;
-use datafusion::logical_expr::{Cast, Expr, ExprSchemable, LogicalPlan, TryCast};
+use datafusion::logical_expr::{Cast, Expr, ExprSchemable, LogicalPlan, TryCast, Union};
 use datafusion::optimizer::AnalyzerRule;
 use datafusion::prelude::SessionContext;
 use datafusion::sql::sqlparser::ast::{DataType as SqlDataType, TimezoneInfo};
@@ -117,6 +119,75 @@ pub(crate) fn is_written_keyword(field: &Field) -> bool {
 pub(crate) fn is_written_field(field: &Field) -> bool {
     (field.name() == TIMESTAMP_LTZ || field.name() == WRITTEN_TIMESTAMP)
         && is_ltz_timestamp(field.data_type())
+}
+
+#[must_use]
+pub(crate) fn written_ltz_literal(literal: Expr) -> Expr {
+    match literal {
+        Expr::Literal(value, _) => Expr::Literal(
+            value,
+            Some(FieldMetadata::new(BTreeMap::from([(
+                TIMESTAMP_LTZ.to_owned(),
+                String::new(),
+            )]))),
+        ),
+        other => other,
+    }
+}
+
+pub(crate) fn is_written_ltz_mark(metadata: &FieldMetadata) -> bool {
+    metadata.inner().contains_key(TIMESTAMP_LTZ)
+}
+
+pub(crate) fn unwritten_literals(expr: Expr) -> Result<Expr> {
+    expr.transform_up(|node| {
+        Ok(match node {
+            Expr::Literal(value, Some(metadata)) if is_written_ltz_mark(&metadata) => {
+                Transformed::yes(Expr::Literal(value, None))
+            }
+            other => Transformed::no(other),
+        })
+    })
+    .data()
+}
+
+pub(crate) fn unwritten_union(plan: LogicalPlan) -> LogicalPlan {
+    let LogicalPlan::Union(Union { inputs, schema }) = plan else {
+        return plan;
+    };
+    if !schema
+        .fields()
+        .iter()
+        .any(|field| field.metadata().contains_key(TIMESTAMP_LTZ))
+    {
+        return LogicalPlan::Union(Union { inputs, schema });
+    }
+    let fields = schema
+        .iter()
+        .map(|(qualifier, field)| {
+            let mut metadata = field.metadata().clone();
+            metadata.remove(TIMESTAMP_LTZ);
+            (
+                qualifier.cloned(),
+                Arc::new(field.as_ref().clone().with_metadata(metadata)),
+            )
+        })
+        .collect::<Vec<_>>();
+    let unwritten =
+        DFSchema::new_with_metadata(fields, schema.metadata().clone()).and_then(|unwritten| {
+            unwritten.with_functional_dependencies(schema.functional_dependencies().clone())
+        });
+    match unwritten {
+        Ok(unwritten) => LogicalPlan::Union(Union {
+            inputs,
+            schema: Arc::new(unwritten),
+        }),
+        Err(_) => LogicalPlan::Union(Union { inputs, schema }),
+    }
+}
+
+pub(crate) fn is_written_ltz_literal(expr: &Expr) -> bool {
+    matches!(expr, Expr::Literal(_, Some(metadata)) if is_written_ltz_mark(metadata))
 }
 
 pub(crate) fn is_written_ltz_cast(expr: &Expr) -> bool {

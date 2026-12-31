@@ -519,7 +519,7 @@ fn session_of_kind(kind: &str, ansi: &str) -> ReparkSession {
     session
 }
 
-async fn texts(session: &ReparkSession, sql: &str) -> Vec<Option<String>> {
+pub(super) async fn texts(session: &ReparkSession, sql: &str) -> Vec<Option<String>> {
     let mut values = Vec::new();
     for batch in collected(session, sql).await {
         let column =

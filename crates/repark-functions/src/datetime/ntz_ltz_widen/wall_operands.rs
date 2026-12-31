@@ -78,14 +78,21 @@ fn operands_node(plan: LogicalPlan, strings: bool) -> Result<Transformed<Logical
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
         let kept = hoisted_between(projection, aggregate, &expr, &schema);
+        let beside = if strings {
+            fallbacks_beside_text(&expr, &schema)
+        } else {
+            Vec::new()
+        };
         let rewritten = expr.transform_down_up(
-            |node| Ok(staged(node, strings, &schema)),
+            |node| Ok(staged(node, strings, &beside, &schema)),
             |node| {
-                Ok(if kept.as_ref() == Some(&node) {
-                    Transformed::no(node)
-                } else {
-                    operand(node, strings, &schema)
-                })
+                Ok(
+                    if kept.as_ref() == Some(&node) || declined(&node, strings, &beside, &schema) {
+                        Transformed::no(node)
+                    } else {
+                        operand(node, strings, &schema)
+                    },
+                )
             },
         )?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
@@ -457,8 +464,71 @@ fn comparison_operands<'a>(
     }
 }
 
-fn staged(expr: Expr, strings: bool, schema: &DFSchema) -> Transformed<Expr> {
-    if is_staged(&expr) || holds_text(&expr, schema) || tested_apart_from_walls(&expr, schema) {
+fn is_fallback(expr: &Expr) -> bool {
+    matches!(expr, Expr::ScalarFunction(function)
+        if matches!(function.func.name(), "nvl" | "ifnull"))
+}
+
+fn results(expr: &Expr) -> Vec<&Expr> {
+    match expr {
+        Expr::Case(case) => case
+            .when_then_expr
+            .iter()
+            .map(|(_, then)| then.as_ref())
+            .chain(case.else_expr.as_deref())
+            .collect(),
+        Expr::ScalarFunction(function) => match function.func.name() {
+            "nvl2" | "if" => function.args.iter().skip(1).collect(),
+            "nvl" | "ifnull" | "coalesce" => function.args.iter().collect(),
+            _ => Vec::new(),
+        },
+        _ => Vec::new(),
+    }
+}
+
+fn yields_text(expr: &Expr, schema: &DFSchema) -> bool {
+    let expr = match expr {
+        Expr::Alias(alias) => alias.expr.as_ref(),
+        other => other,
+    };
+    let branches = results(expr);
+    if branches.is_empty() {
+        return expr
+            .get_type(schema)
+            .is_ok_and(|data_type| is_string_type(&data_type));
+    }
+    branches
+        .into_iter()
+        .any(|branch| yields_text(branch, schema))
+}
+
+fn fallbacks_beside_text(expr: &Expr, schema: &DFSchema) -> Vec<Expr> {
+    let mut beside = Vec::new();
+    let _ = expr.apply(|node| {
+        let branches = results(node);
+        if branches.iter().any(|branch| yields_text(branch, schema)) {
+            beside.extend(
+                branches
+                    .into_iter()
+                    .filter(|branch| is_fallback(branch))
+                    .cloned(),
+            );
+        }
+        Ok(TreeNodeRecursion::Continue)
+    });
+    beside
+}
+
+fn declined(expr: &Expr, strings: bool, beside: &[Expr], schema: &DFSchema) -> bool {
+    strings && (beside.contains(expr) || (is_fallback(expr) && yields_text(expr, schema)))
+}
+
+fn staged(expr: Expr, strings: bool, beside: &[Expr], schema: &DFSchema) -> Transformed<Expr> {
+    if is_staged(&expr)
+        || holds_text(&expr, schema)
+        || tested_apart_from_walls(&expr, schema)
+        || declined(&expr, strings, beside, schema)
+    {
         return Transformed::new(expr, false, TreeNodeRecursion::Jump);
     }
     let Some(operands) = comparison_operands(&expr, strings, schema) else {

@@ -7,7 +7,7 @@ use datafusion::arrow::datatypes::{
     DataType, Field, Int32Type, Int64Type, Schema, TimeUnit, TimestampMicrosecondType,
 };
 
-use super::wall_instant_shapes::{built, collected, default_kind, far_text, ids};
+use super::wall_instant_shapes::{built, collected, default_kind, far_text, ids, texts};
 
 const GAP_READ: i64 = 1_710_055_800_000_000;
 const OVERLAP_READ: i64 = 1_730_611_800_000_000;
@@ -23,6 +23,7 @@ const OVERLAP_WALL: i64 = 1_730_597_400_000_000;
 const SUMMER_WALL: i64 = 1_717_243_200_000_000;
 const OVERLAP_EARLY_READ: i64 = 1_730_611_800_000_000;
 const SUMMER_INSTANT: i64 = 1_717_257_600_000_000;
+const APRIL_INSTANT: i64 = 1_712_414_700_000_000;
 
 #[tokio::test]
 async fn every_merge_insert_clause_reads_a_wall_a_date_or_text_in_the_session_zone() {
@@ -516,4 +517,180 @@ async fn a_constant_beside_a_window_meets_a_made_key_as_a_wall_in_a_built_sessio
         found.sort_unstable();
         assert_eq!(found, vec![2, 2, 2, 2], "{sql}");
     }
+}
+
+#[tokio::test]
+async fn a_wall_beside_an_instant_of_every_spark_kind_compares_as_a_wall_outside_a_built_session() {
+    let cases = [
+        ("n = timestamp_seconds(1710055800)", vec![2]),
+        ("n <=> timestamp_seconds(1710055800)", vec![2]),
+        (
+            "n BETWEEN TIMESTAMP_LTZ '2024-03-10 02:30:00' AND TIMESTAMP_LTZ '2024-03-10 04:00:00'",
+            vec![2],
+        ),
+        ("n < TIMESTAMP_LTZ '2024-03-10 02:30:00'", vec![1]),
+        (
+            "NOT (n = to_timestamp_ltz('2024-03-10 02:30:00'))",
+            vec![1, 3, 4],
+        ),
+        (
+            "n IN (timestamp_seconds(1710055800), timestamp_seconds(1717257600))",
+            vec![1, 2, 4],
+        ),
+    ];
+    for ansi in ["false", "true"] {
+        let session = default_kind(ansi);
+        for (predicate, expected) in &cases {
+            let sql = format!("SELECT id FROM t WHERE {predicate}");
+            assert_eq!(&ids(&session, &sql).await, expected, "{ansi}: {sql}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_wall_beside_text_is_spark_text_with_ansi_off_in_default_and_built_sessions() {
+    let gap = Some("2024-03-10 02:30:00");
+    let cases = [
+        (
+            "CASE WHEN id > 2 THEN n ELSE '2024-03-10 02:30:00' END",
+            [
+                gap,
+                gap,
+                Some("2024-11-03 01:30:00"),
+                Some("2024-06-01 12:00:00"),
+            ],
+        ),
+        (
+            "nvl2(l, n, '2024-3-1')",
+            [
+                gap,
+                Some("2024-03-10 03:30:00"),
+                Some("2024-11-03 01:30:00"),
+                Some("2024-06-01 12:00:00"),
+            ],
+        ),
+        (
+            "CASE WHEN id = 1 THEN '2024-3-1' WHEN id = 2 THEN NULL ELSE n END",
+            [
+                Some("2024-3-1"),
+                None,
+                Some("2024-11-03 01:30:00"),
+                Some("2024-06-01 12:00:00"),
+            ],
+        ),
+    ];
+    for session in [default_kind("false"), built("false")] {
+        for (expr, expected) in &cases {
+            let sql = format!("SELECT id, {expr} AS v FROM t ORDER BY id");
+            for batch in collected(&session, &sql).await {
+                assert!(
+                    matches!(
+                        batch.schema().field(1).data_type(),
+                        DataType::Utf8 | DataType::Utf8View
+                    ),
+                    "{sql}: {:?}",
+                    batch.schema().field(1).data_type()
+                );
+            }
+            let expected: Vec<Option<String>> = expected
+                .iter()
+                .map(|value| value.map(str::to_string))
+                .collect();
+            assert_eq!(texts(&session, &sql).await, expected, "{sql}");
+        }
+    }
+    let sql =
+        "SELECT id, CASE WHEN id > 2 THEN n ELSE '2024-03-10 02:30:00' END AS v FROM t ORDER BY id";
+    for session in [default_kind("true"), built("true")] {
+        let mut values = Vec::new();
+        for batch in collected(&session, sql).await {
+            assert_eq!(
+                batch.schema().field(1).data_type(),
+                &DataType::Timestamp(TimeUnit::Microsecond, None),
+                "{sql}"
+            );
+            values.extend(
+                batch
+                    .column(1)
+                    .as_primitive::<TimestampMicrosecondType>()
+                    .iter(),
+            );
+        }
+        assert_eq!(
+            values,
+            vec![
+                Some(GAP_WALL),
+                Some(GAP_WALL),
+                Some(OVERLAP_WALL),
+                Some(SUMMER_WALL)
+            ],
+            "{sql}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn an_nvl_of_timestamps_beside_text_is_spark_text_with_ansi_off_in_a_built_session() {
+    let cases = [
+        (
+            "CASE WHEN id > 2 THEN nvl(timestamp_micros(1730611800000000), n) ELSE CAST(id AS STRING) END",
+            [
+                Some("1"),
+                Some("2"),
+                Some("2024-11-03 01:30:00"),
+                Some("2024-11-03 01:30:00"),
+            ],
+        ),
+        (
+            "ifnull(CASE WHEN id > 2 THEN NULL ELSE timestamp_seconds(1710055800) END, \
+             nvl2(n, CAST(NULL AS STRING), CAST(NULL AS STRING)))",
+            [
+                Some("2024-03-10 03:30:00"),
+                Some("2024-03-10 03:30:00"),
+                None,
+                None,
+            ],
+        ),
+    ];
+    let session = built("false");
+    for (expr, expected) in &cases {
+        let sql = format!("SELECT id, {expr} AS v FROM t ORDER BY id");
+        for batch in collected(&session, &sql).await {
+            assert!(
+                matches!(
+                    batch.schema().field(1).data_type(),
+                    DataType::Utf8 | DataType::Utf8View
+                ),
+                "{sql}: {:?}",
+                batch.schema().field(1).data_type()
+            );
+        }
+        let expected: Vec<Option<String>> = expected
+            .iter()
+            .map(|value| value.map(str::to_string))
+            .collect();
+        assert_eq!(texts(&session, &sql).await, expected, "{sql}");
+    }
+}
+
+#[tokio::test]
+async fn a_union_of_text_and_a_written_instant_is_an_instant_with_ansi_on_outside_a_built_session()
+{
+    let sql = "SELECT v FROM (SELECT '2024-11-03 01:30:00' AS v FROM t UNION \
+               SELECT TIMESTAMP_LTZ '2024-04-06 14:45:00 UTC' AS v FROM t) ORDER BY v";
+    let session = default_kind("true");
+    let mut values = Vec::new();
+    for batch in collected(&session, sql).await {
+        values.extend(
+            batch
+                .column(0)
+                .as_primitive::<TimestampMicrosecondType>()
+                .iter(),
+        );
+    }
+    assert_eq!(
+        values,
+        vec![Some(APRIL_INSTANT), Some(OVERLAP_READ)],
+        "{sql}"
+    );
 }

@@ -15,7 +15,9 @@ use datafusion::optimizer::AnalyzerRule;
 use crate::instant_ts::{is_ltz_timestamp, is_staged};
 use crate::spark_type_planner::is_written_field;
 use crate::timestamp_type::spark_timestamp_type_from_options;
-use wall_fold::Folds;
+use wall_fold::{
+    Folds, cast_volatile_only, holds_written_literal, instant_in_every_kind, reads_a_wall,
+};
 
 mod wall_fold;
 
@@ -29,6 +31,7 @@ struct Walls<'a> {
     schema: &'a DFSchema,
     folds: &'a Folds<'a>,
     hoisted: bool,
+    every_kind: bool,
 }
 
 #[derive(Debug, Default)]
@@ -43,7 +46,7 @@ impl AnalyzerRule for SparkNtzLtzWiden {
     fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> Result<LogicalPlan> {
         let built_ntz = spark_timestamp_type_from_options(config).is_ntz();
         let folds = Folds::new(config);
-        let mut set_operations = false;
+        let mut set_operations = !built_ntz && holds_written_literal(&plan);
         let plan = if built_ntz {
             let using = plan.transform_up_with_subqueries(wall_keys::using_output)?;
             set_operations |= using.transformed;
@@ -88,8 +91,13 @@ impl AnalyzerRule for SparkNtzLtzWiden {
         if !set_operations {
             return Ok(plan);
         }
-        plan.transform_up_with_subqueries(|node| node.recompute_schema().map(Transformed::yes))
-            .data()
+        plan.transform_up_with_subqueries(|node| {
+            let node = node.recompute_schema()?;
+            Ok(Transformed::yes(
+                crate::spark_type_planner::unwritten_union(node),
+            ))
+        })
+        .data()
     }
 
     fn name(&self) -> &'static str {
@@ -413,11 +421,14 @@ fn judged(
     if !is_ltz_timestamp(&target) || !wall.any_column_refs() {
         return None;
     }
+    if walls.every_kind && !instant_in_every_kind(other, walls.schema) {
+        return None;
+    }
     let source = made_wall_source(&wall, walls.schema)
         .filter(|_| !walls.hoisted)
         .cloned();
     let Some(value) = walls.folds.constant(other, walls.schema) else {
-        if !is_instant_constant(other, walls.schema) {
+        if walls.every_kind || !is_instant_constant(other, walls.schema) {
             return None;
         }
         return Some(wall_fold::bound_call(
@@ -465,6 +476,9 @@ fn listed_walls(in_list: &InList, walls: &Walls) -> Option<Expr> {
     let mut members: Vec<i64> = Vec::new();
     let mut own: Vec<Expr> = Vec::new();
     for member in &in_list.list {
+        if walls.every_kind && !instant_in_every_kind(member, walls.schema) {
+            return None;
+        }
         let value = walls.folds.constant(member, walls.schema)?;
         let ScalarValue::TimestampMicrosecond(Some(instant), _) = value.cast_to(&target).ok()?
         else {
@@ -540,7 +554,7 @@ fn returning_wall(
 }
 
 fn between_walls(between: &Between, walls: &Walls) -> Option<Expr> {
-    if between.expr.is_volatile() {
+    if between.expr.is_volatile() && !(walls.every_kind && cast_volatile_only(&between.expr)) {
         return None;
     }
     let walls = &Walls {
@@ -767,6 +781,16 @@ fn localize_wall(expr: Expr, walls: &Walls) -> Transformed<Expr> {
             op: Operator::Minus,
             right,
         }) => subtracted_walls(left, right, schema),
+        _ => return localize_comparison(expr, walls),
+    };
+    match localized {
+        Some(localized) => Transformed::yes(localized),
+        None => Transformed::no(expr),
+    }
+}
+
+fn localize_comparison(expr: Expr, walls: &Walls) -> Transformed<Expr> {
+    let localized = match &expr {
         Expr::BinaryExpr(BinaryExpr { left, op, right }) => compared_walls(left, *op, right, walls),
         Expr::Between(between) => between_walls(between, walls),
         Expr::InList(in_list) => listed_walls(in_list, walls),
@@ -780,6 +804,11 @@ fn localize_wall(expr: Expr, walls: &Walls) -> Transformed<Expr> {
 
 fn untagged(node: Expr, session_ntz: bool, schema: &DFSchema) -> Transformed<Expr> {
     match node {
+        Expr::Literal(value, Some(metadata))
+            if crate::spark_type_planner::is_written_ltz_mark(&metadata) =>
+        {
+            Transformed::yes(Expr::Literal(value, None))
+        }
         Expr::Cast(cast) if is_written_field(&cast.field) => {
             if !session_ntz {
                 let data_type = cast.field.data_type().clone();
@@ -830,6 +859,7 @@ fn localize_node(
     let values = matches!(plan, LogicalPlan::Values(_));
     let strips = !(built_ntz && values);
     let localizes = built_ntz && !values;
+    let unwraps = !built_ntz && !values;
     let mut schema = DFSchema::empty();
     for input in plan.inputs() {
         schema.merge(input.schema());
@@ -841,29 +871,38 @@ fn localize_node(
             schema: &schema,
             folds,
             hoisted: false,
+            every_kind: !built_ntz,
         };
-        let rewritten = expr.transform_down_up(
-            |node| shielded(node, localizes, &schema),
-            |node| {
-                if localizes && is_staged(&node) {
-                    return Ok(unstaged(node));
-                }
-                let node = if strips {
-                    untagged(node, built_ntz, &schema)
-                } else {
-                    Transformed::no(node)
-                };
-                let node = node.transform_data(|node| Ok(localize_date_trunc(node, &schema)))?;
-                let node = node.transform_data(|node| {
-                    Ok(crate::timestamp_ntz_cast::rendered_text_cast(node, &schema))
-                })?;
-                if localizes {
-                    node.transform_data(|node| Ok(localize_wall(node, &walls)))
-                } else {
-                    Ok(node)
-                }
-            },
-        )?;
+        let compared = if unwraps && reads_a_wall(&expr) {
+            expr.transform_up(|node| Ok(localize_comparison(node, &walls)))?
+        } else {
+            Transformed::no(expr)
+        };
+        let rewritten = compared.transform_data(|expr| {
+            expr.transform_down_up(
+                |node| shielded(node, localizes, &schema),
+                |node| {
+                    if localizes && is_staged(&node) {
+                        return Ok(unstaged(node));
+                    }
+                    let node = if strips {
+                        untagged(node, built_ntz, &schema)
+                    } else {
+                        Transformed::no(node)
+                    };
+                    let node =
+                        node.transform_data(|node| Ok(localize_date_trunc(node, &schema)))?;
+                    let node = node.transform_data(|node| {
+                        Ok(crate::timestamp_ntz_cast::rendered_text_cast(node, &schema))
+                    })?;
+                    if localizes {
+                        node.transform_data(|node| Ok(localize_wall(node, &walls)))
+                    } else {
+                        Ok(node)
+                    }
+                },
+            )
+        })?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
     })?;
     if transformed.transformed {

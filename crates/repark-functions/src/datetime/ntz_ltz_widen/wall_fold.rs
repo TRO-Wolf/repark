@@ -4,10 +4,10 @@ use std::sync::Arc;
 use datafusion::arrow::array::{RecordBatch, RecordBatchOptions};
 use datafusion::arrow::datatypes::{DataType, Schema};
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::tree_node::{Transformed, TreeNode};
+use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
 use datafusion::common::{DFSchema, DataFusionError, Result, ScalarValue};
 use datafusion::logical_expr::execution_props::ExecutionProps;
-use datafusion::logical_expr::expr::{Case, ScalarFunction};
+use datafusion::logical_expr::expr::{Case, Cast, ScalarFunction, TryCast};
 use datafusion::logical_expr::simplify::{ExprSimplifyResult, SimplifyContext};
 use datafusion::logical_expr::{
     BinaryExpr, ColumnarValue, Expr, ExprSchemable, LogicalPlan, Operator, ScalarFunctionArgs,
@@ -16,6 +16,7 @@ use datafusion::logical_expr::{
 use datafusion::physical_expr::create_physical_expr;
 use datafusion::physical_expr_common::datum::apply_cmp;
 
+use crate::spark_type_planner::{is_written_ltz_cast, is_written_ltz_literal};
 use crate::timestamp_ntz_cast::{TIMESTAMP_NTZ_CAST_NAME, TRY_TIMESTAMP_NTZ_CAST_NAME};
 use crate::zone_seam::{TRY_ZONE_SEAM_NAME, ZONE_SEAM_NAME};
 
@@ -31,6 +32,79 @@ const GAP_PROBES: [i64; 6] = [1, 2, 3, 6, 12, 25];
 const HOUR_MICROS: i64 = 3_600_000_000;
 const INSTANT_ZONE: &str = "UTC";
 const WALL_BOUND_NAME: &str = "__repark_wall_bound__";
+
+const EVERY_KIND_INSTANTS: [&str; 4] = [
+    "timestamp_seconds",
+    "timestamp_millis",
+    "timestamp_micros",
+    "to_timestamp_ltz",
+];
+
+pub(super) fn holds_written_literal(plan: &LogicalPlan) -> bool {
+    let mut found = false;
+    let walked = plan.apply_with_subqueries(|node| {
+        node.apply_expressions(|expr| {
+            found = expr.exists(|node| Ok(is_written_ltz_literal(node)))?;
+            Ok(if found {
+                TreeNodeRecursion::Stop
+            } else {
+                TreeNodeRecursion::Continue
+            })
+        })
+    });
+    found || walked.is_err()
+}
+
+pub(super) fn instant_in_every_kind(expr: &Expr, schema: &DFSchema) -> bool {
+    let zoned = |node: &Expr| {
+        node.get_type(schema)
+            .is_ok_and(|data_type| matches!(data_type, DataType::Timestamp(_, Some(_))))
+    };
+    !expr
+        .exists(|node| {
+            if is_written_ltz_literal(node) || is_written_ltz_cast(node) {
+                return Ok(false);
+            }
+            let source = match node {
+                Expr::ScalarFunction(function) => {
+                    !EVERY_KIND_INSTANTS.contains(&function.func.name())
+                }
+                Expr::Cast(Cast { expr: value, .. })
+                | Expr::TryCast(TryCast { expr: value, .. }) => !zoned(value),
+                Expr::Literal(..) | Expr::ScalarVariable(..) => true,
+                _ => false,
+            };
+            Ok(source && zoned(node))
+        })
+        .unwrap_or(true)
+}
+
+pub(super) fn cast_volatile_only(expr: &Expr) -> bool {
+    !expr
+        .exists(|node| {
+            Ok(matches!(node, Expr::ScalarFunction(function)
+            if function.func.signature().volatility == Volatility::Volatile
+                && !matches!(
+                    function.func.name(),
+                    crate::timestamp_ntz_cast::TIMESTAMP_NTZ_CAST_NAME
+                        | crate::timestamp_ntz_cast::TRY_TIMESTAMP_NTZ_CAST_NAME
+                )))
+        })
+        .unwrap_or(true)
+}
+
+pub(super) fn reads_a_wall(expr: &Expr) -> bool {
+    expr.exists(|node| {
+        Ok(matches!(node, Expr::ScalarFunction(function) if matches!(
+            function.func.name(),
+            crate::zone_seam::ZONE_SEAM_NAME
+                | crate::zone_seam::TRY_ZONE_SEAM_NAME
+                | "to_timestamp"
+                | "try_to_timestamp"
+        )))
+    })
+    .unwrap_or(false)
+}
 
 pub(super) fn session_calendar(name: &str) -> bool {
     SESSION_CALENDAR.contains(&name)

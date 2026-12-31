@@ -382,6 +382,7 @@ fn pushed(
                 schema: projection.input.schema().as_ref(),
                 folds,
                 hoisted: false,
+                every_kind: false,
             };
             let literal = Expr::Literal(value.clone(), None);
             let Some(predicate) = compared_walls(&expr, Operator::Eq, &literal, &walls) else {

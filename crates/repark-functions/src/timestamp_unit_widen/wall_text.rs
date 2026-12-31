@@ -1,9 +1,9 @@
-use datafusion::arrow::datatypes::DataType;
+use datafusion::arrow::datatypes::{DataType, TimeUnit};
 use datafusion::common::ScalarValue;
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
 use datafusion::common::{DFSchema, Result};
-use datafusion::logical_expr::expr::{Between, BinaryExpr, Case, InList, ScalarFunction};
+use datafusion::logical_expr::expr::{Between, BinaryExpr, Case, Cast, InList, ScalarFunction};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::{Expr, ExprSchemable, LogicalPlan, Operator};
 
@@ -62,7 +62,7 @@ fn keep_plan_walls(plan: LogicalPlan, ansi: bool) -> Result<Transformed<LogicalP
     let name_preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
-        let rewritten = expr.transform_up(|node| Ok(keep_walls(node, &schema, ansi)))?;
+        let rewritten = walls_up(expr, &schema, ansi, !ansi)?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
     })?;
     if transformed.transformed {
@@ -78,13 +78,43 @@ fn shares_a_value(expr: &Expr, ansi: bool) -> bool {
     match expr {
         Expr::ScalarFunction(function) => {
             let name = function.func.name();
-            name.eq_ignore_ascii_case("nvl2") || (ansi && name.eq_ignore_ascii_case("nullif"))
+            name.eq_ignore_ascii_case("nvl2")
+                || (ansi && name.eq_ignore_ascii_case("nullif"))
+                || (!ansi && is_fallback_name(name))
         }
         Expr::Case(_) => true,
         Expr::BinaryExpr(BinaryExpr { op, .. }) => ansi && compares(*op),
         Expr::InList(_) | Expr::Between(_) => ansi,
         _ => false,
     }
+}
+
+fn walls_up(expr: Expr, schema: &DFSchema, ansi: bool, render: bool) -> Result<Transformed<Expr>> {
+    let expr = match expr {
+        Expr::ScalarFunction(ScalarFunction { func, args })
+            if func.name().eq_ignore_ascii_case("nvl2") =>
+        {
+            let mut transformed = false;
+            let mut walled = Vec::with_capacity(args.len());
+            for (index, arg) in args.into_iter().enumerate() {
+                let arg = walls_up(arg, schema, ansi, render && index > 0)?;
+                transformed |= arg.transformed;
+                walled.push(arg.data);
+            }
+            Transformed::new_transformed(
+                Expr::ScalarFunction(ScalarFunction { func, args: walled }),
+                transformed,
+            )
+        }
+        other => other.map_children(|child| walls_up(child, schema, ansi, render))?,
+    };
+    expr.transform_data(|node| Ok(keep_walls(node, schema, ansi, render)))
+}
+
+fn is_fallback_name(name: &str) -> bool {
+    ["coalesce", "nvl", "ifnull"]
+        .iter()
+        .any(|fallback| name.eq_ignore_ascii_case(fallback))
 }
 
 const fn compares(op: Operator) -> bool {
@@ -101,14 +131,38 @@ const fn compares(op: Operator) -> bool {
     )
 }
 
-fn keep_walls(expr: Expr, schema: &DFSchema, ansi: bool) -> Transformed<Expr> {
+fn keep_walls(expr: Expr, schema: &DFSchema, ansi: bool, render: bool) -> Transformed<Expr> {
     match expr {
         Expr::ScalarFunction(ScalarFunction { func, args }) => {
             let name = func.name();
             let nvl2 = name.eq_ignore_ascii_case("nvl2");
             let nullif = ansi && name.eq_ignore_ascii_case("nullif");
+            if nvl2
+                && render
+                && let [tested, present, absent] = args.as_slice()
+                && let Some(rendered) = rendered_walls(&[present.clone(), absent.clone()], schema)
+                && let [present, absent] = rendered.as_slice()
+            {
+                return Transformed::yes(Expr::Case(Case::new(
+                    None,
+                    vec![(
+                        Box::new(tested.clone().is_not_null()),
+                        Box::new(present.clone()),
+                    )],
+                    Some(Box::new(absent.clone())),
+                )));
+            }
+            if render
+                && is_fallback_name(name)
+                && let Some(rendered) = rendered_walls(&args, schema)
+            {
+                return Transformed::yes(Expr::ScalarFunction(ScalarFunction {
+                    func,
+                    args: rendered,
+                }));
+            }
             let walled = if nvl2 {
-                texts_as_walls(args, 1, schema, session_wall_cast)
+                shared_value(args, 1, schema, render)
             } else if nullif {
                 texts_as_walls(args, 0, schema, compared_wall)
             } else {
@@ -116,7 +170,7 @@ fn keep_walls(expr: Expr, schema: &DFSchema, ansi: bool) -> Transformed<Expr> {
             };
             walled.update_data(|args| Expr::ScalarFunction(ScalarFunction { func, args }))
         }
-        Expr::Case(case) => case_walls(case, schema),
+        Expr::Case(case) => case_walls(case, schema, render),
         Expr::BinaryExpr(BinaryExpr { left, op, right }) if ansi && compares(op) => {
             texts_as_walls(vec![*left, *right], 0, schema, compared_wall).update_data(|operands| {
                 let mut operands = operands.into_iter();
@@ -171,7 +225,7 @@ fn compared_wall(text: Expr) -> Expr {
     }
 }
 
-fn case_walls(case: Case, schema: &DFSchema) -> Transformed<Expr> {
+fn case_walls(case: Case, schema: &DFSchema, render: bool) -> Transformed<Expr> {
     let Case {
         expr,
         when_then_expr,
@@ -183,7 +237,7 @@ fn case_walls(case: Case, schema: &DFSchema) -> Transformed<Expr> {
         .unzip();
     let has_else = else_expr.is_some();
     results.extend(else_expr.map(|otherwise| *otherwise));
-    texts_as_walls(results, 0, schema, session_wall_cast).update_data(|mut results| {
+    shared_value(results, 0, schema, render).update_data(|mut results| {
         let else_expr = if has_else {
             results.pop().map(Box::new)
         } else {
@@ -215,6 +269,88 @@ fn rendered_timestamps(expr: &Expr, schema: &DFSchema) -> bool {
         }),
         _ => false,
     }
+}
+
+fn shared_value(
+    operands: Vec<Expr>,
+    first: usize,
+    schema: &DFSchema,
+    render: bool,
+) -> Transformed<Vec<Expr>> {
+    if render
+        && first == 0
+        && let Some(rendered) = rendered_walls(&operands, schema)
+    {
+        return Transformed::yes(rendered);
+    }
+    texts_as_walls(operands, first, schema, session_wall_cast)
+}
+
+fn rendered_walls(operands: &[Expr], schema: &DFSchema) -> Option<Vec<Expr>> {
+    let wall = DataType::Timestamp(TimeUnit::Microsecond, None);
+    let timestamp =
+        |data_type: &DataType| data_type == &wall || crate::instant_ts::is_ltz_timestamp(data_type);
+    let mut types = Vec::with_capacity(operands.len());
+    for operand in operands {
+        let data_type = operand.get_type(schema).ok()?;
+        if is_text(&data_type)
+            && (rendered_timestamps(operand, schema) || !spark_text(operand, schema))
+        {
+            return None;
+        }
+        types.push(data_type);
+    }
+    let rendered = types.iter().all(|data_type| {
+        is_text(data_type) || timestamp(data_type) || data_type == &DataType::Null
+    });
+    if !rendered || !types.iter().any(is_text) || !types.iter().any(timestamp) {
+        return None;
+    }
+    Some(
+        operands
+            .iter()
+            .zip(&types)
+            .map(|(operand, data_type)| {
+                if timestamp(data_type) {
+                    Expr::Cast(Cast::new(Box::new(operand.clone()), DataType::Utf8))
+                } else {
+                    operand.clone()
+                }
+            })
+            .collect(),
+    )
+}
+
+fn spark_text(expr: &Expr, schema: &DFSchema) -> bool {
+    let expr = crate::timestamp_ntz_cast::unaliased(expr);
+    let operands: Vec<&Expr> = match expr {
+        Expr::Case(case) => case
+            .when_then_expr
+            .iter()
+            .map(|(_, then)| then.as_ref())
+            .chain(case.else_expr.as_deref())
+            .collect(),
+        Expr::ScalarFunction(function) if is_fallback_name(function.func.name()) => {
+            function.args.iter().collect()
+        }
+        Expr::ScalarFunction(function) if function.func.name().eq_ignore_ascii_case("nvl2") => {
+            function.args.iter().skip(1).collect()
+        }
+        _ => {
+            return expr
+                .get_type(schema)
+                .is_ok_and(|data_type| is_text(&data_type));
+        }
+    };
+    let mut text = false;
+    for operand in operands {
+        match operand.get_type(schema) {
+            Ok(DataType::Null) => {}
+            Ok(_) if spark_text(operand, schema) => text = true,
+            _ => return false,
+        }
+    }
+    text
 }
 
 fn texts_as_walls(
