@@ -636,6 +636,9 @@ async fn an_aliased_item_under_the_sort_key_rewrite_keeps_its_alias() {
     for (sql, expected) in [
         ("SELECT upper(name) AS u FROM src ORDER BY u", "u"),
         ("SELECT upper(name) AS U FROM src ORDER BY u", "U"),
+        ("SELECT upper(name) AS u FROM src ORDER BY u, id", "u"),
+        ("SELECT upper(name) AS U FROM src ORDER BY u, id", "U"),
+        ("SELECT upper(name) AS u FROM src ORDER BY upper(name)", "u"),
     ] {
         let frame = user_frame(&ctx, &catalogs, sql).await;
         assert_eq!(field_names(&frame), [expected], "{sql}");
@@ -677,7 +680,8 @@ async fn taking_the_marks_clears_them_below_the_root() {
     assert_eq!(summed.iter().map(RecordBatch::num_rows).sum::<usize>(), 1);
 }
 
-const TYPED_AS_PLANNED: [&str; 11] = [
+const TYPED_AS_PLANNED: [&str; 12] = [
+    "SELECT NAME, ID, id + 1 FROM src",
     "SELECT abs(id + 1), upper(concat(name, '1')), round(id * 2.5, 2), coalesce(id, 3) - 1 FROM src",
     "SELECT id, count(*), sum(id) + 1 FROM src GROUP BY id",
     "SELECT CASE WHEN id > 1 THEN 'big' ELSE 'small' END, CAST(id AS STRING) FROM src",
