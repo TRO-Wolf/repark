@@ -960,25 +960,38 @@ async fn a_wall_compared_with_an_instant_keeps_the_name_the_display_gives_it() {
     ctx.register_batch("walls", batch.clone()).unwrap();
     ctx.register_batch("__repark_selx_1", batch).unwrap();
     ctx.add_analyzer_rule(Arc::new(crate::spark_typed::SparkProjectionDisplay));
-    let items = "id + 1, n > l, l <= n, n != l, l = l";
-    let plain = user_frame(&ctx, &catalogs, &format!("SELECT {items} FROM walls")).await;
-    assert_eq!(
-        field_names(&plain),
-        [
-            "(id + 1)",
-            "(n > l)",
-            "(l <= n)",
-            "(NOT (n = l))",
-            "(l = l)"
-        ]
-    );
-    assert_eq!(marks(&plain), [true; 5]);
-    let sql = format!("SELECT {items} FROM __repark_selx_1");
-    let planned = planned_names(&ctx, &catalogs, &sql).await;
-    let shown = user_frame(&ctx, &catalogs, &sql).await;
-    let names = field_names(&shown);
-    assert_eq!(names[0], "(id + 1)");
-    assert_eq!(names[1..4], planned[1..4]);
-    assert_eq!(names[4], "(l = l)");
-    assert_eq!(marks(&shown), [true, false, false, false, true]);
+    let items = [
+        ("id + 1", "(id + 1)", false),
+        ("n > l", "(n > l)", true),
+        ("l <= n", "(l <= n)", true),
+        ("n != l", "(NOT (n = l))", true),
+        ("NOT (n > l)", "(NOT (n > l))", true),
+        (
+            "CASE WHEN n > l THEN 1 END",
+            "CASE WHEN (n > l) THEN 1 END",
+            true,
+        ),
+        ("coalesce(n > l, false)", "coalesce((n > l), false)", true),
+        ("n > l AND id > 0", "((n > l) AND (id > 0))", true),
+        ("l = l", "(l = l)", false),
+        ("NOT (l = l)", "(NOT (l = l))", false),
+    ];
+    let list = items.map(|(item, ..)| item).join(", ");
+    let spark = items.map(|(_, spark, _)| spark);
+    let plain = user_frame(&ctx, &catalogs, &format!("SELECT {list} FROM walls")).await;
+    assert_eq!(field_names(&plain), spark);
+    assert_eq!(marks(&plain), [true; 10]);
+    let sql = format!("SELECT {list} FROM __repark_selx_1");
+    let shown = planned_names(&ctx, &catalogs, &sql).await;
+    let frame = execute(&ctx, &catalogs, &sql).await.unwrap();
+    assert_eq!(marks(&frame), [false; 10]);
+    let names = field_names(&frame);
+    for (((item, spark, wall), shown), name) in items.iter().zip(&shown).zip(&names) {
+        if *wall {
+            assert_ne!(shown, spark, "{item}");
+            assert_eq!(name, shown, "{item}");
+        } else {
+            assert_eq!(name, spark, "{item}");
+        }
+    }
 }
