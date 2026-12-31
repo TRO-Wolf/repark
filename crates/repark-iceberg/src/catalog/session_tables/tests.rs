@@ -14,6 +14,7 @@ use iceberg::{
     TableIdent,
 };
 use tempfile::TempDir;
+use tokio::sync::Notify;
 
 use super::*;
 use crate::write::EncryptedTableRefusal;
@@ -21,15 +22,61 @@ use crate::write::EncryptedTableRefusal;
 const KEY: &str = "SEKRETKEYVAL9f3a7";
 const KEY_PROPERTY: &str = "encryption.key-id";
 
+#[derive(Debug, Default)]
+struct Gate {
+    reached: Notify,
+    open: Notify,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Hold {
+    Load,
+    Loaded,
+    Commit,
+    Result,
+}
+
 #[derive(Debug)]
 struct Counted {
     inner: Arc<dyn Catalog>,
     loads: AtomicUsize,
+    held: Mutex<Option<(Hold, Arc<Gate>)>>,
 }
 
 impl Counted {
+    fn over(inner: Arc<dyn Catalog>) -> Self {
+        Self {
+            inner,
+            loads: AtomicUsize::new(0),
+            held: Mutex::new(None),
+        }
+    }
+
     fn loads(&self) -> usize {
         self.loads.load(Ordering::SeqCst)
+    }
+
+    fn hold(&self, hold: Hold) -> Arc<Gate> {
+        let gate = Arc::new(Gate::default());
+        *locked(&self.held) = Some((hold, Arc::clone(&gate)));
+        gate
+    }
+
+    async fn pass(&self, hold: Hold) {
+        let gate = {
+            let mut slot = locked(&self.held);
+            match slot.take() {
+                Some((at, gate)) if at == hold => Some(gate),
+                other => {
+                    *slot = other;
+                    None
+                }
+            }
+        };
+        if let Some(gate) = gate {
+            gate.reached.notify_one();
+            gate.open.notified().await;
+        }
     }
 }
 
@@ -79,12 +126,18 @@ impl Catalog for Counted {
         namespace: &NamespaceIdent,
         creation: TableCreation,
     ) -> Result<Table> {
-        self.inner.create_table(namespace, creation).await
+        self.pass(Hold::Commit).await;
+        let table = self.inner.create_table(namespace, creation).await?;
+        self.pass(Hold::Result).await;
+        Ok(table)
     }
 
     async fn load_table(&self, ident: &TableIdent) -> Result<Table> {
         self.loads.fetch_add(1, Ordering::SeqCst);
-        self.inner.load_table(ident).await
+        self.pass(Hold::Load).await;
+        let table = self.inner.load_table(ident).await?;
+        self.pass(Hold::Loaded).await;
+        Ok(table)
     }
 
     async fn drop_table(&self, ident: &TableIdent) -> Result<()> {
@@ -100,11 +153,38 @@ impl Catalog for Counted {
     }
 
     async fn register_table(&self, ident: &TableIdent, location: String) -> Result<Table> {
-        self.inner.register_table(ident, location).await
+        self.pass(Hold::Commit).await;
+        let table = self.inner.register_table(ident, location).await?;
+        self.pass(Hold::Result).await;
+        Ok(table)
     }
 
     async fn update_table(&self, commit: TableCommit) -> Result<Table> {
-        self.inner.update_table(commit).await
+        self.pass(Hold::Commit).await;
+        let table = self.inner.update_table(commit).await?;
+        self.pass(Hold::Result).await;
+        Ok(table)
+    }
+
+    async fn publish_create_table(&self, table: Table) -> Result<Table> {
+        self.pass(Hold::Commit).await;
+        let table = self.inner.publish_create_table(table).await?;
+        self.pass(Hold::Result).await;
+        Ok(table)
+    }
+
+    async fn publish_replace_table(
+        &self,
+        table: Table,
+        expected_base_metadata_location: Option<String>,
+    ) -> Result<Table> {
+        self.pass(Hold::Commit).await;
+        let table = self
+            .inner
+            .publish_replace_table(table, expected_base_metadata_location)
+            .await?;
+        self.pass(Hold::Result).await;
+        Ok(table)
     }
 }
 
@@ -141,10 +221,7 @@ async fn bed_with(properties: &[(&str, &str)]) -> Bed {
             .await
             .expect("memory catalog"),
     );
-    let counted = Arc::new(Counted {
-        inner: raw,
-        loads: AtomicUsize::new(0),
-    });
+    let counted = Arc::new(Counted::over(raw));
     let namespace = NamespaceIdent::new("ns".to_string());
     counted
         .create_namespace(&namespace, HashMap::new())
@@ -390,6 +467,32 @@ async fn a_load_older_than_a_commit_does_not_put_the_older_table_back() {
     let before = tables.epoch("c", &ident());
     let committed = set_property(&bed.session, "v1").await;
     tables.observe("c", &ident(), &stale, before, false);
+    assert_eq!(
+        location(tables.current("c", &ident())),
+        committed.metadata_location().map(str::to_string)
+    );
+}
+
+#[tokio::test]
+async fn a_statement_that_kept_the_table_across_a_commit_does_not_put_the_older_table_back() {
+    let bed = bed().await;
+    let tables = tables(&bed);
+    let base = bed.session.load_table(&ident()).await.expect("load");
+    let gate = bed.counted.hold(Hold::Commit);
+    let session = Arc::clone(&bed.session);
+    let commit = tokio::spawn(async move { data_commit(session.as_ref(), &base).await });
+    gate.reached.notified().await;
+    let statement = StatementTables::new();
+    let kept = in_statement(Arc::clone(&statement), bed.session.load_table(&ident()))
+        .await
+        .expect("a load while the commit is under way");
+    gate.open.notify_one();
+    let committed = commit.await.expect("the commit");
+    let again = in_statement(statement, bed.session.load_table(&ident()))
+        .await
+        .expect("the statement's next load");
+    assert_eq!(again.metadata_location(), kept.metadata_location());
+    assert_ne!(kept.metadata_location(), committed.metadata_location());
     assert_eq!(
         location(tables.current("c", &ident())),
         committed.metadata_location().map(str::to_string)
@@ -772,3 +875,5 @@ fn a_limit_passes_the_held_conform_node_to_the_scan_below_it() {
     assert_eq!(below.len(), 1);
     assert_eq!(below[0].fetch(), Some(2));
 }
+
+mod kept;
