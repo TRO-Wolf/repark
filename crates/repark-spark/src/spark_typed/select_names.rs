@@ -7,10 +7,12 @@ use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
 use datafusion::common::{Column, Result, ScalarValue};
 use datafusion::execution::SessionState;
 use datafusion::logical_expr::expr::{
-    AggregateFunction, AggregateFunctionParams, Alias, Between, Case, Cast, InList, ScalarFunction,
+    AggregateFunction, AggregateFunctionParams, Alias, Between, BinaryExpr, Case, Cast, InList,
+    ScalarFunction,
 };
 use datafusion::logical_expr::{
-    Aggregate, AggregateUDF, Distinct, Expr, LogicalPlan, Operator, Projection, ScalarUDF,
+    Aggregate, AggregateUDF, Distinct, Expr, ExprSchemable, LogicalPlan, Operator, Projection,
+    ScalarUDF,
 };
 use datafusion::sql::sqlparser::ast::{
     Expr as SqlExpr, SelectItem, SetExpr, Statement, visit_expressions,
@@ -264,6 +266,7 @@ struct Scope<'a> {
     plan: &'a LogicalPlan,
     registry: &'a Registry<'a>,
     mark: bool,
+    shown: bool,
     typed: Option<&'a [String]>,
 }
 
@@ -466,6 +469,7 @@ fn chosen_items(projection: &Projection, naming: Naming<'_>) -> Option<Chosen> {
         plan: projection.input.as_ref(),
         registry: &registry,
         mark: naming.mark,
+        shown: super::needs_spark_display(&names[index]),
         typed: naming
             .unnamed
             .filter(|_| case_insensitive)
@@ -777,6 +781,7 @@ fn text(expr: &Expr, scope: Scope<'_>) -> Option<String> {
         },
         Expr::Alias(alias) => alias_text(alias, scope),
         Expr::Literal(scalar, _) => literal_text(scalar),
+        Expr::BinaryExpr(binary) if scope.shown && wall_beside_instant(binary, scope) => None,
         Expr::BinaryExpr(binary) => operator_text(
             binary.op,
             [part(&binary.left)?, part(&binary.right)?],
@@ -797,6 +802,28 @@ fn text(expr: &Expr, scope: Scope<'_>) -> Option<String> {
         Expr::AggregateFunction(function) => aggregate_text(function, scope),
         _ => None,
     }
+}
+
+fn wall_beside_instant(binary: &BinaryExpr, scope: Scope<'_>) -> bool {
+    let zoned = |side: &Expr| match side.get_type(scope.plan.schema()) {
+        Ok(DataType::Timestamp(_, zone)) => Some(zone.is_some()),
+        _ => None,
+    };
+    let comparison = matches!(
+        binary.op,
+        Operator::Eq
+            | Operator::NotEq
+            | Operator::Lt
+            | Operator::LtEq
+            | Operator::Gt
+            | Operator::GtEq
+            | Operator::IsDistinctFrom
+            | Operator::IsNotDistinctFrom
+    );
+    comparison
+        && zoned(&binary.left)
+            .zip(zoned(&binary.right))
+            .is_some_and(|(left, right)| left != right)
 }
 
 fn literal_text(scalar: &ScalarValue) -> Option<String> {

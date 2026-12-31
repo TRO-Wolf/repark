@@ -855,3 +855,63 @@ async fn a_root_that_analyzes_only_when_named_is_named_before_it_is_analyzed() {
     assert_eq!(marked, [false, true, true]);
     assert_eq!(seen_marked, 2);
 }
+
+#[tokio::test]
+async fn a_wall_compared_with_an_instant_keeps_the_name_the_display_gives_it() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new(
+            "n",
+            DataType::Timestamp(datafusion::arrow::datatypes::TimeUnit::Microsecond, None),
+            false,
+        ),
+        Field::new(
+            "l",
+            DataType::Timestamp(
+                datafusion::arrow::datatypes::TimeUnit::Microsecond,
+                Some("UTC".into()),
+            ),
+            false,
+        ),
+    ]));
+    let batch = RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(datafusion::arrow::array::Int32Array::from(vec![1])),
+            Arc::new(datafusion::arrow::array::TimestampMicrosecondArray::from(
+                vec![0],
+            )),
+            Arc::new(
+                datafusion::arrow::array::TimestampMicrosecondArray::from(vec![0])
+                    .with_timezone("UTC"),
+            ),
+        ],
+    )
+    .unwrap();
+    ctx.register_batch("walls", batch.clone()).unwrap();
+    ctx.register_batch("__repark_selx_1", batch).unwrap();
+    ctx.add_analyzer_rule(Arc::new(crate::spark_typed::SparkProjectionDisplay));
+    let items = "id + 1, n > l, l <= n, n != l, l = l";
+    let plain = user_frame(&ctx, &catalogs, &format!("SELECT {items} FROM walls")).await;
+    assert_eq!(
+        field_names(&plain),
+        [
+            "(id + 1)",
+            "(n > l)",
+            "(l <= n)",
+            "(NOT (n = l))",
+            "(l = l)"
+        ]
+    );
+    assert_eq!(marks(&plain), [true; 5]);
+    let sql = format!("SELECT {items} FROM __repark_selx_1");
+    let planned = planned_names(&ctx, &catalogs, &sql).await;
+    let shown = user_frame(&ctx, &catalogs, &sql).await;
+    let names = field_names(&shown);
+    assert_eq!(names[0], "(id + 1)");
+    assert_eq!(names[1..4], planned[1..4]);
+    assert_eq!(names[4], "(l = l)");
+    assert_eq!(marks(&shown), [true, false, false, false, true]);
+}
