@@ -284,9 +284,9 @@ def test_projected_keys_stars_and_unions_keep_todays_names(session: ReparkSessio
     )
     assert cols == [("id", "int")]
     cols, _ = observed(session, "SELECT count(*) FROM sc.ns.y GROUP BY s ORDER BY s")
-    assert cols == [("count(*)", "bigint")]
+    assert cols == [("count(1)", "bigint")]
     cols, _ = observed(session, "SELECT CAST(ts AS STRING) FROM sc.ns.y")
-    assert cols == [("sc.ns.y.ts", "string")]
+    assert cols == [("ts", "string")]
 
 
 def test_struct_field_key_never_binds_a_same_named_column(session: ReparkSession) -> None:

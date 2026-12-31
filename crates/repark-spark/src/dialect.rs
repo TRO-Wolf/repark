@@ -25,6 +25,7 @@ impl SqlDialect for SparkDialect {
             },
         };
         write_options.verbatim_override = cx.verbatim_override;
+        write_options.origin = cx.origin;
         crate::router::shadow::execute_said(
             cx.ctx,
             cx.catalogs,
@@ -52,6 +53,7 @@ impl SqlDialect for SparkDialect {
         write_options.overwrite_intent = cx.overwrite_intent;
         write_options.source_by_name = cx.source_by_name;
         write_options.verbatim_override = cx.verbatim_override;
+        write_options.origin = cx.origin;
         crate::router::shadow::execute_said(
             cx.ctx,
             cx.catalogs,

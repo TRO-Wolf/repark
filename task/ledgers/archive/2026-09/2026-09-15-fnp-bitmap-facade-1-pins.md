@@ -8,7 +8,7 @@ C-005: python/repark/tests/functions/test_fnp_bitmap_facade_1.py::test_or_and_ag
 C-006: python/repark/tests/functions/test_fnp_bitmap_facade_1.py::test_call_function_construct_over_bit_position_matches_fixture, python/repark/tests/functions/test_fnp_bitmap_facade_1.py::test_call_function_or_and_over_binary_match_fixture
 C-007: python/repark/tests/functions/test_fnp_bitmap_facade_1.py::test_construct_agg_float_fraction_answers_position_one, python/repark/tests/functions/test_fnp_bitmap_facade_1.py::test_construct_agg_malformed_string_raises_cast_invalid_input
 C-008: python/repark/tests/functions/test_fnp_bitmap_facade_1.py
-C-009: python/repark/tests/functions/test_fnp_bitmap_facade_1.py::test_default_name_matches_fixture_schema, python/repark/tests/functions/test_fnp_bitmap_facade_1.py::test_sql_door_qualifier_leak_is_expected_divergence
+C-009: python/repark/tests/functions/test_fnp_bitmap_facade_1.py::test_default_name_matches_fixture_schema, python/repark/tests/functions/test_fnp_bitmap_facade_1.py::test_sql_door_names_the_aggregate_without_the_view_qualifier
 C-010: python/repark/tests/functions/test_functions_split_identity.py::test_every_all_name_resolves
 C-011: python/repark/tests/functions/test_fnp_alias_1.py, python/repark/tests/functions/test_fnp_bitmap_facade_1.py
 C-012: python/repark/tests/functions/test_fnp_degrees_rust_1.py::test_answer_matches_oracle

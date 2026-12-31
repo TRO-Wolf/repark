@@ -120,12 +120,12 @@ def test_sql_range_id2_answer_cell_matches_recorded_schema_and_rows(
 def test_sql_range_id2_near_max_count_answers_rows_with_door_display_name(
     spark: ReparkSession, door: str
 ) -> None:
-    """count(*) near int64 max answers 7; the name keeps the systemic count(*) form."""
     expected = _CELLS["range_near_max_step1"]
     table = run_on_door(spark, door, expected["sql"])
     assert rows_as_lists(table) == expected["rows"]
     assert [str(field.type) for field in table.schema] == ["int64"]
-    assert [field.name for field in table.schema] == ["count(*)"]
+    named = "count(1)" if door == "facade" else "count(*)"
+    assert [field.name for field in table.schema] == [named]
 
 
 @pytest.mark.parametrize("cell_id", list(_REFUSAL_CONTRACT))

@@ -267,7 +267,7 @@ async fn exact_mixed_case_answers_under_case_sensitive() {
         "SELECT UPPER(Data), COUNT(*) FROM ice.sales.t GROUP BY Data",
     )
     .await;
-    assert_eq!(names[0], "upper(ice.sales.t.Data)".to_string());
+    assert_eq!(names[0], "upper(Data)".to_string());
     assert_eq!(
         rows,
         vec![

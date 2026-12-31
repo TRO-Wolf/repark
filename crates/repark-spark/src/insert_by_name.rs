@@ -79,14 +79,7 @@ pub(crate) async fn execute_insert_by_name(
     repark_iceberg::write::refuse_encrypted_table(&table)?;
     crate::void_type::refuse_insert_source_types(ctx, catalogs, &insert, true).await?;
     let case_sensitive = case_sensitive_insert(ctx);
-    let source_names = probe_source_names(
-        ctx,
-        catalogs,
-        source,
-        case_sensitive,
-        repark_iceberg::write::accepts_any_schema(&table),
-    )
-    .await?;
+    let source_names = probe_source_names(ctx, catalogs, source, case_sensitive, &table).await?;
     let table_display = display_table_name(&catalog_name, &table);
     source_names::refuse_underived(&table, &source_names, &table_display, case_sensitive)?;
     let evolution_plan =
@@ -380,14 +373,7 @@ pub(crate) async fn by_name_source_query(
     source: &Query,
 ) -> Result<Box<Query>> {
     let case_sensitive = case_sensitive_insert(ctx);
-    let source_names = probe_source_names(
-        ctx,
-        catalogs,
-        source,
-        case_sensitive,
-        repark_iceberg::write::accepts_any_schema(table),
-    )
-    .await?;
+    let source_names = probe_source_names(ctx, catalogs, source, case_sensitive, table).await?;
     let table_display = display_table_name(catalog_name, table);
     source_names::refuse_underived(table, &source_names, &table_display, case_sensitive)?;
     let fields = schema_fields(table);

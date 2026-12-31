@@ -32,7 +32,7 @@ def test_unaliased_one_plus_one_columns_are_not_internal_udf() -> None:
     """
     spark = _spark()
     columns = spark.sql("SELECT 1 + 1").columns
-    assert columns == ["Int64(1) + Int64(1)"]
+    assert columns == ["(1 + 1)"]
     assert all("__repark_spark_int_" not in name for name in columns)
 
 
@@ -43,7 +43,7 @@ def test_unaliased_typed_add_columns_preserve_binary_name() -> None:
     """
     spark = _spark()
     columns = spark.sql("SELECT x + 1 FROM (SELECT CAST(1 AS INT) AS x)").columns
-    assert columns == ["x + Int64(1)"]
+    assert columns == ["(x + 1)"]
     assert all("__repark_spark_int_" not in name for name in columns)
 
 

@@ -70,15 +70,14 @@ def _single_long(frame: DataFrame) -> tuple[str, int]:
 @pytest.mark.parametrize(
     ("query", "name"),
     [
-        (f"SELECT count(*) FROM {TABLE}", "count(*)"),
-        (f"SELECT count(1) FROM {TABLE}", "count(Int64(1))"),
-        (f"SELECT count(5) FROM {TABLE}", "count(Int64(5))"),
+        (f"SELECT count(*) FROM {TABLE}", "count(1)"),
+        (f"SELECT count(1) FROM {TABLE}", "count(1)"),
+        (f"SELECT count(5) FROM {TABLE}", "count(5)"),
     ],
 )
 def test_sql_count_name_type_and_value_unchanged(
     engine: ReparkSession, query: str, name: str
 ) -> None:
-    """C-004: the SQL door keeps main's column name, LongType and the row count."""
     assert _single_long(engine.sql(query)) == (name, TOTAL_ROWS)
 
 

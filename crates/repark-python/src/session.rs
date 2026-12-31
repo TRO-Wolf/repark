@@ -116,11 +116,7 @@ impl PyReparkSession {
             let mut depths = crate::deep_stack::plan_depths(df.logical_plan());
             depths.plan = depths.plan.max(self.deep_view_levels());
             depths.expression = depths.expression.max(self.deep_view_levels());
-            Ok(PyDataFrame::new_with_depths(
-                df,
-                Arc::clone(&self.runtime),
-                depths,
-            ))
+            PyDataFrame::new_marked(df, Arc::clone(&self.runtime), depths)
         })
     }
 

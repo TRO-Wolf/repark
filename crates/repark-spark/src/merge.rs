@@ -100,6 +100,7 @@ pub(crate) async fn execute_merge(
         && let Some(target) = crate::dml_target::resolve_dml_target(ctx, catalogs, name).await?
     {
         repark_iceberg::write::refuse_encrypted_table(&target.table)?;
+        stars::take_target_names(ctx, catalogs, &target.table, &source, &mut spec).await?;
     }
     let handle = catalog_handle(catalogs, &catalog_name)?;
     crate::merge_fragments::maybe_rewrite_merge_fragments(ctx, handle, &mut spec).await?;

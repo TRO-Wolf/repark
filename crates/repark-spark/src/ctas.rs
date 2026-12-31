@@ -252,7 +252,7 @@ async fn execute_ctas_query(
     };
 
     // Analyze the SELECT before writing so schema, partitioning, and rows share Spark semantics.
-    let query = spark_ast::execute_passthrough(ctx, catalogs, &ctas.query_sql).await?;
+    let query = spark_ast::execute_ctas_query(ctx, catalogs, &ctas.query_sql, options).await?;
     if matches!(mode, CtasMode::Replace) {
         crate::insert_overwrite::const_cast::refuse_constant_cast(
             ctx,

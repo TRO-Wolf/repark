@@ -285,13 +285,17 @@ async fn a_nanosecond_column_only_inside_a_subquery_holds_an_output_unlike_today
     let counted = [["count(1)", "bigint", "0", "bigint", "0"]];
     let mut found = Vec::new();
     for (sql, twin) in INSIDE {
-        let seen = record(&fx, sql).await;
-        if !held(&seen) || seen.outputs != counted {
-            found.push(listed(&seen, sql));
+        let named = sql.replacen("count(*)", "count(*) AS v", 1);
+        let answered = sql.replacen("count(*)", "count(*) AS w", 1);
+        let seen = record_beside(&fx, &named, &answered).await;
+        if !held(&seen) {
+            found.push(format!("{} beside {answered}", listed(&seen, &named)));
         }
-        let seen = record(&fx, twin).await;
-        if seen.outcome != "bound" || seen.outputs != counted {
-            found.push(listed(&seen, twin));
+        for statement in [sql, twin] {
+            let seen = record(&fx, statement).await;
+            if seen.outcome != "bound" || seen.outputs != counted {
+                found.push(listed(&seen, statement));
+            }
         }
     }
     assert!(found.is_empty(), "{}", found.join("\n"));

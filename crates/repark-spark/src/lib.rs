@@ -49,7 +49,7 @@ mod spark_typed;
 mod view_dispatch;
 pub use spark_typed::{
     FoldSparkNumericCasts, SUFFIX_LITERAL_NAME, SparkProjectionDisplay, spark_as_udf,
-    suffix_literal_udf,
+    suffix_literal_udf, take_auto_alias_marks,
 };
 mod table_props_ddl;
 mod table_props_view;

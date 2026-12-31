@@ -16,6 +16,10 @@ use datafusion::optimizer::AnalyzerRule;
 use repark_functions::decimal_cast::SPARK_NONNULL_NAME;
 use repark_functions::java_double::{java_double_text, java_float_text};
 
+pub(crate) mod select_names;
+
+pub use select_names::take_auto_alias_marks;
+
 pub const SPARK_AS_NAME: &str = "__repark_spark_as__";
 
 #[derive(Debug, Default)]

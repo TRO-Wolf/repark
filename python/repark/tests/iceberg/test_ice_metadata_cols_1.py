@@ -332,7 +332,7 @@ def test_not_projecting_deleted_still_filters(spark: Any) -> None:
     table = _seeded(spark, "t_deleted_noproj", MOR_PROPERTIES)
     assert _field_names(spark, f"SELECT id FROM {table}") == ["id"]
     assert _rows(spark, f"SELECT id FROM {table}") == [[2], [3], [4]]
-    assert _field_names(spark, f"SELECT count(*) FROM {table}") == ["count(*)"]
+    assert _field_names(spark, f"SELECT count(*) FROM {table}") == ["count(1)"]
     assert _rows(spark, f"SELECT count(*) FROM {table}") == [[3]]
 
 

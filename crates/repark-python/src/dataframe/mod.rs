@@ -94,6 +94,7 @@ pub struct PyDataFrame {
     executable: OnceLock<DataFrame>,
     rule: OnceLock<NameRule>,
     depths: PlanDepths,
+    auto_alias: Vec<String>,
 }
 
 impl Drop for PyDataFrame {
@@ -130,7 +131,19 @@ impl PyDataFrame {
             executable: OnceLock::new(),
             rule: OnceLock::new(),
             depths,
+            auto_alias: Vec::new(),
         }
+    }
+
+    pub(crate) fn new_marked(
+        df: DataFrame,
+        runtime: Arc<Runtime>,
+        depths: PlanDepths,
+    ) -> PyResult<Self> {
+        let (df, marked) = repark_spark::take_auto_alias_marks(df).map_err(datafusion_to_py_err)?;
+        let mut frame = Self::new_with_depths(df, runtime, depths);
+        frame.auto_alias = marked;
+        Ok(frame)
     }
 
     pub(crate) fn derived(&self, df: DataFrame, depths: PlanDepths) -> Self {
@@ -318,6 +331,10 @@ impl PyDataFrame {
             py.detach(|| block_on_grown_sized(&self.runtime, twin.count(), segment))
                 .map_err(datafusion_to_py_err)
         })
+    }
+
+    pub fn auto_alias_fields(&self) -> Vec<String> {
+        self.auto_alias.clone()
     }
 
     #[allow(clippy::missing_errors_doc)]

@@ -25,6 +25,7 @@ pub struct StatementWriteOptions {
     pub source_by_name: bool,
     pub verbatim_override: Option<bool>,
     pub cached_frames: bool,
+    pub origin: repark_core::StatementOrigin,
 }
 
 impl StatementWriteOptions {

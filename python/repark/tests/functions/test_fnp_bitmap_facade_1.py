@@ -509,11 +509,11 @@ def test_default_name_matches_fixture_schema(spark: ReparkSession) -> None:
     assert frame.select(F.bitmap_construct_agg("x")).columns == [expected]
 
 
-def test_sql_door_qualifier_leak_is_expected_divergence(spark: ReparkSession) -> None:
+def test_sql_door_names_the_aggregate_without_the_view_qualifier(spark: ReparkSession) -> None:
     """pins: fnp-bitmap-facade-1/R-5"""
     frame = spark.createDataFrame([(1,)], "x int")
     frame.createOrReplaceTempView("fnp_facade1_name_leak")
-    leaked = spark.sql("SELECT bitmap_construct_agg(x) FROM fnp_facade1_name_leak").columns
-    assert leaked == ["bitmap_construct_agg(datafusion.public.fnp_facade1_name_leak.x)"]
+    named = spark.sql("SELECT bitmap_construct_agg(x) FROM fnp_facade1_name_leak").columns
+    assert named == ["bitmap_construct_agg(x)"]
     expressed = frame.selectExpr("bitmap_construct_agg(x)").columns
     assert expressed == ["bitmap_construct_agg(x)"]
