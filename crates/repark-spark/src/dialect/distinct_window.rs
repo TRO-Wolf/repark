@@ -317,12 +317,11 @@ fn interval_text(months: i64, days: i64, nanos: i64) -> String {
 
 fn expr_text(expr: &Expr) -> String {
     match expr {
-        Expr::Column(column) => column.name.clone(),
+        Expr::Column(column) | Expr::OuterReferenceColumn(_, column) => column.name.clone(),
         Expr::Literal(value, _) => literal_text(value),
         Expr::Cast(cast) => expr_text(&cast.expr),
         Expr::TryCast(cast) => expr_text(&cast.expr),
         Expr::Alias(alias) => expr_text(&alias.expr),
-        Expr::OuterReferenceColumn(_, column) => column.name.clone(),
         Expr::ScalarFunction(call) => call_text(call),
         Expr::AggregateFunction(function) => {
             let name = function.func.name().to_ascii_lowercase();
