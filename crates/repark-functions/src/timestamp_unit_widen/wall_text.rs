@@ -2,10 +2,10 @@ use datafusion::arrow::datatypes::{DataType, TimeUnit};
 use datafusion::common::ScalarValue;
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
-use datafusion::common::{DFSchema, Result};
+use datafusion::common::{DFSchema, NullEquality, Result};
 use datafusion::logical_expr::expr::{Between, BinaryExpr, Case, Cast, InList, ScalarFunction};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
-use datafusion::logical_expr::{Expr, ExprSchemable, LogicalPlan, Operator};
+use datafusion::logical_expr::{Expr, ExprSchemable, Join, JoinType, LogicalPlan, Operator};
 
 use crate::ansi::spark_ansi_enabled_from_options;
 use crate::timestamp_ntz_cast::{nullable_literal, session_wall_cast};
@@ -51,6 +51,9 @@ fn keep_plan_walls(
     ansi: bool,
     render: bool,
 ) -> Result<Transformed<LogicalPlan>> {
+    if ansi && matches!(&plan, LogicalPlan::Join(join) if is_set_operation(join)) {
+        return Ok(set_operation_keys(plan));
+    }
     let mut shared = false;
     plan.apply_expressions(|expr| {
         shared = expr.exists(|node| Ok(shares_a_value(node, ansi)))?;
@@ -80,6 +83,31 @@ fn keep_plan_walls(
     } else {
         Ok(transformed)
     }
+}
+
+fn is_set_operation(join: &Join) -> bool {
+    join.null_equality == NullEquality::NullEqualsNull
+        && matches!(join.join_type, JoinType::LeftSemi | JoinType::LeftAnti)
+}
+
+fn set_operation_keys(plan: LogicalPlan) -> Transformed<LogicalPlan> {
+    let mut join = match plan {
+        LogicalPlan::Join(join) => join,
+        other => return Transformed::no(other),
+    };
+    let mut schema = DFSchema::empty();
+    schema.merge(join.left.schema());
+    schema.merge(join.right.schema());
+    let mut transformed = false;
+    for (left, right) in &mut join.on {
+        let keys = compared(vec![left.clone(), right.clone()], &schema, true);
+        if let (true, [walled_left, walled_right]) = (keys.transformed, keys.data.as_slice()) {
+            *left = walled_left.clone();
+            *right = walled_right.clone();
+            transformed = true;
+        }
+    }
+    Transformed::new_transformed(LogicalPlan::Join(join), transformed)
 }
 
 fn shares_a_value(expr: &Expr, ansi: bool) -> bool {

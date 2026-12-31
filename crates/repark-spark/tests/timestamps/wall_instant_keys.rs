@@ -1,9 +1,10 @@
 use std::sync::Arc;
 
 use datafusion::arrow::array::{
-    AsArray, BooleanArray, Date32Array, Int32Array, RecordBatch, TimestampMicrosecondArray,
+    AsArray, BooleanArray, Date32Array, Int32Array, RecordBatch, StringArray,
+    TimestampMicrosecondArray,
 };
-use datafusion::arrow::datatypes::{DataType, Date32Type, Field, Schema, TimeUnit};
+use datafusion::arrow::datatypes::{DataType, Date32Type, Field, Int32Type, Schema, TimeUnit};
 use repark_core::ReparkSession;
 use repark_functions::timestamp_type::SPARK_SQL_TIMESTAMP_TYPE_KEY;
 use repark_spark::{SparkDialect, SparkExtension};
@@ -15,6 +16,10 @@ const MAY_31: i32 = 19_874;
 const TEHRAN_SKIPPED_HOUR: i64 = 1_616_358_600_000_000;
 const TEHRAN_SECOND_HOUR: i64 = 1_616_362_200_000_000;
 const TEHRAN_SPRING_DAY: i32 = 18_708;
+const YEAR_ONE_INSTANT: i64 = -62_135_510_400_000_000;
+const YEAR_ONE_WALL: i64 = -62_135_528_162_000_000;
+const SUMMER_INSTANT: i64 = 1_717_257_600_000_000;
+const SUMMER_WALL: i64 = 1_717_243_200_000_000;
 
 fn flags(batches: &[RecordBatch]) -> Vec<Option<bool>> {
     let mut flags = Vec::new();
@@ -241,6 +246,144 @@ async fn a_between_of_a_wall_made_from_an_instant_and_a_date_compares_the_date_h
         assert_eq!(
             batches.iter().map(RecordBatch::num_rows).sum::<usize>(),
             2,
+            "{ansi}"
+        );
+    }
+}
+
+fn first_texts(batches: &[RecordBatch]) -> Vec<Option<String>> {
+    let mut values = Vec::new();
+    for batch in batches {
+        let column =
+            datafusion::arrow::compute::cast(batch.column(0), &DataType::Utf8).expect("text");
+        values.extend(
+            column
+                .as_string::<i32>()
+                .iter()
+                .map(|value| value.map(str::to_string)),
+        );
+    }
+    values
+}
+
+fn id_pairs(batches: &[RecordBatch]) -> Vec<(Option<i32>, Option<i32>)> {
+    let mut pairs = Vec::new();
+    for batch in batches {
+        let left = batch.column(0).as_primitive::<Int32Type>();
+        let right = batch.column(1).as_primitive::<Int32Type>();
+        pairs.extend(left.iter().zip(right.iter()));
+    }
+    pairs
+}
+
+#[tokio::test]
+async fn a_set_operation_of_a_wall_and_text_reads_the_text_as_a_wall_with_ansi_on() {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("s", DataType::Utf8, true),
+    ]));
+    let wall = "TRY_CAST('2024-06-01 12:00:00.123456789' AS TIMESTAMP_NTZ)";
+    let intersect = format!(
+        "SELECT id % 2 AS g, {wall} AS c0 FROM t INTERSECT SELECT id % 2 AS g, s AS c0 FROM x"
+    );
+    for session in [default_kind("true"), built("true")] {
+        let batch = RecordBatch::try_new(
+            Arc::clone(&schema),
+            vec![
+                Arc::new(Int32Array::from(vec![1, 2, 3])),
+                Arc::new(StringArray::from(vec![
+                    "2024-11-03 02:00",
+                    "2024-06-01 12:00:00.123456",
+                    "2024-03-10 02:30:00",
+                ])),
+            ],
+        )
+        .expect("texts");
+        session
+            .context()
+            .register_batch("x", batch)
+            .expect("register");
+        let sql = format!("SELECT g, CAST(c0 AS STRING) AS c0 FROM ({intersect}) ORDER BY g");
+        assert_eq!(ids(&session, &sql).await, vec![0], "{sql}");
+        assert_eq!(
+            texts(&session, &sql).await,
+            vec![Some("2024-06-01 12:00:00.123456".to_string())],
+            "{sql}"
+        );
+        let sql = format!(
+            "SELECT g, CAST(c0 AS STRING) AS c0 FROM ({intersect}) \
+             WHERE c0 <= '1969-12-31 23:59:59.999999'"
+        );
+        assert_eq!(
+            collected(&session, &sql)
+                .await
+                .iter()
+                .map(RecordBatch::num_rows)
+                .sum::<usize>(),
+            0,
+            "{sql}"
+        );
+        let sql = "SELECT CAST(c0 AS STRING) AS c0 FROM \
+                   (SELECT n AS c0 FROM t EXCEPT SELECT s AS c0 FROM x) ORDER BY c0";
+        assert_eq!(
+            first_texts(&collected(&session, sql).await),
+            [
+                "2024-03-10 03:30:00",
+                "2024-06-01 12:00:00",
+                "2024-11-03 01:30:00"
+            ]
+            .map(|text| Some(text.to_string()))
+            .to_vec(),
+            "{sql}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_year_one_key_beside_a_nullif_with_a_date_compares_in_microseconds_when_built() {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new(
+            "l",
+            DataType::Timestamp(TimeUnit::Microsecond, Some("UTC".into())),
+            false,
+        ),
+        Field::new("n", DataType::Timestamp(TimeUnit::Microsecond, None), false),
+    ]));
+    for ansi in ["false", "true"] {
+        let session = built(ansi);
+        let batch = RecordBatch::try_new(
+            Arc::clone(&schema),
+            vec![
+                Arc::new(Int32Array::from(vec![1, 2])),
+                Arc::new(
+                    TimestampMicrosecondArray::from(vec![YEAR_ONE_INSTANT, SUMMER_INSTANT])
+                        .with_timezone("UTC"),
+                ),
+                Arc::new(TimestampMicrosecondArray::from(vec![
+                    YEAR_ONE_WALL,
+                    SUMMER_WALL,
+                ])),
+            ],
+        )
+        .expect("year one");
+        session
+            .context()
+            .register_batch("y", batch)
+            .expect("register");
+        let sql = "SELECT a.id, b.id AS bid FROM y a RIGHT JOIN y b \
+                   ON a.l = nullif(b.n, DATE '2024-11-03') \
+                   AND CAST(a.l AS TIMESTAMP_NTZ) BETWEEN a.l AND '0001-12-31 00:00:00' ORDER BY bid";
+        assert_eq!(
+            id_pairs(&collected(&session, sql).await),
+            vec![(Some(1), Some(1)), (None, Some(2))],
+            "{ansi}"
+        );
+        let sql = "SELECT a.id, b.id AS bid FROM y a JOIN y b \
+                   ON a.l = nullif(b.n, DATE '2024-11-03') ORDER BY a.id";
+        assert_eq!(
+            id_pairs(&collected(&session, sql).await),
+            vec![(Some(1), Some(1)), (Some(2), Some(2))],
             "{ansi}"
         );
     }

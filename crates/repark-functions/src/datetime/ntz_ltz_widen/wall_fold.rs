@@ -2,7 +2,7 @@ use std::cell::OnceCell;
 use std::sync::Arc;
 
 use datafusion::arrow::array::{RecordBatch, RecordBatchOptions};
-use datafusion::arrow::datatypes::{DataType, Schema};
+use datafusion::arrow::datatypes::{DataType, Schema, TimeUnit};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
 use datafusion::common::{DFSchema, DataFusionError, Result, ScalarValue};
@@ -108,6 +108,65 @@ pub(super) fn reads_a_wall(expr: &Expr) -> bool {
 
 pub(super) fn session_calendar(name: &str) -> bool {
     SESSION_CALENDAR.contains(&name)
+}
+
+pub(super) fn unwound_comparison(
+    left: &Expr,
+    op: Operator,
+    right: &Expr,
+    walls: &super::Walls,
+) -> Option<Expr> {
+    if walls.every_kind || !super::is_comparison(op) {
+        return None;
+    }
+    let unwound_left = unwound_nanos(left, walls.schema);
+    let unwound_right = unwound_nanos(right, walls.schema);
+    if unwound_left.is_none() && unwound_right.is_none() {
+        return None;
+    }
+    Some(super::compared(
+        unwound_left.unwrap_or_else(|| left.clone()),
+        op,
+        unwound_right.unwrap_or_else(|| right.clone()),
+    ))
+}
+
+fn unwound_nanos(expr: &Expr, schema: &DFSchema) -> Option<Expr> {
+    let Expr::Cast(Cast {
+        expr: widened,
+        field,
+    }) = expr
+    else {
+        return None;
+    };
+    let Expr::ScalarFunction(function) = widened.as_ref() else {
+        return None;
+    };
+    if !crate::timestamp_ns_cast::is_timestamp_ns_cast(widened) {
+        return None;
+    }
+    let [source] = function.args.as_slice() else {
+        return None;
+    };
+    let zoned = function.func.name() == crate::timestamp_ns_cast::TIMESTAMPTZ_NS_CAST_NAME;
+    let source_type = source.get_type(schema).ok()?;
+    let (
+        DataType::Timestamp(TimeUnit::Microsecond, from),
+        DataType::Timestamp(TimeUnit::Microsecond, to),
+    ) = (&source_type, field.data_type())
+    else {
+        return None;
+    };
+    if from.is_some() != zoned || to.is_some() != zoned {
+        return None;
+    }
+    if &source_type == field.data_type() {
+        return Some(source.clone());
+    }
+    Some(Expr::Cast(Cast::new(
+        Box::new(source.clone()),
+        field.data_type().clone(),
+    )))
 }
 
 pub(crate) struct Folds<'a> {

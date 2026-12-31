@@ -793,7 +793,8 @@ fn localize_wall(expr: Expr, walls: &Walls) -> Transformed<Expr> {
 
 fn localize_comparison(expr: Expr, walls: &Walls) -> Transformed<Expr> {
     let localized = match &expr {
-        Expr::BinaryExpr(BinaryExpr { left, op, right }) => compared_walls(left, *op, right, walls),
+        Expr::BinaryExpr(BinaryExpr { left, op, right }) => compared_walls(left, *op, right, walls)
+            .or_else(|| wall_fold::unwound_comparison(left, *op, right, walls)),
         Expr::Between(between) => between_walls(between, walls),
         Expr::InList(in_list) => listed_walls(in_list, walls),
         _ => None,
