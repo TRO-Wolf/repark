@@ -20,7 +20,7 @@ def _ignore_nulls(name: str, flag: bool | Column | str | None) -> bool:
         return flag
     column = flag if isinstance(flag, Column) else col(flag)
     written = column.sql_expr_part().strip().lower()
-    if written in ("true", "false"):
+    if written in ("true", "false") and not column._stable_name:
         return written == "true"
     from repark.spark.dataframe.writer_layout import _raise_analysis
 
@@ -38,7 +38,10 @@ def first_value(
     ignorenulls: bool | None = None,
 ) -> Column:
     """First value in a group (PySpark ``functions.first_value``; alias of ``first``)."""
-    return first(col, _ignore_nulls("first", ignorenulls if ignoreNulls is None else ignoreNulls))
+    flag = ignorenulls if ignoreNulls is None else ignoreNulls
+    if flag is None or flag is True or flag is False:
+        return first(col, flag is True)
+    return first(col, _ignore_nulls("first", flag))
 
 
 def last_value(
@@ -48,7 +51,10 @@ def last_value(
     ignorenulls: bool | None = None,
 ) -> Column:
     """Last value in a group (PySpark ``functions.last_value``; alias of ``last``)."""
-    return last(col, _ignore_nulls("last", ignorenulls if ignoreNulls is None else ignoreNulls))
+    flag = ignorenulls if ignoreNulls is None else ignoreNulls
+    if flag is None or flag is True or flag is False:
+        return last(col, flag is True)
+    return last(col, _ignore_nulls("last", flag))
 
 
 def std(col: Column | str) -> Column:

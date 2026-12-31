@@ -106,7 +106,38 @@ def ignore_nulls_forms(functions: Any) -> dict[str, Callable[[Callable[..., Any]
         "lit_string": lambda call: call("v", functions.lit("true")),
         "expr_not": lambda call: call("v", functions.expr("NOT false")),
         "column": lambda call: call("v", functions.col("b")),
+        "lit_true_alias": lambda call: call("v", functions.lit(True).alias("x")),
+        "lit_true_name": lambda call: call("v", functions.lit(True).name("q")),
+        "expr_true_alias": lambda call: call("v", functions.expr("true").alias("y")),
+        "lit_false_alias_true": lambda call: call("v", functions.lit(False).alias("true")),
     }
+
+
+def column_named_true_forms(functions: Any) -> dict[str, Callable[[Callable[..., Any]], Any]]:
+    return {
+        "name_true": lambda call: call("v", "true"),
+        "name_false": lambda call: call("v", "false"),
+        "column_true": lambda call: call("v", functions.col("true")),
+        "column_upper_true": lambda call: call("v", functions.col("TRUE")),
+    }
+
+
+def column_named_true_cells(
+    functions: Any, window: Any, frame: Any
+) -> dict[str, Callable[[], Any]]:
+    named = frame.withColumn("true", functions.col("b")).withColumn("false", functions.lit(1))
+    spec = window.partitionBy("g").orderBy("i")
+    out: dict[str, Callable[[], Any]] = {}
+    for name in ("first_value", "last_value"):
+        call = getattr(functions, name)
+        for form, build in column_named_true_forms(functions).items():
+            out[f"ignore_nulls_named_column/{name}/{form}/growing"] = (
+                lambda build=build, call=call: named.select("i", build(call).over(spec).alias("r"))
+            )
+            out[f"ignore_nulls_named_column/{name}/{form}/group"] = lambda build=build, call=call: (
+                named.groupBy("g").agg(build(call).alias("r"))
+            )
+    return out
 
 
 def ignore_nulls_cells(functions: Any, window: Any, frame: Any) -> dict[str, Callable[[], Any]]:
@@ -179,6 +210,7 @@ def measure(session: Any, functions: Any, window: Any, mode: str) -> dict[str, A
     filtered.createOrReplaceTempView("ft")
     cells = {
         **ignore_nulls_cells(functions, window, frame),
+        **column_named_true_cells(functions, window, frame),
         **filter_cells(session, functions, window, filtered),
     }
     return {key: answer(build) for key, build in cells.items()}

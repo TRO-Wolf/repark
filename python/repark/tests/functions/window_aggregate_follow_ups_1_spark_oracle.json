@@ -652,6 +652,18 @@
      ]
     ]
    },
+   "ignore_nulls/first_value/expr_true_alias/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/expr_true_alias/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/expr_true_alias/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/expr_true_alias/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
    "ignore_nulls/first_value/expr_upper_false/growing": {
     "rows": [
      [
@@ -1252,6 +1264,18 @@
      ]
     ]
    },
+   "ignore_nulls/first_value/lit_false_alias_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_false_alias_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_false_alias_true/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_false_alias_true/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
    "ignore_nulls/first_value/lit_int/group": {
     "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    },
@@ -1395,6 +1419,30 @@
       7
      ]
     ]
+   },
+   "ignore_nulls/first_value/lit_true_alias/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_alias/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_alias/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_alias/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_name/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_name/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_name/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_name/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    },
    "ignore_nulls/first_value/none/growing": {
     "rows": [
@@ -1731,6 +1779,18 @@
       8
      ]
     ]
+   },
+   "ignore_nulls/last_value/expr_true_alias/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/expr_true_alias/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/expr_true_alias/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/expr_true_alias/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    },
    "ignore_nulls/last_value/expr_upper_false/growing": {
     "rows": [
@@ -2332,6 +2392,18 @@
      ]
     ]
    },
+   "ignore_nulls/last_value/lit_false_alias_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_false_alias_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_false_alias_true/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_false_alias_true/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
    "ignore_nulls/last_value/lit_int/group": {
     "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    },
@@ -2475,6 +2547,30 @@
       8
      ]
     ]
+   },
+   "ignore_nulls/last_value/lit_true_alias/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_alias/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_alias/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_alias/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_name/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_name/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_name/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_name/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    },
    "ignore_nulls/last_value/none/growing": {
     "rows": [
@@ -2679,6 +2775,54 @@
       8
      ]
     ]
+   },
+   "ignore_nulls_named_column/first_value/column_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/column_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/column_upper_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/column_upper_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/name_false/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/name_false/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/name_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/name_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/column_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/column_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/column_upper_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/column_upper_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/name_false/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/name_false/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/name_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/name_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    }
   },
   "true": {
@@ -3333,6 +3477,18 @@
      ]
     ]
    },
+   "ignore_nulls/first_value/expr_true_alias/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/expr_true_alias/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/expr_true_alias/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/expr_true_alias/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
    "ignore_nulls/first_value/expr_upper_false/growing": {
     "rows": [
      [
@@ -3933,6 +4089,18 @@
      ]
     ]
    },
+   "ignore_nulls/first_value/lit_false_alias_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_false_alias_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_false_alias_true/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_false_alias_true/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
    "ignore_nulls/first_value/lit_int/group": {
     "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    },
@@ -4076,6 +4244,30 @@
       7
      ]
     ]
+   },
+   "ignore_nulls/first_value/lit_true_alias/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_alias/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_alias/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_alias/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_name/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_name/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_name/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/first_value/lit_true_name/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    },
    "ignore_nulls/first_value/none/growing": {
     "rows": [
@@ -4412,6 +4604,18 @@
       8
      ]
     ]
+   },
+   "ignore_nulls/last_value/expr_true_alias/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/expr_true_alias/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/expr_true_alias/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/expr_true_alias/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    },
    "ignore_nulls/last_value/expr_upper_false/growing": {
     "rows": [
@@ -5013,6 +5217,18 @@
      ]
     ]
    },
+   "ignore_nulls/last_value/lit_false_alias_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_false_alias_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_false_alias_true/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_false_alias_true/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
    "ignore_nulls/last_value/lit_int/group": {
     "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    },
@@ -5156,6 +5372,30 @@
       8
      ]
     ]
+   },
+   "ignore_nulls/last_value/lit_true_alias/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_alias/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_alias/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_alias/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_name/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_name/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_name/moving": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls/last_value/lit_true_name/whole": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    },
    "ignore_nulls/last_value/none/growing": {
     "rows": [
@@ -5360,6 +5600,54 @@
       8
      ]
     ]
+   },
+   "ignore_nulls_named_column/first_value/column_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/column_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/column_upper_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/column_upper_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/name_false/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/name_false/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/name_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/first_value/name_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/column_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/column_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/column_upper_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/column_upper_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/name_false/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/name_false/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/name_true/group": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
+   },
+   "ignore_nulls_named_column/last_value/name_true/growing": {
+    "error": "AnalysisException:_LEGACY_ERROR_TEMP_1210"
    }
   }
  },
