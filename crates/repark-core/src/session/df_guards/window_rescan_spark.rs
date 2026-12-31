@@ -1,7 +1,9 @@
 use std::ops::Range;
 
 use datafusion::arrow::array::{Array, ArrayRef, BooleanArray, Float64Array};
+use datafusion::arrow::datatypes::{DataType, FieldRef};
 use datafusion::common::{DataFusionError, Result as DataFusionResult};
+use datafusion::logical_expr::{AggregateUDF, WindowFrame, WindowFrameBound, WindowFrameUnits};
 
 pub(super) const SUM_HUGE: f64 = 1e300;
 pub(super) const HUGE: f64 = 1e150;
@@ -443,6 +445,28 @@ fn spark_pairs(
                 mean_second: covariance.left_avg,
                 ..PairAnswer::default()
             }
+        }
+    }
+}
+
+pub(super) fn lists_rows_between_offsets(
+    aggregate: &AggregateUDF,
+    fields: &[FieldRef],
+    frame: &WindowFrame,
+) -> bool {
+    frame.units == WindowFrameUnits::Rows
+        && offset_bound(&frame.start_bound)
+        && offset_bound(&frame.end_bound)
+        && aggregate
+            .return_field(fields)
+            .is_ok_and(|field| matches!(field.data_type(), DataType::List(_)))
+}
+
+fn offset_bound(bound: &WindowFrameBound) -> bool {
+    match bound {
+        WindowFrameBound::CurrentRow => true,
+        WindowFrameBound::Preceding(offset) | WindowFrameBound::Following(offset) => {
+            !offset.is_null()
         }
     }
 }

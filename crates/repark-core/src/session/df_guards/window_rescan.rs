@@ -163,6 +163,25 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat, door: Door) -> Transf
                 false,
             ))
         }
+        (Seat::Sliding, None)
+            if door != Door::Native
+                && spark::lists_rows_between_offsets(
+                    aggregate,
+                    &fields,
+                    &window.params.window_frame,
+                ) =>
+        {
+            WindowUDF::new_from_impl(ReScanAggregateWindow {
+                frames: Frames::Afresh,
+                ..ReScanAggregateWindow::new(
+                    Arc::clone(aggregate),
+                    window.params.distinct,
+                    literals,
+                    window.params.filter.is_some(),
+                    false,
+                )
+            })
+        }
         (Seat::Refilling, Some(kind)) => WindowUDF::new_from_impl(MovingFrameWindow::new(
             Arc::clone(aggregate),
             kind,
@@ -371,7 +390,14 @@ struct ReScanAggregateWindow {
     literals: Vec<Option<ScalarValue>>,
     filtered: bool,
     reversible: bool,
+    frames: Frames,
     planned: Planned,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Frames {
+    Slid,
+    Afresh,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -404,6 +430,7 @@ impl ReScanAggregateWindow {
             literals,
             filtered,
             reversible,
+            frames: Frames::Slid,
             planned: Planned::default(),
         }
     }
@@ -455,7 +482,7 @@ impl WindowUDFImpl for ReScanAggregateWindow {
             self.aggregate_fields(args.input_fields()),
             args.ignore_nulls(),
         )?;
-        if plan.slides {
+        if plan.slides && self.frames == Frames::Slid {
             return Ok(Box::new(SlidingFrameEvaluator::new(plan)));
         }
         Ok(Box::new(FrameReScanEvaluator { plan }))
