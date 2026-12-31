@@ -46,6 +46,43 @@ BOOLEAN = {
     "typed_null": "CAST(NULL AS BOOLEAN)",
 }
 MOVING = "PARTITION BY g ORDER BY i ROWS BETWEEN 1 PRECEDING AND CURRENT ROW"
+FILTER_SHAPES = {
+    "cast": "CAST(v AS STRING)",
+    "double_cast": "CAST(1.5 AS DOUBLE)",
+    "date_literal": "DATE'2024-01-01'",
+    "case": "CASE WHEN v > 4 THEN 1 ELSE 0 END",
+    "aggregate_inside": "max(v)",
+}
+FILTER_ORDER = {
+    "outer_and_inner": (
+        "SELECT sum(r) FILTER (WHERE 1) AS a FROM "
+        "(SELECT g, sum(v) FILTER (WHERE 'x') AS r FROM ft GROUP BY g) q"
+    ),
+    "window_over_aggregate": (
+        "SELECT g, sum(v) FILTER (WHERE 'x') AS r, count(g) FILTER (WHERE 1) OVER () AS c "
+        "FROM ft GROUP BY g"
+    ),
+    "subquery_beside_aggregate": (
+        "SELECT (SELECT sum(v) FILTER (WHERE 'x') FROM ft) AS a, "
+        "sum(v) FILTER (WHERE 1) AS b FROM ft"
+    ),
+    "subquery_below_aggregate": (
+        "SELECT sum(v) FILTER (WHERE 1) AS r FROM ft "
+        "WHERE v IN (SELECT max(v) FILTER (WHERE 'x') FROM ft)"
+    ),
+    "struct_field": (
+        "SELECT sum(v) FILTER (WHERE st.x) AS r FROM "
+        "(SELECT v, named_struct('x', i) AS st FROM ft) q"
+    ),
+    "non_deterministic": "SELECT sum(v) FILTER (WHERE rand(1)) AS r FROM ft",
+    "non_deterministic_boolean": (
+        "SELECT g, count(v) FILTER (WHERE rand(1) > 0.5) AS r FROM ft GROUP BY g"
+    ),
+    "non_deterministic_before_distinct_window": (
+        "SELECT i, sum(DISTINCT v) OVER (PARTITION BY g) AS a, "
+        "sum(v) FILTER (WHERE rand(3) > 0.5) OVER (PARTITION BY g) AS b FROM ft"
+    ),
+}
 
 
 def condition(error: Exception) -> str | None:
@@ -69,6 +106,12 @@ def outcome(error: Exception) -> str:
     return f"{type(error).__name__}:{first[:120]}"
 
 
+def parameters(error: Exception) -> dict[str, str] | None:
+    getter = getattr(error, "getMessageParameters", None)
+    held = getter() if callable(getter) else None
+    return dict(held) if held else None
+
+
 def render(value: Any) -> Any:
     if isinstance(value, float):
         return "NaN" if math.isnan(value) else repr(value)
@@ -84,7 +127,11 @@ def answer(build: Callable[[], Any]) -> dict[str, Any]:
     except Exception as error:
         found = FILTER_EXPRESSION.search(str(error))
         if found:
-            return {"error": outcome(error), "filterExpr": found.group(1)}
+            return {
+                "error": outcome(error),
+                "filterExpr": found.group(1),
+                "parameters": parameters(error),
+            }
         return {"error": outcome(error)}
     return {"rows": sorted(collected, key=repr)}
 
@@ -201,6 +248,28 @@ def filter_cells(
     return out
 
 
+def filter_text_cells(session: Any, functions: Any, frame: Any) -> dict[str, Callable[[], Any]]:
+    out: dict[str, Callable[[], Any]] = {}
+    for name, predicate in FILTER_SHAPES.items():
+        count = f"count(v) FILTER (WHERE {predicate})"
+        total = f"sum(v) FILTER (WHERE {predicate})"
+        forms: dict[str, Callable[[], Any]] = {
+            "sql_global": lambda total=total: session.sql(f"SELECT {total} AS r FROM ft"),
+            "sql_group": lambda count=count: session.sql(
+                f"SELECT g, {count} AS r FROM ft GROUP BY g"
+            ),
+            "api_group": lambda count=count: frame.groupBy("g").agg(
+                functions.expr(count).alias("r")
+            ),
+            "select_expr": lambda total=total: frame.selectExpr(f"{total} AS r"),
+        }
+        for form, build in forms.items():
+            out[f"filter_text/{name}/{form}"] = build
+    for name, sql in FILTER_ORDER.items():
+        out[f"filter_order/{name}"] = lambda sql=sql: session.sql(sql)
+    return out
+
+
 def measure(session: Any, functions: Any, window: Any, mode: str) -> dict[str, Any]:
     session.conf.set("spark.sql.ansi.enabled", mode)
     frame = session.createDataFrame(ROWS, SCHEMA)
@@ -212,5 +281,6 @@ def measure(session: Any, functions: Any, window: Any, mode: str) -> dict[str, A
         **ignore_nulls_cells(functions, window, frame),
         **column_named_true_cells(functions, window, frame),
         **filter_cells(session, functions, window, filtered),
+        **filter_text_cells(session, functions, filtered),
     }
     return {key: answer(build) for key, build in cells.items()}
