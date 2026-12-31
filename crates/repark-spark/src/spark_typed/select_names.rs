@@ -1,4 +1,3 @@
-use std::cell::OnceCell;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
@@ -215,49 +214,44 @@ enum Source<'a> {
 
 struct Registry<'a> {
     state: &'a SessionState,
-    spellings: OnceCell<Spellings<'a>>,
-}
-
-struct Spellings<'a> {
-    scalar: HashMap<*const ScalarUDF, Option<&'a str>>,
-    aggregate: HashMap<*const AggregateUDF, Option<&'a str>>,
 }
 
 impl<'a> Registry<'a> {
     fn new(state: &'a SessionState) -> Self {
-        Registry {
-            state,
-            spellings: OnceCell::new(),
-        }
+        Registry { state }
     }
 
-    fn spellings(&self) -> &Spellings<'a> {
-        self.spellings.get_or_init(|| Spellings {
-            scalar: spelled(self.state.scalar_functions()),
-            aggregate: spelled(self.state.aggregate_functions()),
-        })
+    fn scalar(&self, function: &Arc<ScalarUDF>) -> bool {
+        spelled_once(
+            self.state.scalar_functions(),
+            function,
+            function.name(),
+            function.aliases(),
+        )
     }
 
-    fn scalar(&self, function: &Arc<ScalarUDF>) -> Option<&'a str> {
-        let spellings = &self.spellings().scalar;
-        spellings.get(&Arc::as_ptr(function)).copied().flatten()
-    }
-
-    fn aggregate(&self, function: &Arc<AggregateUDF>) -> Option<&'a str> {
-        let spellings = &self.spellings().aggregate;
-        spellings.get(&Arc::as_ptr(function)).copied().flatten()
+    fn aggregate(&self, function: &Arc<AggregateUDF>) -> bool {
+        spelled_once(
+            self.state.aggregate_functions(),
+            function,
+            function.name(),
+            function.aliases(),
+        )
     }
 }
 
-fn spelled<T>(functions: &HashMap<String, Arc<T>>) -> HashMap<*const T, Option<&str>> {
-    let mut spellings: HashMap<*const T, Option<&str>> = HashMap::new();
-    for (key, function) in functions {
-        spellings
-            .entry(Arc::as_ptr(function))
-            .and_modify(|spelling| *spelling = None)
-            .or_insert(Some(key.as_str()));
-    }
-    spellings
+pub(crate) fn spelled_once<T>(
+    functions: &HashMap<String, Arc<T>>,
+    function: &Arc<T>,
+    name: &str,
+    aliases: &[String],
+) -> bool {
+    let holds = |key: &str| {
+        functions
+            .get(key)
+            .is_some_and(|held| Arc::ptr_eq(held, function))
+    };
+    holds(name) && !aliases.iter().any(|alias| alias != name && holds(alias))
 }
 
 #[derive(Clone, Copy)]
@@ -889,8 +883,7 @@ fn scalar_text(function: &ScalarFunction, scope: Scope<'_>) -> Option<String> {
             _ => None,
         };
     }
-    let spelled = scope.registry.scalar(&function.func)?;
-    if spelled != name || !SCALAR_NAMES.contains(&name) {
+    if !SCALAR_NAMES.contains(&name) || !scope.registry.scalar(&function.func) {
         return None;
     }
     Some(format!("{name}({})", joined(&function.args, scope)?))
@@ -898,8 +891,7 @@ fn scalar_text(function: &ScalarFunction, scope: Scope<'_>) -> Option<String> {
 
 fn aggregate_text(function: &AggregateFunction, scope: Scope<'_>) -> Option<String> {
     let name = function.func.name();
-    let spelled = scope.registry.aggregate(&function.func)?;
-    if spelled != name || !AGGREGATE_NAMES.contains(&name) {
+    if !AGGREGATE_NAMES.contains(&name) || !scope.registry.aggregate(&function.func) {
         return None;
     }
     let AggregateFunctionParams {

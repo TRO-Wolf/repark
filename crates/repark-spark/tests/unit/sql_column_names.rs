@@ -331,3 +331,132 @@ async fn a_ctas_stores_the_names_spark_stores() {
         3
     );
 }
+
+async fn planned_names(ctx: &SessionContext, catalogs: &CatalogRegistry, sql: &str) -> Vec<String> {
+    let options = StatementWriteOptions {
+        verbatim_override: Some(false),
+        ..StatementWriteOptions::empty()
+    };
+    let frame = crate::execute_with_statement_options(
+        ctx,
+        catalogs,
+        sql,
+        &HashSet::<String>::new(),
+        &options,
+    )
+    .await
+    .unwrap();
+    field_names(&frame)
+}
+
+async fn named(ctx: &SessionContext, catalogs: &CatalogRegistry, sql: &str) -> Vec<String> {
+    field_names(&execute(ctx, catalogs, sql).await.unwrap())
+}
+
+fn text_function(name: &str) -> datafusion::logical_expr::ScalarUDF {
+    datafusion::logical_expr::create_udf(
+        name,
+        vec![DataType::Utf8, DataType::Utf8],
+        DataType::Utf8,
+        datafusion::logical_expr::Volatility::Immutable,
+        std::sync::Arc::new(|args: &[datafusion::logical_expr::ColumnarValue]| Ok(args[0].clone())),
+    )
+}
+
+const NVL: &str = "SELECT nvl(name, 'z') FROM src";
+
+#[tokio::test]
+async fn a_function_held_under_two_registered_names_keeps_its_planned_name() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    for sql in [
+        "SELECT nvl(name, 'z'), ifnull(name, 'z') FROM src",
+        "SELECT length(name), struct(id) FROM src",
+        "SELECT stddev(id) FROM src",
+    ] {
+        let planned = planned_names(&ctx, &catalogs, sql).await;
+        assert_eq!(named(&ctx, &catalogs, sql).await, planned, "{sql}");
+    }
+    assert_ne!(named(&ctx, &catalogs, NVL).await, ["nvl(name, z)"]);
+}
+
+#[tokio::test]
+async fn a_function_registered_mid_session_is_seen_by_the_next_statement() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    assert_eq!(
+        named(&ctx, &catalogs, NVL).await,
+        planned_names(&ctx, &catalogs, NVL).await
+    );
+    ctx.register_udf(text_function("ifnull"));
+    assert_eq!(named(&ctx, &catalogs, NVL).await, ["nvl(name, z)"]);
+}
+
+#[tokio::test]
+async fn a_function_replaced_mid_session_is_seen_by_the_next_statement() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    let ifnull = "SELECT ifnull(name, 'z') FROM src";
+    let before = planned_names(&ctx, &catalogs, ifnull).await;
+    ctx.register_udf(text_function("nvl"));
+    assert_eq!(named(&ctx, &catalogs, NVL).await, ["nvl(name, z)"]);
+    assert_eq!(named(&ctx, &catalogs, ifnull).await, before);
+    assert_eq!(planned_names(&ctx, &catalogs, ifnull).await, before);
+}
+
+#[tokio::test]
+async fn a_function_dropped_mid_session_is_seen_by_the_next_statement() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    assert_ne!(named(&ctx, &catalogs, NVL).await, ["nvl(name, z)"]);
+    ctx.deregister_udf("ifnull");
+    assert_eq!(named(&ctx, &catalogs, NVL).await, ["nvl(name, z)"]);
+}
+
+fn walked<T>(functions: &HashMap<String, Arc<T>>) -> HashMap<*const T, Option<&str>> {
+    let mut spellings: HashMap<*const T, Option<&str>> = HashMap::new();
+    for (key, function) in functions {
+        spellings
+            .entry(Arc::as_ptr(function))
+            .and_modify(|spelling| *spelling = None)
+            .or_insert(Some(key.as_str()));
+    }
+    spellings
+}
+
+fn scalar_identity(function: &datafusion::logical_expr::ScalarUDF) -> (&str, &[String]) {
+    (function.name(), function.aliases())
+}
+
+fn aggregate_identity(function: &datafusion::logical_expr::AggregateUDF) -> (&str, &[String]) {
+    (function.name(), function.aliases())
+}
+
+fn agreeing<T>(
+    functions: &HashMap<String, Arc<T>>,
+    identity: fn(&T) -> (&str, &[String]),
+) -> usize {
+    let walk = walked(functions);
+    let mut spelled = 0;
+    for function in functions.values() {
+        let (name, aliases) = identity(function);
+        let found =
+            crate::spark_typed::select_names::spelled_once(functions, function, name, aliases);
+        let walked_once = walk.get(&Arc::as_ptr(function)).copied().flatten() == Some(name);
+        assert_eq!(found, walked_once, "{name}");
+        spelled += usize::from(found);
+    }
+    spelled
+}
+
+#[tokio::test]
+async fn every_registered_function_is_spelled_as_a_walk_of_the_registry_spells_it() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, _catalogs) = setup(&wh).await;
+    let state = ctx.state();
+    let scalars = agreeing(state.scalar_functions(), scalar_identity);
+    let aggregates = agreeing(state.aggregate_functions(), aggregate_identity);
+    assert!(scalars > 100, "{scalars}");
+    assert!(aggregates > 20, "{aggregates}");
+    assert!(scalars < state.scalar_functions().len());
+}
