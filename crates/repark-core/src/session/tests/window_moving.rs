@@ -588,3 +588,109 @@ async fn a_frame_that_only_grows_keeps_its_aggregate_and_its_answers_to_the_bit(
             .collect::<Vec<_>>()
     );
 }
+
+const NEAR_SPARK_FRAMES: [[(f64, f64); 2]; 5] = [
+    [(31.7029, 24.1403), (-0.0, 2.097_586_357_250_498)],
+    [(66.1533, -36.02), (70.1869, -27.9769)],
+    [(-66.0288, -38.7352), (-64.1266, -53.8042)],
+    [(-0.0, 2.097_586_357_250_498), (-26.1288, -1.3388)],
+    [(39.9128, 19.6305), (54.975, 17.3949)],
+];
+
+const EXACT_STATE_BITS: [(u64, u64); 5] = [
+    (0x3ff0_0000_0000_0000, 0x3ff0_0000_0000_0000),
+    (0x3ff0_0000_0000_0000, 0x3ff0_0000_0000_0000),
+    (0xbff0_0000_0000_0000, 0x3fef_ffff_ffff_ffff),
+    (0x3ff0_0000_0000_0000, 0x3ff0_0000_0000_0001),
+    (0xbff0_0000_0000_0000, 0x3ff0_0000_0000_0001),
+];
+
+const NEAR_SPARK_BITS: [(u64, u64); 5] = [
+    (0x3ff0_0000_0000_0001, 0x3ff0_0000_0000_0000),
+    (0x3fef_ffff_ffff_fff0, 0x3ff0_0000_0000_0010),
+    (0xbff0_0000_0000_0000, 0x3fef_ffff_ffff_ffff),
+    (0x3ff0_0000_0000_0000, 0x3ff0_0000_0000_0000),
+    (0xbff0_0000_0000_0003, 0x3ff0_0000_0000_0001),
+];
+
+fn near_spark_context(carrier: Option<bool>) -> SessionContext {
+    let session = ReparkSession::new().unwrap();
+    if let Some(enabled) = carrier {
+        session
+            .context()
+            .state_ref()
+            .write()
+            .config_mut()
+            .options_mut()
+            .extensions
+            .insert(crate::spark_nullable::PartitionPruningAnsiConfig { enabled });
+    }
+    let context = session.context().clone();
+    let rows = NEAR_SPARK_FRAMES.iter().flatten();
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("g", DataType::Int64, false),
+        Field::new("o", DataType::Int64, false),
+        Field::new("x", DataType::Float64, false),
+        Field::new("y", DataType::Float64, false),
+    ]));
+    let batch = RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int64Array::from_iter_values((0..5).flat_map(|g| [g, g]))) as ArrayRef,
+            Arc::new(Int64Array::from_iter_values((0..5).flat_map(|_| [0, 1]))) as ArrayRef,
+            Arc::new(Float64Array::from_iter_values(
+                rows.clone().map(|(x, _)| *x),
+            )) as ArrayRef,
+            Arc::new(Float64Array::from_iter_values(rows.map(|(_, y)| *y))) as ArrayRef,
+        ],
+    )
+    .unwrap();
+    context.register_batch("frames", batch).unwrap();
+    context
+}
+
+async fn second_rows(context: &SessionContext, call: &str) -> Vec<Option<u64>> {
+    answers(
+        context,
+        &format!(
+            "SELECT r FROM (SELECT g, o, {call} OVER (PARTITION BY g ORDER BY o \
+             ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS r FROM frames) WHERE o = 1 ORDER BY g"
+        ),
+    )
+    .await
+    .into_iter()
+    .map(|value| value.map(f64::to_bits))
+    .collect()
+}
+
+#[tokio::test]
+async fn a_small_moving_corr_or_regr_r2_keeps_the_exact_state_on_a_session_without_the_ansi_carrier()
+ {
+    let context = near_spark_context(None);
+    assert_eq!(
+        second_rows(&context, "corr(x, y)").await,
+        EXACT_STATE_BITS.map(|(corr, _)| Some(corr)).to_vec()
+    );
+    assert_eq!(
+        second_rows(&context, "regr_r2(y, x)").await,
+        EXACT_STATE_BITS.map(|(_, r2)| Some(r2)).to_vec()
+    );
+}
+
+#[tokio::test]
+async fn a_small_moving_corr_or_regr_r2_takes_spark_s_order_within_sixteen_ulps_on_a_session_with_the_ansi_carrier()
+ {
+    for enabled in [false, true] {
+        let context = near_spark_context(Some(enabled));
+        assert_eq!(
+            second_rows(&context, "corr(x, y)").await,
+            NEAR_SPARK_BITS.map(|(corr, _)| Some(corr)).to_vec(),
+            "ansi {enabled}"
+        );
+        assert_eq!(
+            second_rows(&context, "regr_r2(y, x)").await,
+            NEAR_SPARK_BITS.map(|(_, r2)| Some(r2)).to_vec(),
+            "ansi {enabled}"
+        );
+    }
+}

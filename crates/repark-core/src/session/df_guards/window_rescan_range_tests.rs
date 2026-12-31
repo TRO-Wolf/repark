@@ -8,6 +8,7 @@ use datafusion::common::ScalarValue;
 use datafusion::functions_aggregate::sum::sum_udaf;
 use datafusion::logical_expr::{WindowFrame, WindowFrameBound, WindowFrameUnits};
 
+use super::super::Door;
 use super::super::spark::{Family, Moving};
 use super::super::states::{MomentState, PairState, Running, SumState};
 use super::{MovingEvaluator, MovingFrameWindow};
@@ -137,7 +138,13 @@ fn shapes() -> Vec<Shape> {
 
 fn evaluator<S: Running>(kind: Moving, shape: &Shape) -> MovingEvaluator<S> {
     MovingEvaluator::new(
-        &MovingFrameWindow::new(sum_udaf(), kind, false, true, &shape.frame),
+        &MovingFrameWindow::new(
+            sum_udaf(),
+            kind,
+            false,
+            Door::Spark { ansi: true },
+            &shape.frame,
+        ),
         shape.reversed,
     )
 }

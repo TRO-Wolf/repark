@@ -50,8 +50,9 @@ pub(super) fn analyzer_rules_with_sliding_rescan()
 pub struct SlidingFrameReScan;
 
 impl AnalyzerRule for SlidingFrameReScan {
-    fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
-        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Sliding, false))
+    fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
+        let door = Door::of(config);
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Sliding, door))
             .data()
     }
 
@@ -66,11 +67,8 @@ pub struct RefillingFrameReScan;
 
 impl AnalyzerRule for RefillingFrameReScan {
     fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> DataFusionResult<LogicalPlan> {
-        let ansi = config
-            .extensions
-            .get::<crate::spark_nullable::PartitionPruningAnsiConfig>()
-            .is_some_and(|carrier| carrier.enabled);
-        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Refilling, ansi))
+        let door = Door::of(config);
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, Seat::Refilling, door))
             .data()
     }
 
@@ -86,10 +84,31 @@ enum Seat {
     Refilling,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Door {
+    Native,
+    Spark { ansi: bool },
+}
+
+impl Door {
+    fn of(config: &ConfigOptions) -> Self {
+        config
+            .extensions
+            .get::<crate::spark_nullable::PartitionPruningAnsiConfig>()
+            .map_or(Self::Native, |carrier| Self::Spark {
+                ansi: carrier.enabled,
+            })
+    }
+
+    fn ansi(self) -> bool {
+        matches!(self, Self::Spark { ansi: true })
+    }
+}
+
 fn rewrite_plan(
     plan: LogicalPlan,
     seat: Seat,
-    ansi: bool,
+    door: Door,
 ) -> DataFusionResult<Transformed<LogicalPlan>> {
     if !matches!(plan, LogicalPlan::Window(_)) {
         return Ok(Transformed::no(plan));
@@ -101,13 +120,13 @@ fn rewrite_plan(
     let preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved = preserver.save(&expr);
-        let rewritten = expr.transform_up(|node| Ok(rewrite_expr(node, &schema, seat, ansi)))?;
+        let rewritten = expr.transform_up(|node| Ok(rewrite_expr(node, &schema, seat, door)))?;
         Ok(rewritten.update_data(|node| saved.restore(node)))
     })?;
     transformed.map_data(LogicalPlan::recompute_schema)
 }
 
-fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat, ansi: bool) -> Transformed<Expr> {
+fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat, door: Door) -> Transformed<Expr> {
     let Expr::WindowFunction(ref window) = expr else {
         return Transformed::no(expr);
     };
@@ -148,7 +167,7 @@ fn rewrite_expr(expr: Expr, schema: &DFSchema, seat: Seat, ansi: bool) -> Transf
             Arc::clone(aggregate),
             kind,
             window.params.filter.is_some(),
-            ansi,
+            door,
             &window.params.window_frame,
         )),
         (Seat::Refilling, None) if refills => WindowUDF::new_from_impl(ReScanAggregateWindow::new(
