@@ -20,7 +20,10 @@ impl PhysicalOptimizerRule for KeysAloneKeepTheirLimit {
             let Some(aggregate) = node.downcast_ref::<AggregateExec>() else {
                 return Ok(Transformed::no(node));
             };
-            if aggregate.aggr_expr().is_empty() || aggregate.limit_options().is_none() {
+            if aggregate.aggr_expr().is_empty()
+                || aggregate.limit_options().is_none()
+                || no_group_holds_a_null(aggregate)
+            {
                 return Ok(Transformed::no(node));
             }
             let cleared: Arc<dyn ExecutionPlan> = Arc::new(aggregate.with_new_limit_options(None));
@@ -36,4 +39,15 @@ impl PhysicalOptimizerRule for KeysAloneKeepTheirLimit {
     fn schema_check(&self) -> bool {
         true
     }
+}
+
+fn no_group_holds_a_null(aggregate: &AggregateExec) -> bool {
+    let schema = aggregate.input_schema();
+    aggregate.filter_expr().iter().all(Option::is_none)
+        && aggregate.aggr_expr().iter().all(|function| {
+            function
+                .expressions()
+                .iter()
+                .all(|argument| matches!(argument.nullable(&schema), Ok(false)))
+        })
 }

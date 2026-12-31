@@ -513,6 +513,69 @@ async fn a_limited_min_or_max_order_keeps_every_group_whose_value_is_null() {
 }
 
 #[tokio::test]
+async fn a_limited_min_or_max_over_a_column_without_nulls_keeps_its_limit_and_its_groups() {
+    let rows_of = |batches: Vec<datafusion::arrow::array::RecordBatch>| -> Vec<String> {
+        batches
+            .iter()
+            .flat_map(|batch| {
+                (0..batch.num_rows()).map(move |row| {
+                    batch
+                        .columns()
+                        .iter()
+                        .map(|column| array_value_to_string(column, row).unwrap())
+                        .collect::<Vec<_>>()
+                        .join("/")
+                })
+            })
+            .collect()
+    };
+    let session = ReparkSession::new().unwrap();
+    let source = "(SELECT id / 3 AS k, id AS i FROM range(120)) AS t".to_string();
+    let nullable =
+        format!("(SELECT k, CASE WHEN k < 0 THEN NULL ELSE i END AS i FROM {source}) AS n");
+    for (order, limit) in [
+        (
+            "min(i) AS m FROM {source} GROUP BY k ORDER BY m ASC NULLS FIRST",
+            4,
+        ),
+        (
+            "max(i) AS m FROM {source} GROUP BY k ORDER BY m DESC NULLS LAST",
+            35,
+        ),
+        (
+            "min(i) AS m FROM {source} GROUP BY k ORDER BY m ASC NULLS LAST",
+            35,
+        ),
+        (
+            "max(i) AS m FROM {source} GROUP BY k ORDER BY m DESC NULLS FIRST",
+            4,
+        ),
+    ] {
+        let mut answers = Vec::new();
+        for (from, limited) in [(&source, true), (&nullable, false)] {
+            let query = format!(
+                "SELECT k, {} LIMIT {limit}",
+                order.replace("{source}", from)
+            );
+            let whole = format!("SELECT k, {}", order.replace("{source}", from));
+            let frame = session.sql(&query).await.unwrap();
+            let physical = frame.clone().create_physical_plan().await.unwrap();
+            let plan = displayable(physical.as_ref()).indent(true).to_string();
+            assert_eq!(
+                plan.contains(&format!("lim=[{limit}]")),
+                limited,
+                "{query}: {plan}"
+            );
+            let found = rows_of(frame.collect().await.unwrap());
+            let all = rows_of(session.sql(&whole).await.unwrap().collect().await.unwrap());
+            assert_eq!(found, all[..limit].to_vec(), "{query}");
+            answers.push(found);
+        }
+        assert_eq!(answers[0], answers[1], "{order}");
+    }
+}
+
+#[tokio::test]
 async fn a_key_shape_keeps_its_limit_and_places_the_null_key_by_its_order() {
     use datafusion::arrow::array::AsArray;
     use datafusion::arrow::datatypes::Int64Type;
