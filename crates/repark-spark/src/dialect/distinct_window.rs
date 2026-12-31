@@ -11,7 +11,8 @@ use datafusion::logical_expr::expr::{
 };
 use datafusion::logical_expr::utils::grouping_set_to_exprlist;
 use datafusion::logical_expr::{
-    Aggregate, Expr, ExprSchemable, LogicalPlan, WindowFrame, WindowFrameBound, WindowFrameUnits,
+    Aggregate, Expr, ExprSchemable, LogicalPlan, Operator, WindowFrame, WindowFrameBound,
+    WindowFrameUnits,
 };
 use datafusion::optimizer::AnalyzerRule;
 use repark_analyzer::{BoundText, Edge, FrameUnit, WindowName, WindowRefusal, WindowRules};
@@ -80,7 +81,7 @@ pub(crate) struct SparkDistinctWindow;
 
 impl AnalyzerRule for SparkDistinctWindow {
     fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> Result<LogicalPlan> {
-        refuse_filters(&plan, None)?;
+        refuse_filters(&plan, None, None)?;
         plan.apply_with_subqueries(|node| {
             if let LogicalPlan::Window(window) = node {
                 for expr in &window.window_expr {
@@ -114,9 +115,13 @@ struct Found<'a> {
     written: Option<&'a str>,
 }
 
-fn refuse_filters(plan: &LogicalPlan, parent: Option<&LogicalPlan>) -> Result<()> {
+fn refuse_filters(
+    plan: &LogicalPlan,
+    parent: Option<&LogicalPlan>,
+    above: Option<&LogicalPlan>,
+) -> Result<()> {
     for input in plan.inputs() {
-        refuse_filters(input, Some(plan))?;
+        refuse_filters(input, Some(plan), parent)?;
     }
     match plan {
         LogicalPlan::Aggregate(aggregate) => {
@@ -124,7 +129,16 @@ fn refuse_filters(plan: &LogicalPlan, parent: Option<&LogicalPlan>) -> Result<()
             for expr in &aggregate.aggr_expr {
                 filters_in(expr, aggregate.input.schema(), None, None, &mut found)?;
             }
-            refuse(&found, matches!(parent, Some(LogicalPlan::Filter(_))))?;
+            match (parent, above) {
+                (Some(LogicalPlan::Filter(_)), Some(LogicalPlan::Projection(projection))) => {
+                    if let Err(error) = refuse(&found, false) {
+                        refuse_selected_first(aggregate, &projection.expr)?;
+                        return Err(error);
+                    }
+                }
+                (Some(LogicalPlan::Filter(_)), _) => refuse(&found, true)?,
+                _ => refuse(&found, false)?,
+            }
         }
         LogicalPlan::Window(_) if !matches!(parent, Some(LogicalPlan::Window(_))) => {
             let mut found = Vec::new();
@@ -157,22 +171,41 @@ fn refuse_filters(plan: &LogicalPlan, parent: Option<&LogicalPlan>) -> Result<()
         _ => {}
     }
     plan.apply_subqueries(|subquery| {
-        refuse_filters(subquery, None).map(|()| TreeNodeRecursion::Continue)
+        refuse_filters(subquery, None, None).map(|()| TreeNodeRecursion::Continue)
     })
     .map(|_| ())
 }
 
 fn written_order(items: &[Expr]) -> Result<HashMap<&str, usize>> {
     let mut order = HashMap::new();
-    for (at, item) in items.iter().enumerate() {
+    for item in items {
         item.apply(|part| {
             if let Expr::Column(column) = part {
-                order.entry(column.name.as_str()).or_insert(at);
+                let next = order.len();
+                order.entry(column.name.as_str()).or_insert(next);
             }
             Ok(TreeNodeRecursion::Continue)
         })?;
     }
     Ok(order)
+}
+
+fn refuse_selected_first(aggregate: &Aggregate, selected: &[Expr]) -> Result<()> {
+    let order = written_order(selected)?;
+    let fields = aggregate.schema.fields();
+    let first = fields.len().saturating_sub(aggregate.aggr_expr.len());
+    let (mut select, mut having) = (Vec::new(), Vec::new());
+    for (index, expr) in aggregate.aggr_expr.iter().enumerate() {
+        let written = fields.get(first + index);
+        let found = if written.is_some_and(|field| order.contains_key(field.name().as_str())) {
+            &mut select
+        } else {
+            &mut having
+        };
+        filters_in(expr, aggregate.input.schema(), None, None, found)?;
+    }
+    refuse(&select, false)?;
+    refuse(&having, false)
 }
 
 fn aggregate_below(plan: &LogicalPlan) -> Option<&Aggregate> {
@@ -219,7 +252,9 @@ fn refuse(found: &[Found<'_>], in_order: bool) -> Result<()> {
                 Expr::Exists(Exists { subquery, .. })
                 | Expr::InSubquery(InSubquery { subquery, .. })
                 | Expr::SetComparison(SetComparison { subquery, .. })
-                | Expr::ScalarSubquery(subquery) => refuse_filters(&subquery.subquery, None)?,
+                | Expr::ScalarSubquery(subquery) => {
+                    refuse_filters(&subquery.subquery, None, None)?;
+                }
                 Expr::ScalarFunction(call) if NON_DETERMINISTIC.contains(&call.name()) => {
                     chance = true;
                 }
@@ -230,7 +265,7 @@ fn refuse(found: &[Found<'_>], in_order: bool) -> Result<()> {
         if chance && in_order {
             return Err(invalid(NON_DETERMINISTIC_FILTER, one));
         }
-        if one.filter.get_type(one.schema)? != DataType::Boolean {
+        if one.filter.get_type(one.schema)? != DataType::Boolean && !(chance && operated(one)) {
             let refused = if chance {
                 NON_DETERMINISTIC_FILTER
             } else {
@@ -244,6 +279,21 @@ fn refuse(found: &[Found<'_>], in_order: bool) -> Result<()> {
         Some((one, _)) => Err(invalid(NON_DETERMINISTIC_FILTER, one)),
         None => Ok(()),
     }
+}
+
+fn operated(found: &Found<'_>) -> bool {
+    let random = |part: &Expr| {
+        Ok(matches!(part, Expr::ScalarFunction(call) if NON_DETERMINISTIC.contains(&call.name())))
+    };
+    found
+        .filter
+        .exists(|part| match part {
+            Expr::BinaryExpr(binary) if !matches!(binary.op, Operator::And | Operator::Or) => {
+                part.exists(random)
+            }
+            _ => Ok(false),
+        })
+        .unwrap_or(false)
 }
 
 fn invalid(refused: (&str, &str), found: &Found<'_>) -> DataFusionError {

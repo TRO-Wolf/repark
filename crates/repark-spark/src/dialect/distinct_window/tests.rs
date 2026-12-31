@@ -745,3 +745,85 @@ async fn a_fractional_timestamp_literal_is_written_with_sparks_fraction() {
         );
     }
 }
+
+#[tokio::test]
+async fn a_having_or_a_coerced_random_filter_keeps_not_boolean_first_and_one_item_reads_left_to_right()
+ {
+    let session = session();
+    for (sql, written) in [
+        (
+            "SELECT g, sum(v) FILTER (WHERE rand(1) > 0.5) AS a, sum(v) FILTER (WHERE 'x') AS b \
+             FROM t GROUP BY g HAVING count(*) > 0",
+            "x",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE rand(1) > 0.5) AS a, sum(v) FILTER (WHERE 'x') AS b FROM \
+             t HAVING count(*) > 0",
+            "x",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE CASE WHEN rand(1) > 0.5 THEN 1 END) AS a, sum(v) FILTER \
+             (WHERE 'x') AS b FROM t",
+            "x",
+        ),
+        (
+            "SELECT i, sum(v) FILTER (WHERE 'l') OVER (PARTITION BY g) + sum(v) FILTER (WHERE 5) \
+             OVER (ORDER BY i) AS a FROM t",
+            "l",
+        ),
+    ] {
+        assert_eq!(
+            refusal(&session, sql).await,
+            filter_refusal("NOT_BOOLEAN", written),
+            "{sql}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_random_value_under_an_operator_waits_and_the_having_and_one_item_follow_spark() {
+    let session = session();
+    for (sql, condition, written) in [
+        (
+            "SELECT sum(v) FILTER (WHERE rand(1) + 1) AS a, sum(v) FILTER (WHERE 'x') AS b FROM t",
+            "NOT_BOOLEAN",
+            "x",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE CASE WHEN rand(1) IS NULL THEN 1 END) AS a, sum(v) \
+             FILTER (WHERE 'x') AS b FROM t",
+            "NON_DETERMINISTIC",
+            "CASE WHEN (rand(1) IS NULL) THEN 1 END",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE CASE WHEN rand(1) > 0.5 THEN 1 END) AS a, sum(v) FILTER \
+             (WHERE rand(2)) AS b FROM t",
+            "NON_DETERMINISTIC",
+            "rand(2)",
+        ),
+        (
+            "SELECT sum(v) FILTER (WHERE rand(1) > 0.5) AS a, sum(v) FILTER (WHERE 'x') AS b FROM \
+             t HAVING sum(v) FILTER (WHERE 'x') > 0",
+            "NOT_BOOLEAN",
+            "x",
+        ),
+        (
+            "SELECT g FROM t GROUP BY g HAVING sum(v) FILTER (WHERE rand(1) > 0.5) > 0 AND sum(v) \
+             FILTER (WHERE 'y') > 0",
+            "NOT_BOOLEAN",
+            "y",
+        ),
+        (
+            "SELECT i, CASE WHEN sum(v) FILTER (WHERE 'w') OVER (PARTITION BY g) > 0 THEN sum(v) \
+             FILTER (WHERE 8) OVER (ORDER BY i) END AS a FROM t",
+            "NOT_BOOLEAN",
+            "w",
+        ),
+    ] {
+        assert_eq!(
+            refusal(&session, sql).await,
+            filter_refusal(condition, written),
+            "{sql}"
+        );
+    }
+}
