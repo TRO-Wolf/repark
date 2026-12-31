@@ -84,11 +84,11 @@ def _catalog_extensions_entry(
     store: Mapping[str, str], builder: Mapping[str, str | None], tombs: set[str]
 ) -> tuple[str, str] | None:
     """The effective ``repark.sql.catalogExtensions`` entry, if set (any key case)."""
-    lowered_tombs = {tomb.lower() for tomb in tombs}
-    for key, value in store.items():
+    lowered_tombs = {tomb.lower() for tomb in tuple(tombs)}
+    for key, value in tuple(store.items()):
         if key.lower() == _CATALOG_EXTENSIONS_KEY_LOWER:
             return key, value
-    for key, value in builder.items():
+    for key, value in tuple(builder.items()):
         if (
             value is not None
             and key.lower() == _CATALOG_EXTENSIONS_KEY_LOWER
@@ -192,19 +192,21 @@ class RuntimeConfig:
     def _store(self) -> dict[str, str]:
         token = self._session._alive_token
         store = token.get("runtime_conf")
-        if not isinstance(store, dict):
-            store = {}
-            token["runtime_conf"] = store
-        return store
+        if isinstance(store, dict):
+            return store
+        from repark.spark.dataframe.cache_handle import _token_slot
+
+        return _token_slot(token, "runtime_conf", dict)
 
     def _unset_keys(self) -> set[str]:
         """Keys explicitly :meth:`unset` (tombstones over builder snapshot fallback)."""
         token = self._session._alive_token
         tomb = token.get("runtime_conf_unset")
-        if not isinstance(tomb, set):
-            tomb = set()
-            token["runtime_conf_unset"] = tomb
-        return tomb
+        if isinstance(tomb, set):
+            return tomb
+        from repark.spark.dataframe.cache_handle import _token_slot
+
+        return _token_slot(token, "runtime_conf_unset", set)
 
     def set(self, key: str, value: str | int | bool) -> None:
         """Set a configuration property (coerced to ``str``).
@@ -291,7 +293,7 @@ class RuntimeConfig:
             store = self._store()
             for existing in list(store):
                 if existing.lower() == _DISPLAY_STYLE_KEY:
-                    del store[existing]
+                    store.pop(existing, None)
             store[_DISPLAY_STYLE_KEY] = style
             self._session._alive_token["display_style"] = style
             _sync_display_style_into_builder_config(self._session._builder_config, style)
@@ -304,7 +306,7 @@ class RuntimeConfig:
             store = self._store()
             for existing in list(store):
                 if existing.lower() == canonical:
-                    del store[existing]
+                    store.pop(existing, None)
             store[canonical] = str(parsed)
             self._session._alive_token[_display_token_key(canonical)] = parsed
             _sync_display_int_into_builder_config(self._session._builder_config, canonical, parsed)
@@ -318,7 +320,7 @@ class RuntimeConfig:
             store = self._store()
             for existing in list(store):
                 if existing.lower() == lowered:
-                    del store[existing]
+                    store.pop(existing, None)
             store[key] = text
             return
         self._unset_keys().discard(key)
@@ -344,7 +346,9 @@ class RuntimeConfig:
         rides along so the engine parses the block under the same opt-in.
         """
         store = {
-            key: value for key, value in self._store().items() if key not in self._unset_keys()
+            key: value
+            for key, value in tuple(self._store().items())
+            if key not in self._unset_keys()
         }
         block = _late_catalog_block_keys(store, name)
         forwarded = _catalog_extensions_entry(
@@ -415,11 +419,11 @@ class RuntimeConfig:
 
     def _display_style_is_unset(self) -> bool:
         """True when ``repark.display.style`` was :meth:`unset` (case-insensitive tomb)."""
-        return any(tomb.lower() == _DISPLAY_STYLE_KEY for tomb in self._unset_keys())
+        return any(tomb.lower() == _DISPLAY_STYLE_KEY for tomb in tuple(self._unset_keys()))
 
     def _display_int_is_unset(self, canonical: str) -> bool:
         """True when a ``repark.display.*`` int key was :meth:`unset` (case-insensitive tomb)."""
-        return any(tomb.lower() == canonical for tomb in self._unset_keys())
+        return any(tomb.lower() == canonical for tomb in tuple(self._unset_keys()))
 
     def unset(self, key: str) -> None:
         """Remove a configuration property (runtime store + builder-fallback tombstone).
@@ -460,7 +464,7 @@ class RuntimeConfig:
             store = self._store()
             for existing in list(store):
                 if existing.lower() == _DISPLAY_STYLE_KEY:
-                    del store[existing]
+                    store.pop(existing, None)
             # Canonical tomb (case-insensitive get/getAll honor via _display_style_is_unset).
             tombs = self._unset_keys()
             for existing in list(tombs):
@@ -480,7 +484,7 @@ class RuntimeConfig:
             store = self._store()
             for existing in list(store):
                 if existing.lower() == canonical:
-                    del store[existing]
+                    store.pop(existing, None)
             tombs = self._unset_keys()
             for existing in list(tombs):
                 if existing.lower() == canonical:
@@ -520,10 +524,10 @@ class RuntimeConfig:
         self._session._ensure_alive()
         tomb = self._unset_keys()
         merged: dict[str, str] = dict(_SQLCONF_DEFAULTS)
-        for key, value in self._session._builder_config.items():
+        for key, value in tuple(self._session._builder_config.items()):
             if value is not None and key not in tomb:
                 merged[key] = value
-        for key, value in self._store().items():
+        for key, value in tuple(self._store().items()):
             if key not in tomb:
                 merged[key] = value
         merged[_RETAINED_CACHE_BYTES_KEY] = _retained_cache_bytes_value(self._session)

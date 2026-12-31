@@ -18,7 +18,7 @@ def _cache_conf_lookup(alive_token: dict[str, Any], key: str) -> str | None:
     """Runtime conf then builder snapshot for a cache-related conf key."""
     lowered = key.lower()
     tomb = alive_token.get("runtime_conf_unset")
-    if isinstance(tomb, set) and any(entry.lower() == lowered for entry in tomb):
+    if isinstance(tomb, set) and any(entry.lower() == lowered for entry in tuple(tomb)):
         return None
     for layer in (
         alive_token.get("runtime_conf"),

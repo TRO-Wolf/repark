@@ -18,7 +18,7 @@ def _pivot_max_values(frame: DataFrame) -> int:
     token = getattr(frame, "_alive_token", {}) or {}
     conf = token.get("builder_config") or {}
     raw = "10000"
-    for key, value in conf.items():
+    for key, value in tuple(conf.items()):
         if str(key).casefold() == "spark.sql.pivotmaxvalues" and value is not None:
             raw = str(value)
             break
