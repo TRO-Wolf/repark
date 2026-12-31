@@ -460,3 +460,133 @@ async fn every_registered_function_is_spelled_as_a_walk_of_the_registry_spells_i
     assert!(aggregates > 20, "{aggregates}");
     assert!(scalars < state.scalar_functions().len());
 }
+
+async fn stored_names(catalogs: &CatalogRegistry, table: &str) -> Vec<String> {
+    catalogs["ice"]
+        .load_table(&TableIdent::new(
+            NamespaceIdent::new("sales".to_string()),
+            table.to_string(),
+        ))
+        .await
+        .unwrap()
+        .metadata()
+        .current_schema()
+        .as_struct()
+        .fields()
+        .iter()
+        .map(|field| field.name.clone())
+        .collect()
+}
+
+const ROUND_TRIPS: [(&str, &str, &[&str]); 4] = [
+    (
+        "SELECT id, count(*) FROM src WHERE {cut} GROUP BY id",
+        "SELECT id, count(*) FROM src WHERE {cut} GROUP BY id",
+        &["id", "count(1)"],
+    ),
+    (
+        "SELECT id, CASE WHEN id > 1 THEN 'big' ELSE 'small' END FROM src WHERE {cut}",
+        "SELECT id, CASE WHEN id > 1 THEN 'big' ELSE 'small' END FROM src WHERE {cut}",
+        &["id", "CASE WHEN (id > 1) THEN big ELSE small END"],
+    ),
+    (
+        "SELECT id, id + 1 FROM src WHERE {cut}",
+        "SELECT id, id + 1 FROM src WHERE {cut}",
+        &["id", "(id + 1)"],
+    ),
+    (
+        "SELECT id, upper(name) FROM src WHERE {cut}",
+        "WITH c AS (SELECT id, upper(name) FROM src WHERE {cut}) SELECT * FROM c",
+        &["id", "upper(name)"],
+    ),
+];
+
+#[tokio::test]
+async fn a_table_a_ctas_made_takes_its_select_back_by_merge_star() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    for (index, (made, merged, names)) in ROUND_TRIPS.iter().enumerate() {
+        let table = format!("trip_merge_{index}");
+        let first = made.replace("{cut}", "id <= 2");
+        run(
+            &ctx,
+            &catalogs,
+            &format!("CREATE TABLE ice.sales.{table} AS {first}"),
+        )
+        .await;
+        let again = merged.replace("{cut}", "id >= 1");
+        run(
+            &ctx,
+            &catalogs,
+            &format!(
+                "MERGE INTO ice.sales.{table} t USING ({again}) s ON t.id = s.id \
+                 WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *"
+            ),
+        )
+        .await;
+        assert_eq!(stored_names(&catalogs, &table).await, *names, "{merged}");
+        let read = format!("SELECT * FROM ice.sales.{table}");
+        assert_eq!(rows(&ctx, &catalogs, &read).await, 3, "{merged}");
+    }
+}
+
+#[tokio::test]
+async fn a_table_a_ctas_made_takes_its_select_back_by_name() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    for (index, (made, _, names)) in ROUND_TRIPS.iter().take(3).enumerate() {
+        let table = format!("trip_name_{index}");
+        let first = made.replace("{cut}", "id <= 2");
+        run(
+            &ctx,
+            &catalogs,
+            &format!("CREATE TABLE ice.sales.{table} AS {first}"),
+        )
+        .await;
+        let again = made.replace("{cut}", "id >= 1");
+        run(
+            &ctx,
+            &catalogs,
+            &format!("INSERT INTO ice.sales.{table} BY NAME {again}"),
+        )
+        .await;
+        assert_eq!(stored_names(&catalogs, &table).await, *names, "{made}");
+        let read = format!("SELECT * FROM ice.sales.{table}");
+        assert_eq!(rows(&ctx, &catalogs, &read).await, 5, "{made}");
+    }
+}
+
+#[tokio::test]
+async fn a_table_holding_the_planned_name_still_takes_the_select_back() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    let select = "SELECT id, count(*) FROM src WHERE id >= 1 GROUP BY id";
+    let planned = planned_names(&ctx, &catalogs, select).await;
+    assert_ne!(planned[1], "count(1)");
+    for writer in ["merge", "name"] {
+        let table = format!("planned_{writer}");
+        run(
+            &ctx,
+            &catalogs,
+            &format!(
+                "CREATE TABLE ice.sales.{table} AS SELECT id, count(*) AS `{}` FROM src \
+                 WHERE id <= 2 GROUP BY id",
+                planned[1]
+            ),
+        )
+        .await;
+        let statement = if writer == "merge" {
+            format!(
+                "MERGE INTO ice.sales.{table} t USING ({select}) s ON t.id = s.id \
+                 WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *"
+            )
+        } else {
+            format!("INSERT INTO ice.sales.{table} BY NAME {select}")
+        };
+        run(&ctx, &catalogs, &statement).await;
+        assert_eq!(stored_names(&catalogs, &table).await, planned, "{writer}");
+        let read = format!("SELECT * FROM ice.sales.{table}");
+        let expected = if writer == "merge" { 3 } else { 5 };
+        assert_eq!(rows(&ctx, &catalogs, &read).await, expected, "{writer}");
+    }
+}

@@ -1,6 +1,14 @@
+use datafusion::error::Result;
+use datafusion::prelude::SessionContext;
+use datafusion::sql::sqlparser::ast::{
+    Ident, ObjectNamePart, Query, Select, SelectItem, SetExpr, TableFactor,
+    WildcardAdditionalOptions,
+};
 use datafusion::sql::sqlparser::dialect::DatabricksDialect;
 use datafusion::sql::sqlparser::keywords::Keyword;
 use datafusion::sql::sqlparser::tokenizer::{Token, Tokenizer};
+use repark_core::CatalogRegistry;
+use repark_iceberg::write::merge::{InsertAction, MatchedAction, MergeSpec};
 
 use crate::insert_by_name::token_span_offsets;
 
@@ -103,6 +111,181 @@ fn keywords_before(tokens: &[Token], index: usize, n: usize) -> Vec<Keyword> {
 
 fn sentinel_token() -> Token {
     Token::make_word(STAR_SENTINEL, None)
+}
+
+pub(super) async fn take_target_names(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    target: &iceberg::table::Table,
+    source: &TableFactor,
+    spec: &mut MergeSpec,
+) -> Result<()> {
+    let starred = spec
+        .matched
+        .iter()
+        .any(|clause| matches!(clause.action, MatchedAction::UpdateAll))
+        || spec
+            .not_matched
+            .iter()
+            .any(|clause| matches!(clause.action, InsertAction::All));
+    let TableFactor::Derived { subquery, .. } = source else {
+        return Ok(());
+    };
+    if !starred {
+        return Ok(());
+    }
+    let fields: Vec<String> = target
+        .metadata()
+        .current_schema()
+        .as_struct()
+        .fields()
+        .iter()
+        .map(|field| field.name.to_lowercase())
+        .collect();
+    let mut query = subquery.as_ref().clone();
+    let Some((text, select)) = items_select(&mut query) else {
+        return Ok(());
+    };
+    let names = |frame: datafusion::prelude::DataFrame| -> Vec<String> {
+        frame
+            .schema()
+            .fields()
+            .iter()
+            .map(|field| field.name().clone())
+            .collect()
+    };
+    let (Ok(planned), Ok(spark)) = (
+        crate::spark_ast::execute_passthrough(ctx, catalogs, &text).await,
+        crate::spark_ast::execute_named_query(ctx, catalogs, &text).await,
+    ) else {
+        return Ok(());
+    };
+    let (planned, spark) = (names(planned), names(spark));
+    if !alias_held_names(select, &planned, &spark, &fields) {
+        return Ok(());
+    }
+    let mut renamed = source.clone();
+    if let TableFactor::Derived { subquery, .. } = &mut renamed {
+        **subquery = query;
+    }
+    spec.source_from_sql = super::source_table(&renamed)?.0;
+    Ok(())
+}
+
+fn alias_held_names(
+    select: &mut Select,
+    planned: &[String],
+    spark: &[String],
+    fields: &[String],
+) -> bool {
+    if planned.len() != select.projection.len() || spark.len() != planned.len() {
+        return false;
+    }
+    let holds = |name: &str| fields.contains(&name.to_lowercase());
+    let taken: Vec<bool> = planned
+        .iter()
+        .zip(spark)
+        .zip(&select.projection)
+        .map(|((planned, spark), item)| {
+            matches!(item, SelectItem::UnnamedExpr(_))
+                && planned != spark
+                && !holds(planned)
+                && holds(spark)
+        })
+        .collect();
+    let finals: Vec<String> = planned
+        .iter()
+        .zip(spark)
+        .zip(&taken)
+        .map(|((planned, spark), taken)| (if *taken { spark } else { planned }).to_lowercase())
+        .collect();
+    let mut changed = false;
+    for (index, item) in select.projection.iter_mut().enumerate() {
+        let unique = finals.iter().filter(|name| **name == finals[index]).count() == 1;
+        if let SelectItem::UnnamedExpr(expr) = item
+            && taken[index]
+            && unique
+        {
+            *item = SelectItem::ExprWithAlias {
+                expr: expr.clone(),
+                alias: Ident::with_quote('`', spark[index].clone()),
+            };
+            changed = true;
+        }
+    }
+    changed
+}
+
+fn items_select(query: &mut Query) -> Option<(String, &mut Select)> {
+    if let SetExpr::Select(select) = query.body.as_ref()
+        && items_only(select)
+    {
+        let text = query.to_string();
+        let SetExpr::Select(select) = query.body.as_mut() else {
+            return None;
+        };
+        return Some((text, select));
+    }
+    let index = star_over_cte(query)?;
+    let with = query.with.as_mut()?;
+    let mut probe = with.cte_tables.get(index)?.query.as_ref().clone();
+    if with.recursive || probe.with.is_some() {
+        return None;
+    }
+    if index > 0 {
+        let mut prior = with.clone();
+        prior.cte_tables.truncate(index);
+        probe.with = Some(prior);
+    }
+    let text = probe.to_string();
+    let SetExpr::Select(select) = with.cte_tables.get_mut(index)?.query.body.as_mut() else {
+        return None;
+    };
+    items_only(select).then_some((text, select))
+}
+
+fn items_only(select: &Select) -> bool {
+    select.projection.iter().all(|item| {
+        matches!(
+            item,
+            SelectItem::UnnamedExpr(_) | SelectItem::ExprWithAlias { .. }
+        )
+    })
+}
+
+fn star_over_cte(query: &Query) -> Option<usize> {
+    let SetExpr::Select(select) = query.body.as_ref() else {
+        return None;
+    };
+    let ([SelectItem::Wildcard(options)], [from]) =
+        (select.projection.as_slice(), select.from.as_slice())
+    else {
+        return None;
+    };
+    if !plain_star(options) || !from.joins.is_empty() {
+        return None;
+    }
+    let TableFactor::Table {
+        name, args: None, ..
+    } = &from.relation
+    else {
+        return None;
+    };
+    let [ObjectNamePart::Identifier(named)] = name.0.as_slice() else {
+        return None;
+    };
+    query.with.as_ref()?.cte_tables.iter().position(|cte| {
+        cte.alias.columns.is_empty() && cte.alias.name.value.eq_ignore_ascii_case(&named.value)
+    })
+}
+
+fn plain_star(options: &WildcardAdditionalOptions) -> bool {
+    options.opt_ilike.is_none()
+        && options.opt_exclude.is_none()
+        && options.opt_except.is_none()
+        && options.opt_replace.is_none()
+        && options.opt_rename.is_none()
+        && options.opt_alias.is_none()
 }
 
 #[cfg(test)]

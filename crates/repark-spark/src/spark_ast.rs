@@ -75,6 +75,19 @@ pub(crate) async fn execute_ctas_query(
     run_passthrough(ctx, catalogs, sql, mode).await
 }
 
+pub(crate) async fn execute_named_query(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    sql: &str,
+) -> Result<DataFrame> {
+    let mode = Passthrough {
+        insert_source: false,
+        source_by_name: false,
+        names: Some(false),
+    };
+    run_passthrough(ctx, catalogs, sql, mode).await
+}
+
 fn spark_names(write_options: &crate::write_options::StatementWriteOptions) -> Option<bool> {
     let user = write_options.origin == repark_core::StatementOrigin::User;
     (write_options.verbatim_override != Some(false)).then_some(user)

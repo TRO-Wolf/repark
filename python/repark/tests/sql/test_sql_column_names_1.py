@@ -30,7 +30,11 @@ def measured(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
         builder = builder.config(key, value)
     spark = builder.getOrCreate()
     try:
-        return {"cells": cells.measure(spark), "writes": cells.measure_writes(spark)}
+        return {
+            "cells": cells.measure(spark),
+            "writes": cells.measure_writes(spark),
+            "trips": cells.measure_round_trips(spark),
+        }
     finally:
         spark.stop()
         _reset_active_session_for_tests()
@@ -40,6 +44,7 @@ def test_the_oracle_holds_every_statement() -> None:
     assert _ORACLE["spark"] == "4.1.2"
     assert sorted(_ORACLE["cells"]) == sorted(cells.STATEMENTS)
     assert sorted(_ORACLE["writes"]) == sorted(cells.WRITES)
+    assert sorted(_ORACLE["round_trips"]) == cells.ROUND_TRIPS
 
 
 @pytest.mark.parametrize("key", sorted(cells.STATEMENTS))
@@ -59,3 +64,10 @@ def test_the_arrow_schema_carries_sparks_names_and_no_metadata(
 @pytest.mark.parametrize("key", sorted(cells.WRITES))
 def test_a_written_table_stores_sparks_names(measured: dict[str, Any], key: str) -> None:
     assert measured["writes"][key] == _ORACLE["writes"][key]
+
+
+@pytest.mark.parametrize("key", cells.ROUND_TRIPS)
+def test_a_table_made_from_a_select_takes_it_back_by_name(
+    measured: dict[str, Any], key: str
+) -> None:
+    assert measured["trips"][key] == _ORACLE["round_trips"][key]

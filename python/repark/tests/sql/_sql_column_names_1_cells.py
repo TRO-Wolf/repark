@@ -73,6 +73,16 @@ WRITES: dict[str, str] = {
     "ctas": f"SELECT id + 1, upper(name), id FROM {VIEW}",
     "writeTo": f"SELECT id + 1, upper(name), id FROM {VIEW}",
 }
+SHAPES: dict[str, str] = {
+    "aggregate": "SELECT id, count(*) FROM {view} WHERE {cut} GROUP BY id",
+    "case": "SELECT id, CASE WHEN id > 1 THEN 'big' ELSE 'small' END FROM {view} WHERE {cut}",
+    "add": "SELECT id, id + 1 FROM {view} WHERE {cut}",
+}
+MAKERS = ("ctas", "create", "save")
+WRITERS = ("merge", "by-name")
+ROUND_TRIPS = sorted(
+    f"{shape}/{maker}/{writer}" for shape in SHAPES for maker in MAKERS for writer in WRITERS
+)
 
 
 def seed(session: Any) -> None:
@@ -114,6 +124,44 @@ def measure_writes(session: Any) -> dict[str, Any]:
     seed(session)
     session.sql(f"CREATE NAMESPACE IF NOT EXISTS {CATALOG}.ns")
     return {key: written(session, key) for key in WRITES}
+
+
+def round_trip(session: Any, key: str) -> dict[str, Any]:
+    shape, maker, writer = key.split("/")
+    table = f"{CATALOG}.ns.trip_{shape}_{maker}_{writer.replace('-', '_')}"
+    first = SHAPES[shape].format(view=VIEW, cut="id <= 2")
+    again = SHAPES[shape].format(view=VIEW, cut="id >= 1")
+    session.sql(f"DROP TABLE IF EXISTS {table}")
+    if maker == "ctas":
+        session.sql(f"CREATE TABLE {table} AS {first}").collect()
+    elif maker == "create":
+        session.sql(first).writeTo(table).create()
+    else:
+        session.sql(first).write.saveAsTable(table)
+    if writer == "merge":
+        statement = (
+            f"MERGE INTO {table} AS t USING ({again}) AS s ON t.id = s.id "
+            "WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *"
+        )
+    else:
+        statement = f"INSERT INTO {table} BY NAME {again}"
+    try:
+        session.sql(statement).collect()
+        outcome = "answered"
+    except Exception:
+        outcome = "refused"
+    stored = session.table(table)
+    return {
+        "outcome": outcome,
+        "columns": list(stored.columns),
+        "rows": sorted([list(row) for row in stored.collect()]),
+    }
+
+
+def measure_round_trips(session: Any) -> dict[str, Any]:
+    seed(session)
+    session.sql(f"CREATE NAMESPACE IF NOT EXISTS {CATALOG}.ns")
+    return {key: round_trip(session, key) for key in ROUND_TRIPS}
 
 
 def catalog_settings(warehouse: Path) -> dict[str, str]:

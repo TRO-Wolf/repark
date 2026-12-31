@@ -373,8 +373,9 @@ pub(super) async fn probe_source_names(
     catalogs: &CatalogRegistry,
     source: &Query,
     case_sensitive: bool,
-    accepts_any: bool,
+    table: &iceberg::table::Table,
 ) -> Result<Vec<SourceName>> {
+    let accepts_any = repark_iceberg::write::accepts_any_schema(table);
     let items = match query_items(source, case_sensitive) {
         Some(items) if items.iter().all(|item| matches!(item, Item::Named(_))) => {
             return Ok(named_items(items).unwrap_or_default());
@@ -398,14 +399,55 @@ pub(super) async fn probe_source_names(
         .iter()
         .map(|field| field.name().clone())
         .collect();
-    Ok(items
+    let mut names = items
         .and_then(|items| place(items, &planner))
         .unwrap_or_else(|| {
             planner
                 .iter()
                 .map(|column| planned(column, None, Some(user_text(source))))
                 .collect()
-        }))
+        });
+    take_table_names(ctx, catalogs, source, table, &mut names, case_sensitive).await;
+    Ok(names)
+}
+
+async fn take_table_names(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    source: &Query,
+    table: &iceberg::table::Table,
+    names: &mut [SourceName],
+    case_sensitive: bool,
+) {
+    let schema = table.metadata().current_schema();
+    let fields = schema.as_struct().fields();
+    let holds = |name: &str| {
+        fields
+            .iter()
+            .any(|field| super::same_name(&field.name, name, case_sensitive))
+    };
+    let stranded = |name: &SourceName| {
+        name.underived.is_some() && name.item.is_some() && !holds(&name.resolved)
+    };
+    if !names.iter().any(stranded) {
+        return;
+    }
+    let Ok(frame) = crate::spark_ast::execute_named_query(ctx, catalogs, &source.to_string()).await
+    else {
+        return;
+    };
+    let spark = frame.schema().fields();
+    if spark.len() != names.len() {
+        return;
+    }
+    for (name, field) in names.iter_mut().zip(spark.iter()) {
+        let spelled = field.name();
+        if stranded(name) && holds(spelled) {
+            name.display.clone_from(spelled);
+            name.resolved.clone_from(spelled);
+            name.column.clone_from(spelled);
+        }
+    }
 }
 
 async fn planner_frame(

@@ -1207,7 +1207,459 @@
    ]
   }
  },
- "recorded": "2026-12-30",
+ "recorded": "2026-12-31",
+ "round_trips": {
+  "add/create/by-name": {
+   "columns": [
+    "id",
+    "(id + 1)"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  "add/create/merge": {
+   "columns": [
+    "id",
+    "(id + 1)"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  "add/ctas/by-name": {
+   "columns": [
+    "id",
+    "(id + 1)"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  "add/ctas/merge": {
+   "columns": [
+    "id",
+    "(id + 1)"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  "add/save/by-name": {
+   "columns": [
+    "id",
+    "(id + 1)"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  "add/save/merge": {
+   "columns": [
+    "id",
+    "(id + 1)"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  "aggregate/create/by-name": {
+   "columns": [
+    "id",
+    "count(1)"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  },
+  "aggregate/create/merge": {
+   "columns": [
+    "id",
+    "count(1)"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  },
+  "aggregate/ctas/by-name": {
+   "columns": [
+    "id",
+    "count(1)"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  },
+  "aggregate/ctas/merge": {
+   "columns": [
+    "id",
+    "count(1)"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  },
+  "aggregate/save/by-name": {
+   "columns": [
+    "id",
+    "count(1)"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  },
+  "aggregate/save/merge": {
+   "columns": [
+    "id",
+    "count(1)"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  },
+  "case/create/by-name": {
+   "columns": [
+    "id",
+    "CASE WHEN (id > 1) THEN big ELSE small END"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     "small"
+    ],
+    [
+     1,
+     "small"
+    ],
+    [
+     2,
+     "big"
+    ],
+    [
+     2,
+     "big"
+    ],
+    [
+     3,
+     "big"
+    ]
+   ]
+  },
+  "case/create/merge": {
+   "columns": [
+    "id",
+    "CASE WHEN (id > 1) THEN big ELSE small END"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     "small"
+    ],
+    [
+     2,
+     "big"
+    ],
+    [
+     3,
+     "big"
+    ]
+   ]
+  },
+  "case/ctas/by-name": {
+   "columns": [
+    "id",
+    "CASE WHEN (id > 1) THEN big ELSE small END"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     "small"
+    ],
+    [
+     1,
+     "small"
+    ],
+    [
+     2,
+     "big"
+    ],
+    [
+     2,
+     "big"
+    ],
+    [
+     3,
+     "big"
+    ]
+   ]
+  },
+  "case/ctas/merge": {
+   "columns": [
+    "id",
+    "CASE WHEN (id > 1) THEN big ELSE small END"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     "small"
+    ],
+    [
+     2,
+     "big"
+    ],
+    [
+     3,
+     "big"
+    ]
+   ]
+  },
+  "case/save/by-name": {
+   "columns": [
+    "id",
+    "CASE WHEN (id > 1) THEN big ELSE small END"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     "small"
+    ],
+    [
+     1,
+     "small"
+    ],
+    [
+     2,
+     "big"
+    ],
+    [
+     2,
+     "big"
+    ],
+    [
+     3,
+     "big"
+    ]
+   ]
+  },
+  "case/save/merge": {
+   "columns": [
+    "id",
+    "CASE WHEN (id > 1) THEN big ELSE small END"
+   ],
+   "outcome": "answered",
+   "rows": [
+    [
+     1,
+     "small"
+    ],
+    [
+     2,
+     "big"
+    ],
+    [
+     3,
+     "big"
+    ]
+   ]
+  }
+ },
  "spark": "4.1.2",
  "writes": {
   "ctas": [

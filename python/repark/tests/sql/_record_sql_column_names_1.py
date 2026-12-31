@@ -38,6 +38,7 @@ def main() -> int:
         "recorded": datetime.date.today().isoformat(),
         "cells": cells.measure(session),
         "writes": cells.measure_writes(session),
+        "round_trips": cells.measure_round_trips(session),
     }
     session.stop()
     ORACLE.write_text(json.dumps(document, indent=1, sort_keys=True) + "\n", encoding="utf-8")
