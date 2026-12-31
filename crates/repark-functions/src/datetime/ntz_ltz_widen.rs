@@ -451,7 +451,8 @@ fn judged(
 
 fn listed_walls(in_list: &InList, walls: &Walls) -> Option<Expr> {
     if in_list.negated {
-        return None;
+        let listed = InList::new(in_list.expr.clone(), in_list.list.clone(), false);
+        return listed_walls(&listed, walls).map(|read| Expr::Not(Box::new(read)));
     }
     let wall = read_back_wall(&in_list.expr, walls.schema)?;
     if let [member] = in_list.list.as_slice() {

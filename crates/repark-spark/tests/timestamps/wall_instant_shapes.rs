@@ -23,7 +23,7 @@ const ZONED_TEXT_WALL: i64 = 1_710_043_200_000_000;
 const GREGORIAN_START: i64 = -12_219_292_800_000_000;
 const LAST_YEAR_WALL: i64 = 253_402_191_000_000_000;
 
-fn rows() -> RecordBatch {
+pub(super) fn rows() -> RecordBatch {
     let schema = Arc::new(Schema::new(vec![
         Field::new("id", DataType::Int32, false),
         Field::new("n", DataType::Timestamp(TimeUnit::Microsecond, None), false),
@@ -57,7 +57,7 @@ fn rows() -> RecordBatch {
     .expect("rows")
 }
 
-fn built(ansi: &str) -> ReparkSession {
+pub(super) fn built(ansi: &str) -> ReparkSession {
     let session = ReparkSession::builder()
         .with_sql_dialect(Arc::new(SparkDialect))
         .with_extension(Arc::new(SparkExtension))
@@ -73,7 +73,7 @@ fn built(ansi: &str) -> ReparkSession {
     session
 }
 
-async fn collected(session: &ReparkSession, sql: &str) -> Vec<RecordBatch> {
+pub(super) async fn collected(session: &ReparkSession, sql: &str) -> Vec<RecordBatch> {
     session
         .sql(sql)
         .await
@@ -83,7 +83,7 @@ async fn collected(session: &ReparkSession, sql: &str) -> Vec<RecordBatch> {
         .unwrap_or_else(|error| panic!("run `{sql}`: {error}"))
 }
 
-async fn ids(session: &ReparkSession, sql: &str) -> Vec<i32> {
+pub(super) async fn ids(session: &ReparkSession, sql: &str) -> Vec<i32> {
     let mut ids = Vec::new();
     for batch in collected(session, sql).await {
         ids.extend(batch.column(0).as_primitive::<Int32Type>().iter().flatten());
@@ -759,6 +759,98 @@ async fn merge_and_update_store_a_wall_a_date_or_an_instant_into_an_instant_colu
             let table = format!("ice.ns.{name}");
             let stored = stored_instants(&session, &table, statement).await;
             assert_eq!(stored, expected.map(Some).to_vec(), "{kind}: {statement}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_merge_insert_of_a_wall_into_an_instant_column_reads_the_wall_in_the_session_zone() {
+    let session = built("false");
+    let warehouse = tempfile::TempDir::new().expect("warehouse");
+    session
+        .register_memory_catalog("ice", warehouse.path().to_str().expect("path"))
+        .await
+        .expect("catalog");
+    for sql in [
+        "CREATE NAMESPACE ice.ns",
+        "CREATE TABLE ice.ns.m (id INT, v TIMESTAMP_LTZ) USING iceberg",
+        "INSERT INTO ice.ns.m SELECT id, CAST(NULL AS TIMESTAMP_LTZ) FROM t WHERE id % 2 = 0",
+        "MERGE INTO ice.ns.m AS tgt USING (SELECT id, TIMESTAMP_NTZ '2024-06-01 12:00:00' AS e FROM t) AS src \
+         ON tgt.id = src.id WHEN MATCHED THEN UPDATE SET v = src.e \
+         WHEN NOT MATCHED THEN INSERT (id, v) VALUES (src.id, src.e)",
+    ] {
+        collected(&session, sql).await;
+    }
+    let mut stored = Vec::new();
+    for batch in collected(&session, "SELECT id, v FROM ice.ns.m ORDER BY id").await {
+        let ids = batch.column(0).as_primitive::<Int32Type>();
+        let values = batch.column(1).as_primitive::<TimestampMicrosecondType>();
+        stored.extend(ids.iter().zip(values.iter()));
+    }
+    assert_eq!(
+        stored,
+        (1..=4)
+            .map(|id| (Some(id), Some(SUMMER_INSTANT)))
+            .collect::<Vec<_>>()
+    );
+}
+
+#[tokio::test]
+async fn a_qualified_using_reference_returns_its_own_sides_column() {
+    for ansi in ["false", "true"] {
+        let session = built(ansi);
+        let sql = "SELECT q.v FROM (SELECT id AS x, CAST(n AS TIMESTAMP_LTZ) AS v FROM t) p \
+                   LEFT JOIN (SELECT id AS y, n AS v FROM t) q USING (v)";
+        for batch in collected(&session, sql).await {
+            assert_eq!(
+                batch.schema().field(0).data_type(),
+                &DataType::Timestamp(TimeUnit::Microsecond, None),
+                "{sql}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_not_in_of_one_gap_instant_agrees_with_its_in() {
+    for ansi in ["false", "true"] {
+        let session = built(ansi);
+        let constant = "TIMESTAMP_LTZ '2024-03-10 07:30:00 UTC'";
+        assert_eq!(
+            ids(
+                &session,
+                &format!("SELECT id FROM t WHERE n IN ({constant})")
+            )
+            .await,
+            vec![2]
+        );
+        assert_eq!(
+            ids(
+                &session,
+                &format!("SELECT id FROM t WHERE n NOT IN ({constant})")
+            )
+            .await,
+            vec![1, 3, 4]
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_constant_behind_limit_or_group_by_meets_a_made_key_as_a_wall() {
+    for ansi in ["false", "true"] {
+        let session = built(ansi);
+        let left = "(SELECT id, CAST(n AS TIMESTAMP_LTZ) AS v FROM t) p";
+        for right in [
+            "(SELECT TIMESTAMP_NTZ '2024-03-10 03:30:00' AS v FROM t LIMIT 3) q",
+            "(SELECT TIMESTAMP_NTZ '2024-03-10 03:30:00' AS v FROM t LIMIT 3 OFFSET 1) q",
+            "(SELECT v FROM (SELECT TIMESTAMP_NTZ '2024-03-10 03:30:00' AS v, id FROM t) GROUP BY v) q",
+        ] {
+            let sql = format!("SELECT p.id FROM {left} JOIN {right} ON p.v = q.v");
+            let found = ids(&session, &sql).await;
+            assert!(
+                !found.is_empty() && found.iter().all(|id| *id == 2),
+                "{sql}: {found:?}"
+            );
         }
     }
 }

@@ -13,7 +13,7 @@ use datafusion::sql::sqlparser::ast::{DataType as SqlDataType, TimezoneInfo};
 
 use crate::instant_ts::{is_ltz_timestamp, ltz_timestamp_type, ntz_timestamp_type};
 
-const TIMESTAMP_LTZ: &str = "timestamp_ltz";
+const TIMESTAMP_LTZ: &str = repark_common::udf_names::WRITTEN_TIMESTAMP_LTZ_NAME;
 const WRITTEN_TIMESTAMP: &str = "timestamp";
 const TIMESTAMP_NS: &str = "timestamp_ns";
 const TIMESTAMPTZ_NS: &str = "timestamptz_ns";

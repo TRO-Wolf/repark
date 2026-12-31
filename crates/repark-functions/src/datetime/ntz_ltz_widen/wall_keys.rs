@@ -310,6 +310,28 @@ fn propagated(plan: &LogicalPlan, index: usize, folds: &Folds) -> Option<ScalarV
         LogicalPlan::Filter(filter) => propagated(&filter.input, index, folds),
         LogicalPlan::Sort(sort) => propagated(&sort.input, index, folds),
         LogicalPlan::Distinct(Distinct::All(input)) => propagated(input, index, folds),
+        LogicalPlan::Limit(limit) => propagated(&limit.input, index, folds),
+        LogicalPlan::Repartition(repartition) => propagated(&repartition.input, index, folds),
+        LogicalPlan::Window(window) => {
+            if index >= window.input.schema().fields().len() {
+                return None;
+            }
+            propagated(&window.input, index, folds)
+        }
+        LogicalPlan::Aggregate(aggregate) => {
+            if aggregate
+                .group_expr
+                .iter()
+                .any(|expr| matches!(expr, Expr::GroupingSet(_)))
+            {
+                return None;
+            }
+            let Expr::Column(column) = aggregate.group_expr.get(index)?.clone().unalias() else {
+                return None;
+            };
+            let inner = aggregate.input.schema().index_of_column(&column).ok()?;
+            propagated(&aggregate.input, inner, folds)
+        }
         LogicalPlan::Projection(projection) => {
             if over_values(&projection.input) {
                 return None;
@@ -402,7 +424,7 @@ pub(super) fn using_output(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>
         },
         _ => return Ok(Transformed::no(plan)),
     };
-    if join.join_constraint != JoinConstraint::Using {
+    if join.join_constraint != JoinConstraint::Using || join.join_type != JoinType::Right {
         return Ok(Transformed::no(plan));
     }
     let mut chosen: Vec<(Column, Column)> = Vec::new();
@@ -429,14 +451,7 @@ pub(super) fn using_output(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>
         if !mixed {
             continue;
         }
-        let (kept, other) = match join.join_type {
-            JoinType::Right => (right_column, left_column),
-            JoinType::Inner | JoinType::Left | JoinType::LeftSemi | JoinType::LeftAnti => {
-                (left_column, right_column)
-            }
-            _ => continue,
-        };
-        chosen.push((other.clone(), kept.clone()));
+        chosen.push((left_column.clone(), right_column.clone()));
     }
     if chosen.is_empty() {
         return Ok(Transformed::no(plan));

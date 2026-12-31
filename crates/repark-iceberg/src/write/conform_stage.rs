@@ -14,7 +14,8 @@ use datafusion::optimizer::AnalyzerRule;
 use datafusion::prelude::{DataFrame, SessionContext};
 use iceberg::table::Table;
 use repark_common::udf_names::{
-    NARROW_TIMESTAMP_NS_NAME, NESTED_TIMESTAMP_NS_CAST_NAME, STORE_PAIR_KERNEL_NAME, ZONE_SEAM_NAME,
+    NARROW_TIMESTAMP_NS_NAME, NESTED_TIMESTAMP_NS_CAST_NAME, STORE_PAIR_KERNEL_NAME,
+    WRITTEN_TIMESTAMP_LTZ_NAME, ZONE_SEAM_NAME,
 };
 
 use super::conform::float_decimal_store_expr;
@@ -324,7 +325,9 @@ fn store_leaves(
     for (position, ((qualifier, field), source)) in schema.iter().zip(planned).enumerate() {
         let column = Expr::Column(Column::from((qualifier, field.as_ref())));
         let stored = match resolve_target(request, width, position, field.name()) {
-            Some((_, target)) => leaf_store(ctx, column.clone(), field, source, target)?,
+            Some((_, target)) => {
+                leaf_store(ctx, column.clone(), field, (source, target), request.site)?
+            }
             None => None,
         };
         match stored {
@@ -345,8 +348,8 @@ fn leaf_store(
     ctx: &SessionContext,
     column: Expr,
     field: &Field,
-    source: &DataType,
-    target: &DataType,
+    (source, target): (&DataType, &DataType),
+    site: StageSite,
 ) -> Result<Option<Expr>> {
     if wall_kernel_reads(source, target)
         && let Some(name) = store_kernel_udf_name(target)
@@ -380,6 +383,16 @@ fn leaf_store(
         let udf = registered_kernel(ctx, NARROW_TIMESTAMP_NS_NAME, source, target)?;
         return Ok(Some(call(udf, vec![column])));
     }
+    let column = if site == StageSite::MergeInsert {
+        let written = Field::new(
+            WRITTEN_TIMESTAMP_LTZ_NAME,
+            DataType::Timestamp(TimeUnit::Microsecond, Some(Arc::from("UTC"))),
+            true,
+        );
+        Expr::Cast(Cast::new_from_field(Box::new(column), Arc::new(written)))
+    } else {
+        column
+    };
     let instant = Field::new(field.name(), target.clone(), field.is_nullable());
     Ok(Some(Expr::Cast(Cast::new_from_field(
         Box::new(column),
