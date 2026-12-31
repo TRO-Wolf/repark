@@ -763,6 +763,40 @@ async fn merge_and_update_store_a_wall_a_date_or_an_instant_into_an_instant_colu
     }
 }
 
+fn default_kind(ansi: &str) -> ReparkSession {
+    let session = ReparkSession::builder()
+        .with_sql_dialect(Arc::new(SparkDialect))
+        .with_extension(Arc::new(SparkExtension))
+        .config("spark.sql.session.timeZone", "America/New_York")
+        .config("spark.sql.ansi.enabled", ansi)
+        .build()
+        .expect("session");
+    session
+        .context()
+        .register_batch("t", rows())
+        .expect("register");
+    session
+}
+
+fn far_text() -> RecordBatch {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("s", DataType::Utf8, true),
+    ]));
+    RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1, 2, 3])),
+            Arc::new(StringArray::from(vec![
+                Some("0001-01-01 00:00:00"),
+                Some("2024-04-07 01:45:00"),
+                Some("9999-12-31 23:59:59"),
+            ])),
+        ],
+    )
+    .expect("far text")
+}
+
 #[tokio::test]
 async fn a_merge_insert_of_a_wall_into_an_instant_column_reads_the_wall_in_the_session_zone() {
     let session = built("false");
@@ -852,5 +886,58 @@ async fn a_constant_behind_limit_or_group_by_meets_a_made_key_as_a_wall() {
                 "{sql}: {found:?}"
             );
         }
+    }
+}
+
+#[tokio::test]
+async fn a_cast_of_an_nvl_of_a_gap_wall_and_an_instant_moves_the_wall_forward() {
+    for ansi in ["false", "true"] {
+        let session = built(ansi);
+        let sql = "SELECT CAST(nvl(nvl(make_timestamp_ntz(2024, 3, 10, 2, 30, 0), TRY_CAST(l AS TIMESTAMP)), \
+                   TIMESTAMP '2024-09-08 03:30:00.000000 GMT') AS TIMESTAMP_NTZ) AS c FROM t";
+        for batch in collected(&session, sql).await {
+            let values = batch.column(0).as_primitive::<TimestampMicrosecondType>();
+            assert!(
+                values.iter().all(|value| value == Some(GAP_FORWARD_WALL)),
+                "{sql}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn text_beside_a_far_year_try_cast_wall_compares_with_ansi_on() {
+    for session in [built("true"), default_kind("true")] {
+        session
+            .context()
+            .register_batch("f", far_text())
+            .expect("register");
+        let sql = "SELECT id, CAST(nullif('2024-04-07 01:45:00', TRY_CAST(s AS TIMESTAMP_NTZ)) AS STRING) AS c \
+                   FROM f ORDER BY id";
+        let found = texts(&session, sql).await;
+        assert_eq!(
+            found,
+            vec![
+                Some("2024-04-07 01:45:00".to_owned()),
+                None,
+                Some("2024-04-07 01:45:00".to_owned()),
+            ],
+            "{sql}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn an_nvl2_beside_a_rendered_nvl_of_instants_stays_an_instant_outside_a_built_session() {
+    let session = default_kind("false");
+    let sql = "SELECT nvl2(l, nvl(l, CAST(n AS TIMESTAMP)), n) AS c FROM t";
+    for batch in collected(&session, sql).await {
+        assert!(
+            matches!(
+                batch.schema().field(0).data_type(),
+                DataType::Timestamp(TimeUnit::Microsecond, Some(_))
+            ),
+            "{sql}"
+        );
     }
 }

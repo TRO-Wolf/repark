@@ -1,10 +1,12 @@
 use datafusion::arrow::datatypes::DataType;
+use datafusion::common::ScalarValue;
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
+use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
 use datafusion::common::{DFSchema, Result};
-use datafusion::logical_expr::expr::{Case, ScalarFunction};
+use datafusion::logical_expr::expr::{Between, BinaryExpr, Case, InList, ScalarFunction};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
-use datafusion::logical_expr::{Expr, ExprSchemable, LogicalPlan};
+use datafusion::logical_expr::type_coercion::binary::type_union_coercion;
+use datafusion::logical_expr::{Expr, ExprSchemable, LogicalPlan, Operator};
 
 use crate::timestamp_type::SparkTimestampTypeConfig;
 
@@ -39,6 +41,18 @@ pub(super) fn keep_walls_on_the_spark_door(
 }
 
 fn keep_plan_walls(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
+    let mut shared = false;
+    plan.apply_expressions(|expr| {
+        shared = expr.exists(|node| Ok(shares_a_value(node)))?;
+        Ok(if shared {
+            TreeNodeRecursion::Stop
+        } else {
+            TreeNodeRecursion::Continue
+        })
+    })?;
+    if !shared {
+        return Ok(Transformed::no(plan));
+    }
     let mut schema = DFSchema::empty();
     for input in plan.inputs() {
         schema.merge(input.schema());
@@ -58,53 +72,181 @@ fn keep_plan_walls(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
     }
 }
 
+fn shares_a_value(expr: &Expr) -> bool {
+    match expr {
+        Expr::ScalarFunction(function) => {
+            let name = function.func.name();
+            name.eq_ignore_ascii_case("nvl2") || name.eq_ignore_ascii_case("nullif")
+        }
+        Expr::BinaryExpr(BinaryExpr { op, .. }) => compares(*op),
+        Expr::Case(_) | Expr::InList(_) | Expr::Between(_) => true,
+        _ => false,
+    }
+}
+
+const fn compares(op: Operator) -> bool {
+    matches!(
+        op,
+        Operator::Eq
+            | Operator::NotEq
+            | Operator::Lt
+            | Operator::LtEq
+            | Operator::Gt
+            | Operator::GtEq
+            | Operator::IsDistinctFrom
+            | Operator::IsNotDistinctFrom
+    )
+}
+
 fn keep_walls(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     match expr {
+        Expr::ScalarFunction(ScalarFunction { func, args })
+            if func.name().eq_ignore_ascii_case("nullif") && args.len() == 2 =>
+        {
+            nullif_walls(ScalarFunction { func, args }, schema)
+        }
         Expr::ScalarFunction(ScalarFunction { func, args }) => {
-            if !func.name().eq_ignore_ascii_case("nvl2") {
+            if !func.name().eq_ignore_ascii_case("nvl2") || !tested_beside_a_wall(&args, schema) {
                 return Transformed::no(Expr::ScalarFunction(ScalarFunction { func, args }));
             }
             texts_as_walls(args, 1, schema)
                 .update_data(|args| Expr::ScalarFunction(ScalarFunction { func, args }))
         }
+        Expr::BinaryExpr(BinaryExpr { left, op, right }) if compares(op) => {
+            texts_as_walls(vec![*left, *right], 0, schema).update_data(|operands| {
+                let mut operands = operands.into_iter();
+                match (operands.next(), operands.next()) {
+                    (Some(left), Some(right)) => {
+                        Expr::BinaryExpr(BinaryExpr::new(Box::new(left), op, Box::new(right)))
+                    }
+                    _ => Expr::Literal(ScalarValue::Null, None),
+                }
+            })
+        }
+        Expr::InList(InList {
+            expr,
+            list,
+            negated,
+        }) => {
+            let operands = std::iter::once(*expr).chain(list).collect();
+            texts_as_walls(operands, 0, schema).update_data(|operands| {
+                let mut operands = operands.into_iter();
+                let expr = operands
+                    .next()
+                    .unwrap_or(Expr::Literal(ScalarValue::Null, None));
+                Expr::InList(InList::new(Box::new(expr), operands.collect(), negated))
+            })
+        }
+        Expr::Between(Between {
+            expr,
+            negated,
+            low,
+            high,
+        }) => texts_as_walls(vec![*expr, *low, *high], 0, schema).update_data(|operands| {
+            let mut operands = operands.into_iter();
+            let mut next = || {
+                Box::new(
+                    operands
+                        .next()
+                        .unwrap_or(Expr::Literal(ScalarValue::Null, None)),
+                )
+            };
+            let (expr, low, high) = (next(), next(), next());
+            Expr::Between(Between::new(expr, negated, low, high))
+        }),
+        Expr::Case(case) => case_walls(case, schema),
+        other => Transformed::no(other),
+    }
+}
+
+fn nullif_walls(function: ScalarFunction, schema: &DFSchema) -> Transformed<Expr> {
+    let kept = function.args.first().cloned();
+    let compared = texts_as_walls(function.args.clone(), 0, schema);
+    match (
+        compared.transformed,
+        kept,
+        <[Expr; 2]>::try_from(compared.data),
+    ) {
+        (true, Some(kept), Ok([left, right])) => Transformed::yes(Expr::Case(Case::new(
+            None,
+            vec![(
+                Box::new(left.eq(right)),
+                Box::new(Expr::Literal(ScalarValue::Null, None)),
+            )],
+            Some(Box::new(kept)),
+        ))),
+        _ => Transformed::no(Expr::ScalarFunction(function)),
+    }
+}
+
+fn case_walls(case: Case, schema: &DFSchema) -> Transformed<Expr> {
+    let Case {
+        expr,
+        when_then_expr,
+        else_expr,
+    } = case;
+    let (whens, mut results): (Vec<Box<Expr>>, Vec<Expr>) = when_then_expr
+        .into_iter()
+        .map(|(when, then)| (when, *then))
+        .unzip();
+    let has_else = else_expr.is_some();
+    results.extend(else_expr.map(|otherwise| *otherwise));
+    texts_as_walls(results, 0, schema).update_data(|mut results| {
+        let else_expr = if has_else {
+            results.pop().map(Box::new)
+        } else {
+            None
+        };
+        let when_then_expr = whens
+            .into_iter()
+            .zip(results.into_iter().map(Box::new))
+            .collect();
         Expr::Case(Case {
             expr,
             when_then_expr,
             else_expr,
-        }) => {
-            let (whens, mut results): (Vec<Box<Expr>>, Vec<Expr>) = when_then_expr
-                .into_iter()
-                .map(|(when, then)| (when, *then))
-                .unzip();
-            let has_else = else_expr.is_some();
-            results.extend(else_expr.map(|otherwise| *otherwise));
-            texts_as_walls(results, 0, schema).update_data(|mut results| {
-                let else_expr = if has_else {
-                    results.pop().map(Box::new)
-                } else {
-                    None
-                };
-                let when_then_expr = whens
-                    .into_iter()
-                    .zip(results.into_iter().map(Box::new))
-                    .collect();
-                Expr::Case(Case {
-                    expr,
-                    when_then_expr,
-                    else_expr,
+        })
+    })
+}
+
+fn tested_beside_a_wall(args: &[Expr], schema: &DFSchema) -> bool {
+    let Some(tested) = args.first() else {
+        return false;
+    };
+    tested.get_type(schema).is_ok_and(|data_type| {
+        type_union_coercion(
+            &data_type,
+            &DataType::Timestamp(datafusion::arrow::datatypes::TimeUnit::Microsecond, None),
+        )
+        .is_some()
+    })
+}
+
+fn rendered_timestamps(expr: &Expr, schema: &DFSchema) -> bool {
+    let Expr::ScalarFunction(function) = crate::timestamp_ntz_cast::unaliased(expr) else {
+        return false;
+    };
+    match function.func.name() {
+        "__repark_timestamp_to_string__" => true,
+        "nvl" | "ifnull" => function.args.iter().all(|arg| {
+            rendered_timestamps(arg, schema)
+                || arg.get_type(schema).is_ok_and(|data_type| {
+                    matches!(data_type, DataType::Timestamp(_, _) | DataType::Null)
                 })
-            })
-        }
-        other => Transformed::no(other),
+        }),
+        _ => false,
     }
 }
 
 fn texts_as_walls(operands: Vec<Expr>, first: usize, schema: &DFSchema) -> Transformed<Vec<Expr>> {
     let mut types = Vec::with_capacity(operands.len());
-    for operand in &operands {
+    for (index, operand) in operands.iter().enumerate() {
         let Ok(data_type) = operand.get_type(schema) else {
             return Transformed::no(operands);
         };
+        if index >= first && is_text(&data_type) && rendered_timestamps(operand, schema) {
+            return Transformed::no(operands);
+        }
         types.push(data_type);
     }
     let shared = types.get(first..).unwrap_or_default();

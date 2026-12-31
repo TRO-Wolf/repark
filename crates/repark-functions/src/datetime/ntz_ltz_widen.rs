@@ -848,7 +848,7 @@ fn localize_node(
                 };
                 let node = node.transform_data(|node| Ok(localize_date_trunc(node, &schema)))?;
                 let node = node.transform_data(|node| {
-                    Ok(crate::timestamp_ntz_cast::rendered_text_cast(node))
+                    Ok(crate::timestamp_ntz_cast::rendered_text_cast(node, &schema))
                 })?;
                 if localizes {
                     node.transform_data(|node| Ok(localize_wall(node, &walls)))

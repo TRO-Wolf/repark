@@ -132,7 +132,7 @@ pub(crate) fn nullable_literal(literal: Expr) -> Expr {
     Expr::TryCast(TryCast::new(Box::new(literal), data_type))
 }
 
-pub(crate) fn rendered_text_cast(expr: Expr) -> Transformed<Expr> {
+pub(crate) fn rendered_text_cast(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     let Expr::ScalarFunction(function) = &expr else {
         return Transformed::no(expr);
     };
@@ -144,19 +144,33 @@ pub(crate) fn rendered_text_cast(expr: Expr) -> Transformed<Expr> {
     let [text] = function.args.as_slice() else {
         return Transformed::no(expr);
     };
-    let fallback = matches!(text, Expr::ScalarFunction(inner)
+    let fallback = matches!(unaliased(text), Expr::ScalarFunction(inner)
         if matches!(inner.func.name(), "nvl" | "ifnull" | "coalesce"));
     if !plain || !fallback || !rendered_timestamp_text(text) {
         return Transformed::no(expr);
     }
+    let mut kinds = (false, false);
+    rendered_kinds(text, schema, &mut kinds);
+    let text = if kinds == (true, true) {
+        through_instants(text.clone(), schema)
+    } else {
+        text.clone()
+    };
     Transformed::yes(Expr::ScalarFunction(ScalarFunction::new_udf(
         Arc::clone(&RENDERED_TIMESTAMP_NTZ_CAST),
-        vec![text.clone()],
+        vec![text],
     )))
 }
 
-fn rendered_timestamp_text(expr: &Expr) -> bool {
+pub(crate) fn unaliased(expr: &Expr) -> &Expr {
     match expr {
+        Expr::Alias(Alias { expr, .. }) => unaliased(expr),
+        other => other,
+    }
+}
+
+fn rendered_timestamp_text(expr: &Expr) -> bool {
+    match unaliased(expr) {
         Expr::ScalarFunction(function) => match function.func.name() {
             "__repark_timestamp_to_string__" => true,
             "nvl" | "ifnull" | "coalesce" => function.args.iter().all(rendered_timestamp_text),
@@ -165,6 +179,60 @@ fn rendered_timestamp_text(expr: &Expr) -> bool {
         Expr::Literal(value, _) => value.is_null(),
         _ => false,
     }
+}
+
+fn rendered_kinds(expr: &Expr, schema: &DFSchema, kinds: &mut (bool, bool)) {
+    let Expr::ScalarFunction(function) = unaliased(expr) else {
+        return;
+    };
+    match (function.func.name(), function.args.as_slice()) {
+        ("__repark_timestamp_to_string__", [value]) => match value.get_type(schema) {
+            Ok(DataType::Timestamp(TimeUnit::Microsecond, None)) => kinds.0 = true,
+            Ok(DataType::Timestamp(_, Some(_))) => kinds.1 = true,
+            _ => {}
+        },
+        ("nvl" | "ifnull" | "coalesce", args) => {
+            for arg in args {
+                rendered_kinds(arg, schema, kinds);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn through_instants(expr: Expr, schema: &DFSchema) -> Expr {
+    match expr {
+        Expr::Alias(alias) => Expr::Alias(Alias {
+            expr: Box::new(through_instants(*alias.expr, schema)),
+            ..alias
+        }),
+        Expr::ScalarFunction(ScalarFunction { func, args }) => {
+            let args = match func.name() {
+                "__repark_timestamp_to_string__" => args
+                    .into_iter()
+                    .map(|value| instant_of_wall(value, schema))
+                    .collect(),
+                "nvl" | "ifnull" | "coalesce" => args
+                    .into_iter()
+                    .map(|arg| through_instants(arg, schema))
+                    .collect(),
+                _ => args,
+            };
+            Expr::ScalarFunction(ScalarFunction { func, args })
+        }
+        other => other,
+    }
+}
+
+fn instant_of_wall(value: Expr, schema: &DFSchema) -> Expr {
+    if !matches!(
+        value.get_type(schema),
+        Ok(DataType::Timestamp(TimeUnit::Microsecond, None))
+    ) {
+        return value;
+    }
+    let instant = DataType::Timestamp(TimeUnit::Microsecond, Some(Arc::from("UTC")));
+    crate::zone_seam::seam_call(value.clone(), &instant, false).unwrap_or(value)
 }
 
 #[must_use]

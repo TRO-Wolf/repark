@@ -279,9 +279,10 @@ fn holds_text(expr: &Expr, schema: &DFSchema) -> bool {
                 Ok(fallback(node)
                     && node.apply_children(|argument| {
                         Ok(
-                            if argument
-                                .get_type(schema)
-                                .is_ok_and(|data_type| is_string_type(&data_type))
+                            if !fallback(argument)
+                                && argument
+                                    .get_type(schema)
+                                    .is_ok_and(|data_type| is_string_type(&data_type))
                             {
                                 TreeNodeRecursion::Stop
                             } else {
