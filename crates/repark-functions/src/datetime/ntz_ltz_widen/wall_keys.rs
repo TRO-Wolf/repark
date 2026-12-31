@@ -311,13 +311,6 @@ fn propagated(plan: &LogicalPlan, index: usize, folds: &Folds) -> Option<ScalarV
         LogicalPlan::Sort(sort) => propagated(&sort.input, index, folds),
         LogicalPlan::Distinct(Distinct::All(input)) => propagated(input, index, folds),
         LogicalPlan::Limit(limit) => propagated(&limit.input, index, folds),
-        LogicalPlan::Repartition(repartition) => propagated(&repartition.input, index, folds),
-        LogicalPlan::Window(window) => {
-            if index >= window.input.schema().fields().len() {
-                return None;
-            }
-            propagated(&window.input, index, folds)
-        }
         LogicalPlan::Aggregate(aggregate) => {
             if aggregate
                 .group_expr

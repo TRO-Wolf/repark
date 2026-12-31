@@ -5,7 +5,6 @@ use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, Tr
 use datafusion::common::{DFSchema, Result};
 use datafusion::logical_expr::expr::{Between, BinaryExpr, Case, InList, ScalarFunction};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
-use datafusion::logical_expr::type_coercion::binary::type_union_coercion;
 use datafusion::logical_expr::{Expr, ExprSchemable, LogicalPlan, Operator};
 
 use crate::ansi::spark_ansi_enabled_from_options;
@@ -106,7 +105,7 @@ fn keep_walls(expr: Expr, schema: &DFSchema, ansi: bool) -> Transformed<Expr> {
     match expr {
         Expr::ScalarFunction(ScalarFunction { func, args }) => {
             let name = func.name();
-            let nvl2 = name.eq_ignore_ascii_case("nvl2") && tested_beside_a_wall(&args, schema);
+            let nvl2 = name.eq_ignore_ascii_case("nvl2");
             let nullif = ansi && name.eq_ignore_ascii_case("nullif");
             let walled = if nvl2 {
                 texts_as_walls(args, 1, schema, session_wall_cast)
@@ -199,19 +198,6 @@ fn case_walls(case: Case, schema: &DFSchema) -> Transformed<Expr> {
             when_then_expr,
             else_expr,
         })
-    })
-}
-
-fn tested_beside_a_wall(args: &[Expr], schema: &DFSchema) -> bool {
-    let Some(tested) = args.first() else {
-        return false;
-    };
-    tested.get_type(schema).is_ok_and(|data_type| {
-        type_union_coercion(
-            &data_type,
-            &DataType::Timestamp(datafusion::arrow::datatypes::TimeUnit::Microsecond, None),
-        )
-        .is_some()
     })
 }
 

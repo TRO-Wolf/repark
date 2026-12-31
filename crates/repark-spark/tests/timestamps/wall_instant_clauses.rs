@@ -19,6 +19,10 @@ const GAP_WALL: i64 = 1_710_037_800_000_000;
 const GAP_FORWARD_WALL: i64 = 1_710_041_400_000_000;
 const AFTER_GAP: i64 = 1_710_057_600_000_000;
 const OCTOBER_WALL: i64 = 1_728_180_900_000_000;
+const OVERLAP_WALL: i64 = 1_730_597_400_000_000;
+const SUMMER_WALL: i64 = 1_717_243_200_000_000;
+const OVERLAP_EARLY_READ: i64 = 1_730_611_800_000_000;
+const SUMMER_INSTANT: i64 = 1_717_257_600_000_000;
 
 #[tokio::test]
 async fn every_merge_insert_clause_reads_a_wall_a_date_or_text_in_the_session_zone() {
@@ -418,5 +422,98 @@ async fn far_year_text_beside_a_wall_compares_as_a_wall_with_ansi_on() {
             }
             assert_eq!(values, expected, "{sql}");
         }
+    }
+}
+
+#[tokio::test]
+async fn zoned_text_in_a_list_beside_a_wall_compares_as_text_with_ansi_off_and_as_a_wall_with_ansi_on()
+ {
+    let sql = "SELECT count(*) AS c FROM f WHERE CAST(s AS TIMESTAMP_NTZ) IN ('2024-04-07 01:45:00 Europe/Dublin')";
+    for (ansi, expected) in [("false", 0), ("true", 1)] {
+        for session in [built(ansi), default_kind(ansi)] {
+            session
+                .context()
+                .register_batch("f", far_text())
+                .expect("register");
+            let mut counts = Vec::new();
+            for batch in collected(&session, sql).await {
+                counts.extend(batch.column(0).as_primitive::<Int64Type>().iter().flatten());
+            }
+            assert_eq!(counts, vec![expected], "{ansi}: {sql}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_cast_of_an_nvl_of_a_wall_and_an_instant_moves_the_gap_wall_in_every_kind() {
+    let sql = "SELECT id, CAST(nvl(n, l) AS TIMESTAMP_NTZ) AS c FROM t ORDER BY id";
+    for ansi in ["false", "true"] {
+        for session in [built(ansi), default_kind(ansi)] {
+            let mut values = Vec::new();
+            for batch in collected(&session, sql).await {
+                values.extend(
+                    batch
+                        .column(1)
+                        .as_primitive::<TimestampMicrosecondType>()
+                        .iter(),
+                );
+            }
+            assert_eq!(
+                values,
+                vec![
+                    Some(GAP_FORWARD_WALL),
+                    Some(GAP_FORWARD_WALL),
+                    Some(OVERLAP_WALL),
+                    Some(SUMMER_WALL),
+                ],
+                "{ansi}: {sql}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_nested_nvl_of_walls_beside_an_instant_is_an_instant_in_a_built_session() {
+    let sql = "SELECT id, nvl(nvl(n, n), l) AS c FROM t ORDER BY id";
+    for ansi in ["false", "true"] {
+        let session = built(ansi);
+        let mut values = Vec::new();
+        for batch in collected(&session, sql).await {
+            assert!(
+                matches!(
+                    batch.schema().field(1).data_type(),
+                    DataType::Timestamp(TimeUnit::Microsecond, Some(_))
+                ),
+                "{ansi}: {sql}"
+            );
+            values.extend(
+                batch
+                    .column(1)
+                    .as_primitive::<TimestampMicrosecondType>()
+                    .iter(),
+            );
+        }
+        assert_eq!(
+            values,
+            vec![
+                Some(GAP_READ),
+                Some(GAP_READ),
+                Some(OVERLAP_EARLY_READ),
+                Some(SUMMER_INSTANT),
+            ],
+            "{ansi}: {sql}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_constant_beside_a_window_meets_a_made_key_as_a_wall_in_a_built_session() {
+    let sql = "SELECT x FROM (SELECT id AS x, CAST(n AS TIMESTAMP_LTZ) AS v FROM t) p JOIN \
+               (SELECT TIMESTAMP_NTZ '2024-03-10 03:30:00' AS v, row_number() OVER (ORDER BY id) AS rn FROM t) q \
+               ON p.v = q.v";
+    for session in [built("false"), built("true")] {
+        let mut found = ids(&session, sql).await;
+        found.sort_unstable();
+        assert_eq!(found, vec![2, 2, 2, 2], "{sql}");
     }
 }
