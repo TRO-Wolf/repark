@@ -304,3 +304,19 @@ Rust tests in `values_marker/tests.rs`.
 **The bar** (`evidence/part2/bar.md`, the delta section): the build's sets give the build's counts cell for cell;
 part 1's 1,209 preimage cells and step 0's 6,855 joined cells move 0; both verifiers' sets, re-run on the delta
 against their own Spark and a06c raw sets, give 0 EQUAL → WRONG, 0 EQUAL → RAISE and 0 native moves.
+
+## Append (2026-12-31): the native door's cast is not correctly rounded, and the native variances are farther from exact than Spark
+
+Measured by the records agent (`claude-opus-5-5`) on the CI wheel of `staging` `b305724ef`, against Spark 4.1.2 live; raw outputs are outside the tree. From the draft update of the records clerk (`claude-sonnet-5-5`) of 2026-12-28, after finding R1 (S1, older) of
+the review of #1733 at `5e0e4fb11` (`review/1733-5e0e4fb11.md` in the orchestrator's plan folder).
+
+- 5,000 values of a `DECIMAL(38,10)` Parquet column (unscaled values drawn uniformly between -10^18 and 10^18):
+  `CAST(xd38 AS DOUBLE)` is not the correctly rounded double in 1,272 of 5,000 on the native door (`repark.sql`), in
+  0 of 5,000 on the Spark door and in 0 of 5,000 on Spark. Example: `-30353936.2225252394` casts to
+  `-30353936.222525243` on the native door; the correctly rounded double is `-30353936.22252524`.
+- The review, over its own data: 261 of 4,432 casts 1 ulp off on base and head alike; the native door's `var_pop`,
+  `var_samp`, `stddev_pop` and `stddev_samp` over `DECIMAL(38,10)` farther from exact than Spark in 22,634 rows; over
+  the casts, the head equals the correctly rounded exact moment in 533,272 of 627,498 rows and is 1 ulp off in the
+  other 94,226. Unit MF2 (`handback/mf2.md`, "What is left") names the same cast for 140 cells of its variance.
+- The first step stays this card's Q2: a correctly rounded `DECIMAL` to `DOUBLE` cast on the native door. Proof on the
+  review's cells: 0 casts off, 0 farther rows, every other native cell of Q2 unchanged.
