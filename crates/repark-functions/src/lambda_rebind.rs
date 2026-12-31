@@ -57,9 +57,6 @@ pub fn analyzer_rules_with_higher_order_preparation(
         position + 4,
         Arc::new(crate::decimal_precision::SparkDecimalPrecision),
     );
-    rules.push(Arc::new(
-        crate::aggregate::collect_nulls::SparkCollectNullsClause,
-    ));
     Ok(rules)
 }
 

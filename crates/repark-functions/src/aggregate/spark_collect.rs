@@ -121,7 +121,7 @@ impl AggregateUDFImpl for SparkCollectList {
     }
 
     fn supports_null_handling_clause(&self) -> bool {
-        self.inner.inner().supports_null_handling_clause()
+        self.name != "collect_list" && self.inner.inner().supports_null_handling_clause()
     }
 
     fn groups_accumulator_supported(&self, args: AccumulatorArgs) -> bool {

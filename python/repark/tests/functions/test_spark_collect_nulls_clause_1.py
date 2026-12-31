@@ -21,15 +21,28 @@ PLAIN_FORM = (
     "the DataFrame API writes F.collect_list and F.collect_set as array_agg(x) IGNORE NULLS "
     "text, so the plain form is not refused yet"
 )
+NOT_SEATED = (
+    "the rule that refuses the clause on the Spark door would join the analyzer rule lists "
+    "that crates/repark-spark/src/extension/tests.rs and "
+    "crates/repark-spark/src/router/shadow/bridge/tests.rs pin, files of open pull request #1736"
+)
+UNREFUSED = {
+    f"{road}/{call}"
+    for call in ("array_agg_distinct", "collect_list")
+    for road in ("sql/group", "sql/global", "expr/group", "expr/over", "select_expr/global")
+} | {"sql/over/collect_list"}
+
+
+def marks(key: str) -> Any:
+    if key.endswith("/array_agg"):
+        return pytest.mark.xfail(strict=True, reason=PLAIN_FORM)
+    if key in UNREFUSED:
+        return pytest.mark.xfail(strict=True, reason=NOT_SEATED)
+    return ()
+
+
 CASES = [
-    pytest.param(
-        mode,
-        key,
-        id=f"{mode}-{key}",
-        marks=pytest.mark.xfail(strict=True, reason=PLAIN_FORM)
-        if key.endswith("/array_agg")
-        else (),
-    )
+    pytest.param(mode, key, id=f"{mode}-{key}", marks=marks(key))
     for mode in ANSI_MODES
     for key in KEYS
 ]

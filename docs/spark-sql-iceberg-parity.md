@@ -16377,19 +16377,26 @@ Shared roster pin for every heading:
   alone and NULL for a NULL separator. *(oracle: `python/repark/tests/functions/spark_concat_ws_array_1_spark_oracle.json`,
   54 cells a mode, recorded 2026-12-31.)*
 
-### COLLECT-IGNORE-NULLS-1 — `array_agg(DISTINCT v) IGNORE NULLS` and `collect_list(v) IGNORE NULLS` answered where Spark refuses — **REPAIRED 2026-12-31 (#1705); the plain form stays open**
+### COLLECT-IGNORE-NULLS-1 — `array_agg(DISTINCT v) IGNORE NULLS` and `collect_list(v) IGNORE NULLS` answer or refuse unlike Spark — **OPEN (the refusal waits for #1736)**
 
-- **repark** — A Spark-door analyzer rule (`crates/repark-functions/src/aggregate/collect_nulls.rs`) refuses the clause
-  with `INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX` in GROUP BY, a global aggregate and a window, written in
-  SQL, `F.expr` or `selectExpr`, and under `F.expr(…).over()`; `F.collect_list` and `F.collect_set` keep answering.
-  The native door's API road now resolves the engine's own `array_agg`, so a FILTER no row passes answers NULL, as
-  native SQL does.
-- **spark** — Spark 4.1.2 refuses IGNORE NULLS on `collect_list` (and its alias `array_agg`) and `collect_set`.
-  *(oracle: `python/repark/tests/functions/spark_collect_nulls_clause_1_spark_oracle.json`, 24 cells a mode.)*
-- **Still unlike Spark:** `array_agg(v) IGNORE NULLS` without DISTINCT still answers on every text road (12 cells, a
-  strict expected failure), because the DataFrame API writes `F.collect_list` and `F.collect_set` as that text
-  (`python/repark/src/repark/spark/functions.py`); `collect_set(v) IGNORE NULLS` refuses with the engine's planner
-  message rather than Spark's class; the API window road names `collect_set` where Spark names `collect_list`.
+- **repark** — The Spark door's `collect_list` takes no IGNORE NULLS or RESPECT NULLS clause, as staging's did not
+  (`crates/repark-functions/src/aggregate/spark_collect.rs`): in GROUP BY and a global aggregate, written in SQL,
+  `F.expr` or `selectExpr`, it refuses with the engine's planner message, and over a window it answers.
+  `array_agg(DISTINCT v) IGNORE NULLS` answers on those five roads. The native door's API road resolves the engine's
+  own `array_agg` (`crates/repark-functions/src/aggregate/collect_nulls.rs`), so a FILTER no row passes answers NULL,
+  as native SQL does.
+- **spark** — Spark 4.1.2 refuses IGNORE NULLS on `collect_list` (and its alias `array_agg`) and `collect_set` with
+  `INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX` on every text road; `F.collect_list` and `F.collect_set`
+  answer. *(oracle: `python/repark/tests/functions/spark_collect_nulls_clause_1_spark_oracle.json`, 24 cells a mode.)*
+- **Where it goes:** an analyzer rule that refuses the clause by Spark's class was built in #1705 (commit `a88ed4f88`)
+  and taken out again: it joins the Spark door's analyzer rule list, which the ratchets in
+  `crates/repark-spark/src/extension/tests.rs` and `crates/repark-spark/src/router/shadow/bridge/tests.rs` pin, and
+  #1736 changes both files. Seating it takes the push in `analyzer_rules_with_higher_order_preparation`
+  (`crates/repark-functions/src/lambda_rebind.rs`) and one name in each ratchet.
+- **Still unlike Spark:** 11 cells a mode wait for that rule (strict expected failures); `array_agg(v) IGNORE NULLS`
+  without DISTINCT answers on every text road (6 cells a mode, strict expected failures), because the DataFrame API
+  writes `F.collect_list` and `F.collect_set` as that text (`python/repark/src/repark/spark/functions.py`);
+  `collect_set(v) IGNORE NULLS` refuses with the engine's planner message rather than Spark's class.
 
 ### LIMITED-AGG-KEY-SHAPE-1 — `GROUP BY k ORDER BY k LIMIT n` and `SELECT DISTINCT k ORDER BY k LIMIT n` lost their limited aggregation — **REPAIRED 2026-12-31 (#1705)**
 

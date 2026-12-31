@@ -39,37 +39,28 @@ async fn text(ctx: &SessionContext, sql: &str) -> Result<String, String> {
 }
 
 #[tokio::test]
-async fn an_ignore_nulls_clause_on_a_spark_collect_refuses_by_spark_s_class() {
+async fn the_spark_collect_list_refuses_a_nulls_clause_as_the_engine_s_planner_does() {
     let ctx = spark();
-    for (call, name) in [
-        ("array_agg(DISTINCT v) IGNORE NULLS", "collect_list"),
-        ("collect_list(v) IGNORE NULLS", "collect_list"),
+    for sql in [
+        format!("SELECT g, collect_list(v) IGNORE NULLS AS r FROM {ROWS} GROUP BY g"),
+        format!("SELECT collect_list(v) RESPECT NULLS AS r FROM {ROWS}"),
     ] {
-        for sql in [
-            format!("SELECT g, {call} AS r FROM {ROWS} GROUP BY g"),
-            format!("SELECT {call} AS r FROM {ROWS}"),
-            format!("SELECT g, {call} OVER (PARTITION BY g) AS r FROM {ROWS}"),
-        ] {
-            let error = text(&ctx, &sql).await.expect_err(&sql);
-            assert!(
-                error.contains(&format!(
-                    "[INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX] Invalid SQL syntax: The \
-                     function `{name}` does not support IGNORE NULLS. SQLSTATE: 42000"
-                )),
-                "{sql}: {error}"
-            );
-        }
+        let error = text(&ctx, &sql).await.expect_err(&sql);
+        assert!(
+            error.contains("NULLS are not permitted for collect_list"),
+            "{sql}: {error}"
+        );
     }
     let answer = text(
         &ctx,
         &format!(
-            "SELECT g, collect_set(v) AS s, collect_list(v) AS l, \
-             coalesce(array_agg(v) IGNORE NULLS, make_array()) AS a FROM {ROWS} GROUP BY g ORDER BY g"
+            "SELECT g, collect_list(v) AS l, coalesce(array_agg(v) IGNORE NULLS, make_array()) AS a \
+             FROM {ROWS} GROUP BY g ORDER BY g"
         ),
     )
     .await
-    .expect("collects without the clause answer");
-    assert!(answer.contains("| 1 | [1] | [1, 1] | [1, 1] |"), "{answer}");
+    .expect("collects without the clause and the API's text answer");
+    assert!(answer.contains("| 1 | [1, 1] | [1, 1] |"), "{answer}");
 }
 
 #[tokio::test]
