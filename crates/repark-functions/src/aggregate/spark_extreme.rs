@@ -317,13 +317,30 @@ where
 
     fn absorb(&mut self, array: &ArrayRef) -> Result<()> {
         let array = typed(array, &self.data_type)?;
-        for value in array.as_primitive::<T>().iter().flatten() {
+        let array = array.as_primitive::<T>();
+        if array.values().iter().any(|value| value.nan()) {
+            let (kind, reversed) = (self.kind, self.reversed);
+            self.fold(array, |value, current| {
+                kind.replaces(reversed, value, current)
+            });
+            return Ok(());
+        }
+        match (self.kind, self.reversed) {
+            (Kind::Min, false) => self.fold(array, |value, held| value < held || held.nan()),
+            (Kind::Max, false) => self.fold(array, |value, held| value > held),
+            (Kind::Min, true) => self.fold(array, |value, held| value <= held || held.nan()),
+            (Kind::Max, true) => self.fold(array, |value, held| value >= held),
+        }
+        Ok(())
+    }
+
+    fn fold(&mut self, array: &PrimitiveArray<T>, better: impl Fn(T::Native, T::Native) -> bool) {
+        for value in array.iter().flatten() {
             match self.current {
-                Some(current) if !self.kind.replaces(self.reversed, value, current) => {}
+                Some(current) if !better(value, current) => {}
                 _ => self.current = Some(value),
             }
         }
-        Ok(())
     }
 }
 
@@ -396,6 +413,31 @@ where
         let array = array.as_primitive::<T>();
         let valid = filtered_nulls(opt_filter, array);
         let numbers = array.values();
+        if !numbers.iter().any(|value| value.nan()) {
+            match (self.kind, self.reversed) {
+                (Kind::Min, false) => {
+                    self.walk(group_indices, numbers, valid.as_ref(), &|value, held| {
+                        value < held || held.nan()
+                    });
+                }
+                (Kind::Max, false) => {
+                    self.walk(group_indices, numbers, valid.as_ref(), &|value, held| {
+                        value > held
+                    });
+                }
+                (Kind::Min, true) => {
+                    self.walk(group_indices, numbers, valid.as_ref(), &|value, held| {
+                        value <= held || held.nan()
+                    });
+                }
+                (Kind::Max, true) => {
+                    self.walk(group_indices, numbers, valid.as_ref(), &|value, held| {
+                        value >= held
+                    });
+                }
+            }
+            return Ok(());
+        }
         match (self.kind, self.reversed) {
             (Kind::Min, false) => {
                 self.walk(group_indices, numbers, valid.as_ref(), &below::<T::Native>);
@@ -726,6 +768,75 @@ mod tests {
                     ];
                     assert_eq!(found, [expected; 3], "{kind:?} over rows {start}..{end}");
                 }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn a_batch_without_nan_is_walked_by_plain_comparisons_to_spark_s_answer() -> Result<()> {
+        let batches: [Vec<Option<f64>>; 3] = [
+            vec![
+                Some(f64::NAN),
+                Some(1.0),
+                None,
+                Some(-0.0),
+                Some(2.0),
+                Some(f64::NAN),
+            ],
+            vec![
+                Some(3.0),
+                Some(-0.0),
+                Some(0.0),
+                Some(-4.0),
+                None,
+                Some(0.0),
+            ],
+            vec![
+                Some(0.0),
+                Some(0.0),
+                Some(-0.0),
+                Some(f64::NEG_INFINITY),
+                Some(-0.0),
+                Some(5.0),
+            ],
+        ];
+        let groups = [0, 1, 2, 3, 4, 5];
+        for kind in [Kind::Min, Kind::Max] {
+            for reversed in [false, true] {
+                let mut expected: Vec<Option<f64>> = vec![None; groups.len()];
+                let mut grouped =
+                    FloatExtremeGroups::<Float64Type>::new(kind, reversed, DataType::Float64);
+                let mut singles: Vec<FloatExtreme<Float64Type>> = groups
+                    .iter()
+                    .map(|_| FloatExtreme::new(kind, reversed, DataType::Float64))
+                    .collect();
+                for batch in &batches {
+                    for (group, value) in groups.iter().zip(batch) {
+                        let Some(value) = *value else {
+                            continue;
+                        };
+                        if expected[*group].is_none_or(|held| kind.replaces(reversed, value, held))
+                        {
+                            expected[*group] = Some(value);
+                        }
+                    }
+                    grouped.update_batch(&[column(batch.iter().copied())], &groups, None, 6)?;
+                    for (single, value) in singles.iter_mut().zip(batch) {
+                        single.update_batch(&[column(std::iter::once(*value))])?;
+                    }
+                }
+                let wanted: Vec<Option<u64>> = expected
+                    .iter()
+                    .map(|value| value.map(|value| value.canonical().to_bits()))
+                    .collect();
+                let case = format!("{kind:?}, reversed {reversed}");
+                assert_eq!(bits(&grouped.evaluate(EmitTo::All)?), wanted, "{case}");
+                let alone = singles
+                    .iter_mut()
+                    .map(|single| answered(single))
+                    .collect::<Result<Vec<_>>>()?;
+                assert_eq!(alone, wanted, "{case}");
             }
         }
         Ok(())
