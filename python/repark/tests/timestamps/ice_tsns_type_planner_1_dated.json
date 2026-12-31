@@ -1446,30 +1446,6 @@
    "owner": "ICE-TSNS-UPDATE-NTZ-CAST-1: a written CAST(ns AS TIMESTAMP_NTZ) in UPDATE ... WHERE truncates where the no-WHERE form floors; outside ruling 91 (orchestrator ruling on Q1, 2026-10-15)",
    "class": "residue"
   },
-  "repro|s1b_concat_ws_null|ns|America/New_York": {
-   "date": "2026-10-15",
-   "ruling": "93",
-   "owner": "H5 residue: a shape outside amendment 1's position table",
-   "class": "residue"
-  },
-  "repro|s1b_concat_ws_null|ns|UTC": {
-   "date": "2026-10-15",
-   "ruling": "93",
-   "owner": "H5 residue: a shape outside amendment 1's position table",
-   "class": "residue"
-  },
-  "repro|s1b_concat_ws_null|tzns|America/New_York": {
-   "date": "2026-10-15",
-   "ruling": "93",
-   "owner": "H5 residue: a shape outside amendment 1's position table",
-   "class": "residue"
-  },
-  "repro|s1b_concat_ws_null|tzns|UTC": {
-   "date": "2026-10-15",
-   "ruling": "93",
-   "owner": "H5 residue: a shape outside amendment 1's position table",
-   "class": "residue"
-  },
   "repro|v1_container_append|ns|America/New_York": {
    "date": "2026-10-15",
    "ruling": "93",

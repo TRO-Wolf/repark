@@ -102,7 +102,7 @@ fn call_scalar_expr_inner(name: &str, exprs: Vec<Expr>) -> PyResult<Expr> {
         }
         "concat_ws" => {
             need_at_least(1)?;
-            expr_fn::concat_ws(exprs[0].clone(), exprs[1..].to_vec())
+            repark_functions::string::concat_ws_udf().call(exprs.clone())
         }
         "regexp_replace" => {
             need_at_least(3)?;
