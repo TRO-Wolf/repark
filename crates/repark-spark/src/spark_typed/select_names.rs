@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, HashMap};
+use std::ops::ControlFlow;
 use std::sync::Arc;
 
 use datafusion::arrow::datatypes::DataType;
@@ -13,7 +14,9 @@ use datafusion::logical_expr::{
     Aggregate, AggregateUDF, Distinct, Expr, LogicalPlan, Operator, Projection, ScalarUDF,
 };
 use datafusion::prelude::DataFrame;
-use datafusion::sql::sqlparser::ast::{SelectItem, SetExpr, Statement};
+use datafusion::sql::sqlparser::ast::{
+    Expr as SqlExpr, SelectItem, SetExpr, Statement, visit_expressions,
+};
 
 use super::{SUFFIX_LITERAL_NAME, decimal_literal_text, suffix_literal_name};
 use crate::normalize::sort_key_projection::{SEL_PREFIX, SORT_SUBQUERY_ALIAS};
@@ -259,6 +262,7 @@ struct Scope<'a> {
     plan: &'a LogicalPlan,
     registry: &'a Registry<'a>,
     mark: bool,
+    typed: Option<&'a [String]>,
 }
 
 impl<'a> Scope<'a> {
@@ -271,29 +275,65 @@ impl<'a> Scope<'a> {
 pub(crate) struct Naming<'a> {
     pub(crate) mark: bool,
     pub(crate) state: &'a SessionState,
-    pub(crate) unnamed: Option<&'a [bool]>,
+    pub(crate) unnamed: Option<&'a Items>,
+}
+
+pub(crate) struct Items {
+    unnamed: Vec<bool>,
+    typed: Vec<Vec<String>>,
 }
 
 pub(crate) fn name_select_items(plan: LogicalPlan, naming: Naming<'_>) -> Result<LogicalPlan> {
     Ok(rename_root(plan, naming)?.0)
 }
 
-pub(crate) fn unnamed_items(statement: &Statement) -> Option<Vec<bool>> {
+pub(crate) fn unnamed_items(statement: &Statement) -> Option<Items> {
     let Statement::Query(query) = statement else {
         return None;
     };
     let SetExpr::Select(select) = query.body.as_ref() else {
         return None;
     };
-    select
+    let (unnamed, typed) = select
         .projection
         .iter()
         .map(|item| match item {
-            SelectItem::UnnamedExpr(_) => Some(true),
-            SelectItem::ExprWithAlias { .. } => Some(false),
+            SelectItem::UnnamedExpr(expr) => Some((true, typed_columns(expr))),
+            SelectItem::ExprWithAlias { expr, .. } => Some((false, typed_columns(expr))),
             _ => None,
         })
-        .collect()
+        .collect::<Option<Vec<_>>>()?
+        .into_iter()
+        .unzip();
+    Some(Items { unnamed, typed })
+}
+
+fn typed_columns(expr: &SqlExpr) -> Vec<String> {
+    let mut typed = Vec::new();
+    let _ = visit_expressions(expr, |node| {
+        match node {
+            SqlExpr::Identifier(ident) => typed.push(ident.value.clone()),
+            SqlExpr::CompoundIdentifier(parts) => {
+                typed.extend(parts.last().map(|ident| ident.value.clone()));
+            }
+            _ => {}
+        }
+        ControlFlow::<()>::Continue(())
+    });
+    typed
+}
+
+fn spelled(name: &str, scope: Scope<'_>) -> Option<String> {
+    let folded = name.to_lowercase();
+    let mut spellings = scope
+        .typed
+        .into_iter()
+        .flatten()
+        .filter(|typed| typed.to_lowercase() == folded);
+    let Some(first) = spellings.next() else {
+        return Some(name.to_string());
+    };
+    spellings.all(|other| other == first).then(|| first.clone())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -415,15 +455,21 @@ fn rename_projection(projection: Projection, naming: Naming<'_>) -> Result<(Logi
         .map(|field| field.name().clone())
         .collect();
     let registry = Registry::new(naming.state);
-    let scope = Scope {
+    let case_insensitive = crate::spark_door_case_insensitive(naming.state.config().options());
+    let scope = |index: usize| Scope {
         plan: projection.input.as_ref(),
         registry: &registry,
         mark: naming.mark,
+        typed: naming
+            .unnamed
+            .filter(|_| case_insensitive)
+            .and_then(|items| items.typed.get(index))
+            .map(Vec::as_slice),
     };
     let unnamed = |index: usize| {
         naming
             .unnamed
-            .and_then(|flags| flags.get(index))
+            .and_then(|items| items.unnamed.get(index))
             .copied()
             .unwrap_or(false)
     };
@@ -433,10 +479,12 @@ fn rename_projection(projection: Projection, naming: Naming<'_>) -> Result<(Logi
             .expr
             .iter()
             .enumerate()
-            .map(|(index, item)| match sorted_item(item, scope) {
-                Some((inner, below)) if unnamed(index) => item_name(inner, scope.below(below)),
+            .map(|(index, item)| match sorted_item(item, scope(index)) {
+                Some((inner, below)) if unnamed(index) => {
+                    item_name(inner, scope(index).below(below))
+                }
                 Some(_) => None,
-                None => item_name(item, scope),
+                None => item_name(item, scope(index)),
             })
             .collect(),
     );
@@ -568,7 +616,7 @@ fn item_name(item: &Expr, scope: Scope<'_>) -> Option<(String, bool)> {
         },
         Expr::Cast(Cast { expr, .. }) => match expr.as_ref() {
             Expr::Column(column) => match source(scope.plan, column) {
-                Source::Attribute => Some((column.name.clone(), false)),
+                Source::Attribute => spelled(&column.name, scope).map(|name| (name, false)),
                 Source::Computed(..) | Source::Opaque => None,
             },
             _ => named(text(item, scope)),
@@ -740,7 +788,7 @@ fn text(expr: &Expr, scope: Scope<'_>) -> Option<String> {
     let part = |inner: &Expr| text(inner, scope);
     match expr {
         Expr::Column(column) => match source(scope.plan, column) {
-            Source::Attribute => Some(column.name.clone()),
+            Source::Attribute => spelled(&column.name, scope),
             Source::Computed(inner, below) => text(inner, scope.below(below)),
             Source::Opaque => None,
         },

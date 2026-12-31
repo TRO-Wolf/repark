@@ -222,10 +222,12 @@ async fn names_spark_would_repeat_keep_distinct_engine_names_and_answer() {
 #[tokio::test]
 async fn a_call_planned_under_another_name_is_never_named_after_the_rewrite() {
     let names = names_of("SELECT trim(name), substring(name, 1, 1) FROM src").await;
-    assert_ne!(names[0], "btrim(name)");
-    assert_ne!(names[1], "substr(name, 1, 1)");
+    assert_eq!(
+        names,
+        ["btrim(src.name)", "substr(src.name,Int64(1),Int64(1))"]
+    );
     let names = names_of("SELECT array_agg(id) FROM src").await;
-    assert_ne!(names[0], "array_agg(id)");
+    assert_eq!(names, ["array_agg(src.id)"]);
 }
 
 #[tokio::test]
@@ -589,4 +591,88 @@ async fn a_table_holding_the_planned_name_still_takes_the_select_back() {
         let expected = if writer == "merge" { 3 } else { 5 };
         assert_eq!(rows(&ctx, &catalogs, &read).await, expected, "{writer}");
     }
+}
+
+#[tokio::test]
+async fn a_column_keeps_the_spelling_the_statement_typed() {
+    check(&[
+        ("SELECT Upper(NAME) FROM src", &["upper(NAME)"]),
+        (
+            "SELECT upper(NAME) FROM src ORDER BY upper(name)",
+            &["upper(NAME)"],
+        ),
+        (
+            "SELECT ID + 1 FROM src ORDER BY ID + 1, name",
+            &["(ID + 1)"],
+        ),
+        (
+            "SELECT abs(ID) FROM src ORDER BY abs(id), name",
+            &["abs(ID)"],
+        ),
+        ("SELECT sum(ID) FROM src", &["sum(ID)"]),
+        (
+            "SELECT upper(src.NAME), ID * 2 FROM src",
+            &["upper(NAME)", "(ID * 2)"],
+        ),
+        (
+            "SELECT upper(name) FROM src ORDER BY upper(NAME)",
+            &["upper(name)"],
+        ),
+    ])
+    .await;
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    let planned = planned_names(&ctx, &catalogs, "SELECT concat(NAME, name) FROM src").await;
+    assert_eq!(
+        named(&ctx, &catalogs, "SELECT concat(NAME, name) FROM src").await,
+        planned
+    );
+}
+
+#[tokio::test]
+async fn an_aliased_item_under_the_sort_key_rewrite_keeps_its_alias() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    for (sql, expected) in [
+        ("SELECT upper(name) AS u FROM src ORDER BY u", "u"),
+        ("SELECT upper(name) AS U FROM src ORDER BY u", "U"),
+    ] {
+        let frame = user_frame(&ctx, &catalogs, sql).await;
+        assert_eq!(field_names(&frame), [expected], "{sql}");
+        assert_eq!(marks(&frame), [false], "{sql}");
+    }
+}
+
+#[tokio::test]
+async fn taking_the_marks_clears_them_below_the_root() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    let frame = user_frame(&ctx, &catalogs, "SELECT id + 1 FROM src ORDER BY id").await;
+    assert_eq!(marks(&frame), [true]);
+    let (frame, marked) = crate::take_auto_alias_marks(frame).unwrap();
+    assert_eq!(marked, ["(id + 1)"]);
+    let mut carried = 0usize;
+    datafusion::common::tree_node::TreeNode::apply(frame.logical_plan(), |node| {
+        carried += node
+            .schema()
+            .fields()
+            .iter()
+            .filter(|field| field.metadata().contains_key(AUTO_ALIAS_KEY))
+            .count();
+        Ok(datafusion::common::tree_node::TreeNodeRecursion::Continue)
+    })
+    .unwrap();
+    assert_eq!(carried, 0);
+    let summed = frame
+        .aggregate(
+            vec![],
+            vec![datafusion::functions_aggregate::expr_fn::sum(Expr::Column(
+                Column::new_unqualified("(id + 1)"),
+            ))],
+        )
+        .unwrap()
+        .collect()
+        .await
+        .unwrap();
+    assert_eq!(summed.iter().map(RecordBatch::num_rows).sum::<usize>(), 1);
 }

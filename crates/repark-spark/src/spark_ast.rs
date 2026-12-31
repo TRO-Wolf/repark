@@ -331,7 +331,7 @@ async fn execute_passthrough_inner(
             let naming = crate::spark_typed::select_names::Naming {
                 mark,
                 state: &state,
-                unnamed: unnamed.as_deref(),
+                unnamed: unnamed.as_ref(),
             };
             crate::spark_typed::select_names::name_select_items(plan, naming)?
         }
