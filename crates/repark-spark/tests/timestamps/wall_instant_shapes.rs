@@ -763,7 +763,7 @@ async fn merge_and_update_store_a_wall_a_date_or_an_instant_into_an_instant_colu
     }
 }
 
-fn default_kind(ansi: &str) -> ReparkSession {
+pub(super) fn default_kind(ansi: &str) -> ReparkSession {
     let session = ReparkSession::builder()
         .with_sql_dialect(Arc::new(SparkDialect))
         .with_extension(Arc::new(SparkExtension))
@@ -778,7 +778,7 @@ fn default_kind(ansi: &str) -> ReparkSession {
     session
 }
 
-fn far_text() -> RecordBatch {
+pub(super) fn far_text() -> RecordBatch {
     let schema = Arc::new(Schema::new(vec![
         Field::new("id", DataType::Int32, false),
         Field::new("s", DataType::Utf8, true),
@@ -914,7 +914,11 @@ async fn text_beside_a_far_year_try_cast_wall_compares_with_ansi_on() {
             .expect("register");
         let sql = "SELECT id, CAST(nullif('2024-04-07 01:45:00', TRY_CAST(s AS TIMESTAMP_NTZ)) AS STRING) AS c \
                    FROM f ORDER BY id";
-        let found = texts(&session, sql).await;
+        let mut found = Vec::new();
+        for batch in collected(&session, sql).await {
+            let text = batch.column(1).as_string::<i32>();
+            found.extend(text.iter().map(|value| value.map(str::to_owned)));
+        }
         assert_eq!(
             found,
             vec![

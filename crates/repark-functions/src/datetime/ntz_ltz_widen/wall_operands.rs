@@ -6,7 +6,7 @@ use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, Tr
 use datafusion::common::{Column, DFSchema, Result, ScalarValue, plan_err};
 use datafusion::logical_expr::expr::{Between, Case, Cast, InList, ScalarFunction, TryCast};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
-use datafusion::logical_expr::type_coercion::binary::comparison_coercion;
+use datafusion::logical_expr::type_coercion::binary::{comparison_coercion, type_union_coercion};
 use datafusion::logical_expr::{
     BinaryExpr, Expr, ExprSchemable, LogicalPlan, Operator, Projection, Window,
 };
@@ -458,7 +458,7 @@ fn comparison_operands<'a>(
 }
 
 fn staged(expr: Expr, strings: bool, schema: &DFSchema) -> Transformed<Expr> {
-    if is_staged(&expr) || holds_text(&expr, schema) {
+    if is_staged(&expr) || holds_text(&expr, schema) || tested_apart_from_walls(&expr, schema) {
         return Transformed::new(expr, false, TreeNodeRecursion::Jump);
     }
     let Some(operands) = comparison_operands(&expr, strings, schema) else {
@@ -473,6 +473,24 @@ fn staged(expr: Expr, strings: bool, schema: &DFSchema) -> Transformed<Expr> {
     }
     let marked = staged_comparison(expr, schema);
     Transformed::new(marked, true, TreeNodeRecursion::Jump)
+}
+
+fn tested_apart_from_walls(expr: &Expr, schema: &DFSchema) -> bool {
+    let Expr::ScalarFunction(function) = expr else {
+        return false;
+    };
+    let [tested, branches @ ..] = function.args.as_slice() else {
+        return false;
+    };
+    function.func.name() == "nvl2"
+        && tested
+            .get_type(schema)
+            .is_ok_and(|data_type| type_union_coercion(&data_type, &ntz_timestamp_type()).is_none())
+        && branches.iter().any(|branch| {
+            branch
+                .get_type(schema)
+                .is_ok_and(|data_type| is_string_type(&data_type))
+        })
 }
 
 fn coalesced(function: &ScalarFunction, schema: &DFSchema) -> Option<Expr> {

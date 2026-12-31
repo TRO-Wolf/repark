@@ -501,7 +501,14 @@ fn folded_read(read: Expr, value: &Expr, walls: &Walls) -> Expr {
         return read;
     }
     match walls.folds.constant(&read, walls.schema) {
-        Some(instant) if !instant.is_null() => Expr::Literal(instant, None),
+        Some(instant) if !instant.is_null() => {
+            let literal = Expr::Literal(instant, None);
+            if value.nullable(walls.schema).unwrap_or(true) {
+                crate::timestamp_ntz_cast::nullable_literal(literal)
+            } else {
+                literal
+            }
+        }
         _ => read,
     }
 }

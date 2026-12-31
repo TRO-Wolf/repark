@@ -1,7 +1,13 @@
-use datafusion::arrow::array::{AsArray, BooleanArray};
-use datafusion::arrow::datatypes::{Int32Type, TimestampMicrosecondType};
+use std::sync::Arc;
 
-use super::wall_instant_shapes::{built, collected, ids};
+use datafusion::arrow::array::{
+    AsArray, BooleanArray, Int32Array, RecordBatch, TimestampMicrosecondArray,
+};
+use datafusion::arrow::datatypes::{
+    DataType, Field, Int32Type, Int64Type, Schema, TimeUnit, TimestampMicrosecondType,
+};
+
+use super::wall_instant_shapes::{built, collected, default_kind, far_text, ids};
 
 const GAP_READ: i64 = 1_710_055_800_000_000;
 const OVERLAP_READ: i64 = 1_730_611_800_000_000;
@@ -9,6 +15,10 @@ const SUMMER_READ: i64 = 1_717_257_600_000_000;
 const GAP_DAY: i64 = 1_710_046_800_000_000;
 const OVERLAP_DAY: i64 = 1_730_606_400_000_000;
 const SUMMER_DAY: i64 = 1_717_214_400_000_000;
+const GAP_WALL: i64 = 1_710_037_800_000_000;
+const GAP_FORWARD_WALL: i64 = 1_710_041_400_000_000;
+const AFTER_GAP: i64 = 1_710_057_600_000_000;
+const OCTOBER_WALL: i64 = 1_728_180_900_000_000;
 
 #[tokio::test]
 async fn every_merge_insert_clause_reads_a_wall_a_date_or_text_in_the_session_zone() {
@@ -178,6 +188,235 @@ async fn a_constant_behind_a_sort_a_semi_join_or_a_grouped_count_meets_a_key_as_
             ),
         ] {
             assert_eq!(ids(&session, &sql).await, expected, "{sql}");
+        }
+    }
+}
+
+fn nullable_walls() -> RecordBatch {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, false),
+        Field::new("n", DataType::Timestamp(TimeUnit::Microsecond, None), true),
+        Field::new(
+            "l",
+            DataType::Timestamp(TimeUnit::Microsecond, Some("UTC".into())),
+            true,
+        ),
+    ]));
+    RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(vec![1, 2])),
+            Arc::new(TimestampMicrosecondArray::from(vec![Some(GAP_WALL), None])),
+            Arc::new(
+                TimestampMicrosecondArray::from(vec![None, Some(AFTER_GAP)]).with_timezone("UTC"),
+            ),
+        ],
+    )
+    .expect("nullable walls")
+}
+
+#[tokio::test]
+async fn a_cast_of_an_ifnull_with_a_literal_first_is_not_null_outside_a_built_session() {
+    let cases = [
+        (
+            "CAST(ifnull(TIMESTAMP_NTZ '2024-03-10 02:30:00', n) AS TIMESTAMP_NTZ)",
+            GAP_WALL,
+        ),
+        (
+            "CAST(ifnull(TIMESTAMP_LTZ '2024-03-10 02:30:00', n) AS TIMESTAMP_NTZ)",
+            GAP_FORWARD_WALL,
+        ),
+        (
+            "CAST(ifnull(TIMESTAMP_NTZ '2024-10-06 02:15:00', l) AS TIMESTAMP_NTZ)",
+            OCTOBER_WALL,
+        ),
+    ];
+    for ansi in ["false", "true"] {
+        let session = default_kind(ansi);
+        session
+            .context()
+            .register_batch("w", nullable_walls())
+            .expect("register");
+        for (expr, expected) in cases {
+            let sql = format!("SELECT id, {expr} AS c FROM w ORDER BY id");
+            let frame = session
+                .sql(&sql)
+                .await
+                .unwrap_or_else(|error| panic!("plan `{sql}`: {error}"));
+            assert!(!frame.schema().field(1).is_nullable(), "{ansi}: {sql}");
+            let mut values = Vec::new();
+            for batch in frame
+                .collect()
+                .await
+                .unwrap_or_else(|error| panic!("run `{sql}`: {error}"))
+            {
+                values.extend(
+                    batch
+                        .column(1)
+                        .as_primitive::<TimestampMicrosecondType>()
+                        .iter(),
+                );
+            }
+            assert_eq!(values, vec![Some(expected); 2], "{ansi}: {sql}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn an_nvl2_testing_a_number_beside_a_wall_and_text_plans_in_a_built_session() {
+    let session = built("false");
+    let sql = "SELECT id, nvl2(id, nvl(n, CAST(l AS TIMESTAMP_NTZ)), '2024-03-10 02:30:00') AS c \
+               FROM t ORDER BY id";
+    let mut texts = Vec::new();
+    for batch in collected(&session, sql).await {
+        assert!(
+            matches!(
+                batch.schema().field(1).data_type(),
+                DataType::Utf8 | DataType::Utf8View | DataType::LargeUtf8
+            ),
+            "{sql}"
+        );
+        let column = datafusion::arrow::compute::cast(batch.column(1), &DataType::Utf8)
+            .unwrap_or_else(|error| panic!("text: {error}"));
+        texts.extend(
+            column
+                .as_string::<i32>()
+                .iter()
+                .map(|value| value.map(str::to_owned)),
+        );
+    }
+    let expected = [
+        "2024-03-10 02:30:00",
+        "2024-03-10 03:30:00",
+        "2024-11-03 01:30:00",
+        "2024-06-01 12:00:00",
+    ];
+    assert_eq!(
+        texts,
+        expected.map(|text| Some(text.to_owned())).to_vec(),
+        "{sql}"
+    );
+}
+
+#[tokio::test]
+async fn a_constant_wall_read_beside_an_instant_keeps_its_nullability_in_a_built_session() {
+    let session = built("false");
+    session
+        .context()
+        .register_batch("w", nullable_walls())
+        .expect("register");
+    for (expr, nullable) in [
+        (
+            "CAST(nvl(make_timestamp_ntz(2024, 3, 10, 2, 30, 0), l) AS TIMESTAMP_NTZ)",
+            true,
+        ),
+        (
+            "CAST(nvl(TIMESTAMP_NTZ '2024-03-10 02:30:00', l) AS TIMESTAMP_NTZ)",
+            false,
+        ),
+    ] {
+        let sql = format!("SELECT id, {expr} AS c FROM w ORDER BY id");
+        let frame = session
+            .sql(&sql)
+            .await
+            .unwrap_or_else(|error| panic!("plan `{sql}`: {error}"));
+        assert_eq!(frame.schema().field(1).is_nullable(), nullable, "{sql}");
+        let mut values = Vec::new();
+        for batch in frame
+            .collect()
+            .await
+            .unwrap_or_else(|error| panic!("run `{sql}`: {error}"))
+        {
+            values.extend(
+                batch
+                    .column(1)
+                    .as_primitive::<TimestampMicrosecondType>()
+                    .iter(),
+            );
+        }
+        assert_eq!(values, vec![Some(GAP_FORWARD_WALL); 2], "{sql}");
+    }
+}
+
+#[tokio::test]
+async fn far_year_text_beside_a_wall_compares_as_a_wall_with_ansi_on() {
+    for session in [built("true"), default_kind("true")] {
+        session
+            .context()
+            .register_batch("f", far_text())
+            .expect("register");
+        for (predicate, expected) in [
+            (
+                "TRY_CAST(s AS TIMESTAMP_NTZ) IN ('2024-04-07 01:45:00-04:00')",
+                1,
+            ),
+            (
+                "TRY_CAST(s AS TIMESTAMP_NTZ) IN ('2024-04-07 01:45:00', '9999-12-31 23:59:59')",
+                2,
+            ),
+            (
+                "TRY_CAST(s AS TIMESTAMP_NTZ) BETWEEN '0001-01-01 00:00:00' AND '9999-12-31 23:59:59'",
+                3,
+            ),
+            ("TRY_CAST(s AS TIMESTAMP_NTZ) > '2024-04-07 01:45:00'", 1),
+        ] {
+            let sql = format!("SELECT count(*) AS c FROM f WHERE {predicate}");
+            let mut counts = Vec::new();
+            for batch in collected(&session, &sql).await {
+                counts.extend(batch.column(0).as_primitive::<Int64Type>().iter().flatten());
+            }
+            assert_eq!(counts, vec![expected], "{sql}");
+        }
+        let sql = "SELECT id, (TIMESTAMP_NTZ '2024-04-07 01:45:00' IN ('2024-04-07')) AS c FROM f ORDER BY id";
+        let frame = session
+            .sql(sql)
+            .await
+            .unwrap_or_else(|error| panic!("plan `{sql}`: {error}"));
+        assert!(frame.schema().field(1).is_nullable(), "{sql}");
+        let mut flags = Vec::new();
+        for batch in frame
+            .collect()
+            .await
+            .unwrap_or_else(|error| panic!("run `{sql}`: {error}"))
+        {
+            let column = batch
+                .column(1)
+                .as_any()
+                .downcast_ref::<BooleanArray>()
+                .expect("flags");
+            flags.extend(column.iter());
+        }
+        assert_eq!(flags, vec![Some(false); 3], "{sql}");
+        for (expr, expected) in [
+            (
+                "coalesce(nullif('2024-06-01 12:00:00.5', TRY_CAST(s AS TIMESTAMP_NTZ)), TRY_CAST(s AS TIMESTAMP_NTZ))",
+                vec![Some(1_717_243_200_500_000); 3],
+            ),
+            (
+                "nullif(TRY_CAST(s AS TIMESTAMP_NTZ), '2024-04-07 01:45:00')",
+                vec![
+                    Some(-62_135_596_800_000_000),
+                    None,
+                    Some(253_402_300_799_000_000),
+                ],
+            ),
+        ] {
+            let sql = format!("SELECT id, {expr} AS c FROM f ORDER BY id");
+            let mut values = Vec::new();
+            for batch in collected(&session, &sql).await {
+                assert_eq!(
+                    batch.schema().field(1).data_type(),
+                    &DataType::Timestamp(TimeUnit::Microsecond, None),
+                    "{sql}"
+                );
+                values.extend(
+                    batch
+                        .column(1)
+                        .as_primitive::<TimestampMicrosecondType>()
+                        .iter(),
+                );
+            }
+            assert_eq!(values, expected, "{sql}");
         }
     }
 }
