@@ -3313,23 +3313,31 @@ Unit ICE-NESTED-EVO-1, run 22b round 3 (2026-09-18), ruling Q-22b-NEST-9.
   name (`trim`, `substring`, `nvl`, `length`, `stddev`, `struct`), a cast inside a call, a name two
   items would share, names inside a subquery or a union branch (a root `SELECT *` over a CTE
   among them), and DataFrame-API names. Where the display rule names an item (the `selectExpr`
-  view), a comparison of a TIMESTAMP_NTZ value with a TIMESTAMP value keeps that rule's name:
-  staging's `(to_timestamp(n) > l)` where Spark says `(n > l)`, and the wall-instant work's own
-  name once that work is merged.
-  A MERGE with `UPDATE SET *` / `INSERT *` from a subquery (also through `SELECT * FROM <cte>`)
-  and `INSERT … BY NAME` of the same select take back a table such a CTAS, `writeTo().create()`
-  or `saveAsTable` made: an item the table holds under the pass's name and not under the
-  planned one is read by that name. An explicit
+  view, or a planned name holding a suffix literal such as `1L`, `named_struct(`, `get_field(`
+  or a backtick-named column, which reaches `spark.sql` too), an item holding a comparison of a
+  TIMESTAMP_NTZ value with a TIMESTAMP value anywhere inside it (at its root, or under `NOT`,
+  `CASE`, `coalesce`, `AND`, `OR`, a struct field or a map value) keeps that rule's name, which
+  is staging's: `(to_timestamp(n) > l)` and `NOT to_timestamp(n) > l` where Spark says `(n > l)`
+  and `(NOT (n > l))`; measured the same with the wall-instant work merged.
+  A MERGE with `UPDATE SET *` / `INSERT *` from a subquery whose select lists items, with or
+  without a wildcard beside them (`SELECT *, upper(s) FROM (…) x`, `x.*`, a CTE under the
+  select; also through `SELECT * FROM <cte>`), and `INSERT … BY NAME` of the same select take
+  back a table such a CTAS, `writeTo().create()` or `saveAsTable` made: an item the table holds
+  under the pass's name and not under the planned one is read by that name. Older, refused on
+  staging too where Spark answers: a MERGE from a SQL temporary view (the view keeps DataFusion's
+  names), `INSERT INTO … BY NAME WITH …` and `CREATE TABLE … AS WITH …`. An explicit
   ``INSERT (k, `upper(s)`) VALUES (src.k, src.`upper(s)`)`` from such a MERGE source still
   refuses, where Spark answers. At
   `spark.sql.caseSensitive=false` a column inside a generated name keeps the spelling the
   statement typed (`Upper(NAME)` is `upper(NAME)`), also under the sort-key rewrite; an item
   that types one column two ways keeps the planned name.
   **Upgrade note:** a table an earlier RePark created that way holds DataFusion's names
-  (`upper(datafusion.public.u.s)`); a by-name append of the same `spark.sql` select
-  (`INSERT … BY NAME`, a MERGE star, `writeTo().append()`, `saveAsTable(mode="append")`) refuses,
-  naming the missing column. Recreate the table, or alias the select's columns to the stored
-  names.
+  (`upper(datafusion.public.u.s)`); three roads of the same `spark.sql` select into it refuse,
+  naming the missing column: `writeTo().append()`, `saveAsTable(mode="append")` and a MERGE
+  star from a DataFrame temporary view of the frame (81 of 270 cross-version cells, 27 a road
+  over 9 sources and 3 creators). The other 189 cells keep staging's outcome, `INSERT … BY NAME`
+  and a MERGE star from a subquery or a CTE among them. Recreate the table, or alias the
+  select's columns to the stored names.
   Closed by it on `spark.sql` and `selectExpr`, while the native door and the DataFrame API
   keep their names: the name residues of FNP-6D (the bitmap aggregate's view qualifier),
   RANGE-TVF-ID-1 (`sum(range().id)`), RANGE-TVF-ID-2 and E-CASE-SELECT (`count(*)`), and
