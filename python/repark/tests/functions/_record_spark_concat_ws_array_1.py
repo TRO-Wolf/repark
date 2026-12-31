@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import re
 import sys
 from collections.abc import Callable
@@ -15,7 +14,6 @@ ROWS = [
     (1, 1, "a", "p,q", ["x", None, "y"], [1, 2], [1.5, 1.0e20, None, -0.0], [1.5, 1.0e20]),
     (2, 1, None, "", [], [], [], []),
     (3, 1, "zz", None, None, None, None, None),
-    (4, 2, "", "r", [None], [None], [math.nan, math.inf, -math.inf], [math.nan, -math.inf]),
     (
         5,
         2,
@@ -40,6 +38,12 @@ ROWS = [
 SCHEMA = (
     "i bigint, g bigint, s string, s2 string, arr array<string>, ai array<bigint>, "
     "ad array<double>, af array<float>"
+)
+INFINITE_ROW = (
+    "SELECT CAST(4 AS BIGINT) AS i, CAST(2 AS BIGINT) AS g, '' AS s, 'r' AS s2, "
+    "array(CAST(NULL AS STRING)) AS arr, array(CAST(NULL AS BIGINT)) AS ai, "
+    "array(CAST('NaN' AS DOUBLE), CAST('Infinity' AS DOUBLE), CAST('-Infinity' AS DOUBLE)) AS ad, "
+    "array(CAST('NaN' AS FLOAT), CAST('-Infinity' AS FLOAT)) AS af"
 )
 CALLS = {
     "array": "concat_ws('|', arr)",
@@ -115,7 +119,7 @@ def measure(session: Any, functions: Any) -> dict[str, dict[str, Any]]:
     found: dict[str, dict[str, Any]] = {}
     for ansi in ANSI_MODES:
         session.conf.set("spark.sql.ansi.enabled", ansi)
-        frame = session.createDataFrame(ROWS, SCHEMA)
+        frame = session.createDataFrame(ROWS, SCHEMA).union(session.sql(INFINITE_ROW))
         frame.createOrReplaceTempView("ta")
         found[ansi] = {
             key: answer(lambda b=build, f=frame: b(session, f, functions))
