@@ -702,3 +702,46 @@ async fn a_filter_refusal_names_no_qualifier_and_no_internal_function() {
         );
     }
 }
+
+#[tokio::test]
+async fn a_window_filter_over_grouping_names_grouping_as_spark_writes_it() {
+    let session = session();
+    let sql = "SELECT g, sum(sum(v)) FILTER (WHERE grouping(g)) OVER () AS r FROM t GROUP BY \
+               ROLLUP(g)";
+    assert_eq!(
+        refusal(&session, sql).await,
+        filter_refusal("NOT_BOOLEAN", "grouping(g)"),
+        "{sql}"
+    );
+}
+
+#[tokio::test]
+async fn a_fractional_timestamp_literal_is_written_with_sparks_fraction() {
+    let session = session();
+    for (predicate, written) in [
+        (
+            "TIMESTAMP '2024-01-01 10:00:00.5'",
+            "TIMESTAMP '2024-01-01 10:00:00.5'",
+        ),
+        (
+            "TIMESTAMP '2024-01-01 10:00:00.070'",
+            "TIMESTAMP '2024-01-01 10:00:00.07'",
+        ),
+        (
+            "TIMESTAMP '2024-01-01 10:00:00.123456'",
+            "TIMESTAMP '2024-01-01 10:00:00.123456'",
+        ),
+        (
+            "TIMESTAMP_NTZ '2024-01-01 10:00:00.5'",
+            "TIMESTAMP_NTZ '2024-01-01 10:00:00.5'",
+        ),
+        ("X'ABCDEF'", "X'ABCDEF'"),
+    ] {
+        let sql = format!("SELECT sum(v) FILTER (WHERE {predicate}) AS r FROM t");
+        assert_eq!(
+            refusal(&session, &sql).await,
+            filter_refusal("NOT_BOOLEAN", written),
+            "{sql}"
+        );
+    }
+}

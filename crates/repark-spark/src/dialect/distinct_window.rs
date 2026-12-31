@@ -69,6 +69,7 @@ const SPARK_CASTS: &[(&str, &str, &str)] = &[
 ];
 
 const SPARK_NAMES: &[(&str, &str)] = &[
+    ("__repark_grouping", "grouping"),
     ("approx_distinct", "approx_count_distinct"),
     ("array_agg", "collect_list"),
     ("var", "var_samp"),
@@ -344,7 +345,14 @@ fn spark_instant(value: &ScalarValue) -> Option<String> {
         .with_timestamp_format(Some("%Y-%m-%d %H:%M:%S%.f"))
         .with_timestamp_tz_format(Some("%Y-%m-%d %H:%M:%S%.f"));
     let formatter = ArrayFormatter::try_new(array.as_ref(), &options).ok()?;
-    formatter.value(0).try_to_string().ok()
+    let text = formatter.value(0).try_to_string().ok()?;
+    Some(match text.split_once('.') {
+        Some((whole, fraction)) => match fraction.trim_end_matches('0') {
+            "" => whole.to_string(),
+            kept => format!("{whole}.{kept}"),
+        },
+        None => text,
+    })
 }
 
 fn spark_type(data_type: &DataType) -> Option<String> {
