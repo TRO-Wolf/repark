@@ -1,6 +1,7 @@
 # COMMIT-RESULT-AFTER-OWN-DROP-1 — a commit result that arrives after the session's own DROP of that table records the dropped table again
 
-**Rating: proposed S2 by reading (the review's rating; proposed for the orchestrator, not yet rated by the owner).**
+**Rating: proposed S3 by reading (the review rated it S2; the orchestrator proposes S3 because no error and no effect
+was measured; not yet rated by the owner).**
 Two threads of one session, one committing and one dropping the same table: the late commit result is recorded over
 the drop. What a later read, write or `tableExists` then answers is not measured.
 

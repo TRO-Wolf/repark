@@ -58,7 +58,8 @@ Measured by the records agent (`claude-opus-5-5`) on the CI wheel of `staging` `
   Spark gives 02:30; `F.expr` gives 02:30 on the head. In the default session the SQL door gives 02:30. The pin of
   #1445 holds Spark's own 03:30 for a mixed LTZ and NTZ `VALUES` column, which RePark reaches through two compensating
   wrongs.
-- The review rates R1 S0 as wrong stored data; this card's proposed S1 stands until the owner rates it.
+- The review of #1716 rates this reach (its R1) S0 as wrong stored data in a built session; the card's S1 is the
+  owner's (ruling of 2026-11-19) and stands until the owner rates the reach.
 - First step: type a mixed LTZ and NTZ `VALUES` column as `TIMESTAMP_LTZ`, as Spark does, then route the SQL door's NTZ
   string arm to the wall grammar and record the #1445 pin's neighbours again.
 

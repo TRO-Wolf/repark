@@ -14,7 +14,8 @@ answer changes.
 
 On `staging` `b305724ef`, `git grep home_view_ref` finds the definition
 (`python/repark/src/repark/spark/_temp_views.py:52`), one import (`python/repark/src/repark/spark/dataframe/core.py:35`),
-two rows of `python/repark/tests/dataframe/_dfcore_1_expected.py` (lines 140 and 289) and one map line; no call. By
+two rows of `python/repark/tests/dataframe/_dfcore_1_expected.py` (lines 140 and 289), one map line and three lines
+of an archived ledger; no call. By
 AL1's history, #647 replaced the scan it was written for, and #1740 removed the registration beside it.
 
 ## Repair

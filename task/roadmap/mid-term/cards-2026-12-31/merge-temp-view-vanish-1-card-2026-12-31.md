@@ -1,7 +1,7 @@
 # MERGE-TEMP-VIEW-VANISH-1 — a temporary view dropped between the Spark door's existence check and the statement's first lookup is "not found", where Spark answers
 
-**Rating: proposed S2 (the review's rating for N3; proposed for the orchestrator, not yet rated by the owner).** A
-refusal under a race; no wrong row was seen.
+**Rating: proposed S3 (the review rated N3 S2; the orchestrator proposes S3 because the refusal appears only under a
+thread race; not yet rated by the owner).** A refusal under a race; no wrong row was seen.
 
 **Date:** 2026-12-31. **Filed by:** the records agent (`claude-opus-5-5`), from the draft of the records clerk
 (`claude-sonnet-5-5`) of 2026-12-28. **Found by:** the review of #1734 at `e1113dc65`, finding N3

@@ -21,7 +21,7 @@ the first and the fourth fit in microseconds.
 |---|---|---|---|
 | `SELECT rid, array({t}, d) AS v FROM zo` | on | `[CAST_OVERFLOW]` | `Arrow error: Arithmetic overflow: Overflow happened on: 9223372036855 * 1000000` (`ntz_s`), `… 9223372036855000 * 1000` (`ntz_ms`), no class |
 | the same | off | answers, the element NULL | the same unclassed overflow |
-| `SELECT rid, CAST({t} AS TIMESTAMP) AS v FROM zo` | on and off | the unclassed overflow | NULL for the three out-of-range rows, 9999-12-31 23:59:59 for the fourth, NULL for NULL |
+| `SELECT rid, CAST({t} AS TIMESTAMP) AS v FROM zo` | on and off | the unclassed overflow | NULL for the first three rows (the first among them, although it fits in microseconds), 9999-12-31 23:59:59 for the fourth, NULL for NULL |
 
 The review names `CASE`, `coalesce`, `UNION ALL`, `named_struct` and `{t} = d` as further forms with the first
 row's answers; they were not run again today.

@@ -15,8 +15,8 @@ cell of its own and no timing. Raw outputs are outside the tree.
 
 The review's cell `cycles200`: 200 cycles of `spark.stop()`, `getOrCreate()` and one small MERGE through a second
 catalog name on the same warehouse, 6 pairs at 16 processors. The MERGE took 69.3 ms over the first 20 cycles and
-117.5 ms over the last 20 on its base (× 1.696), the same on the head; the process grew 650 to 696 MB, about 3.3 MB a
-cycle.
+117.5 ms over the last 20 on its base (× 1.696), the same on the head; the process grew 650 to 696 MB over
+the 200 cycles (about 0.23 MB a cycle).
 
 On 2026-12-31, the same kind of cell (Hadoop catalogs `hc` and `hc2` on one warehouse, a one-row MERGE through `hc2`
 each cycle, the table right at the end):

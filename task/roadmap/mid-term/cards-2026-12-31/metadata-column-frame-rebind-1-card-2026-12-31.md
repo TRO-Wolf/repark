@@ -1,7 +1,8 @@
 # METADATA-COLUMN-FRAME-REBIND-1 — a frame that names a metadata column answers its planning state after the session's own commit, and writes through it store the older rows
 
 **Rating: proposed S0 (the review's rating: a write through the frame stores the older rows; proposed for the
-orchestrator, not yet rated by the owner).** A silent old answer on a default path.
+orchestrator, not yet rated by the owner).** A silent old answer on a default path. The S0 rests on the review's
+write cells, which were not run again today; today's cell is a read.
 
 **Date:** 2026-12-31. **Filed by:** the records agent (`claude-opus-5-5`), from the draft of the records clerk
 (`claude-sonnet-5-5`) of 2026-12-28. **Found by:** the review of #1738 at `cb96ed6c4`, finding F3

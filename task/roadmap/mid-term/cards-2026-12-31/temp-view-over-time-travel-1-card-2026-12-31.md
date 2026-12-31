@@ -30,7 +30,7 @@ SELECT * FROM ttv39;
 
 ## Cause, by the review
 
-"The door's ephemeral view (`crates/repark-core/src/time_travel.rs`, `__repark_tt_{n}`) is gone by the time the view
+"The door's ephemeral view (`crates/repark-core/src/time_travel.rs:444`, `__repark_tt_{n}`) is gone by the time the view
 is read." Whether by reading or by a run is not stated.
 
 ## Related records

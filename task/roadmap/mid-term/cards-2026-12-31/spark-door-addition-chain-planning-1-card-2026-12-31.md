@@ -1,8 +1,10 @@
 # SPARK-DOOR-ADDITION-CHAIN-PLANNING-1 — planning `SELECT a + a + … FROM t` grows exponentially with the number of terms on the Spark door
 
-**Rating: proposed S2 (the records agent's proposal for the orchestrator; the review gives no rating; not rated by
-the owner).** At 24 terms the statement does not finish in 60 s where Spark answers at once: in effect a failure of
-an ordinary generated expression, with no wrong answer.
+**Rating: proposed S3 (the orchestrator's proposal: a cost with every answer right; the review gives no rating; not
+rated by the owner).** At 24 terms the statement does not finish in 60 s; Spark's planning time was not measured.
+The column's name is not the cause by these cells: the 16-term statement takes 10.4 s on the head wheel of #1744,
+whose name is the 91-character `(((a + a) …` text, and 17.3 s with an alias of one character
+(`deep2-head-rel.json` of the review's kit).
 
 **Date:** 2026-12-31. **Filed by:** the records agent (`claude-opus-5-5`). **Found by:** the review of #1744 at
 `8973fac78`, section 1, "Older than this pull request" (`review/1744-8973fac78.md` in the orchestrator's plan folder),

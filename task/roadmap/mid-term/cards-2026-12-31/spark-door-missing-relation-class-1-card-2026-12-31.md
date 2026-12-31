@@ -1,7 +1,9 @@
 # SPARK-DOOR-MISSING-RELATION-CLASS-1 — a missing relation refuses with the planner's text and no `TABLE_OR_VIEW_NOT_FOUND` class
 
-**Rating: proposed S2 (the review's rating for F3; proposed for the orchestrator, not yet rated by the owner).** The
-refusal is right; its text and class are not Spark's, so code that catches `TABLE_OR_VIEW_NOT_FOUND` misses it.
+**Rating: proposed S3 (the review rated F3 S2; the orchestrator proposes S3 because Spark refuses too and only the
+class and text differ; not yet rated by the owner).** The refusal is right; its text and class are not Spark's, so code
+that catches `TABLE_OR_VIEW_NOT_FOUND` misses it. The corpus holds the same difference as D11, an S3 candidate
+(`docs/corpus/names-rule-2026-11-03.md`).
 
 **Date:** 2026-12-31. **Filed by:** the records agent (`claude-opus-5-5`), from the clerk's draft update of
 2026-12-30 for the register row EX-IO-8. That row is the existing record ("missing-table reads share the exception

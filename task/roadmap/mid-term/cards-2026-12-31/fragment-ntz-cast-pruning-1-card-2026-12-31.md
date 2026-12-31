@@ -1,7 +1,8 @@
 # FRAGMENT-NTZ-CAST-PRUNING-1 — a filter on the fragment cast of a zoned column to `TIMESTAMP_NTZ` reaches the Parquet scan without a pruning predicate
 
 **Rating: proposed S3, a cost (the review's rating for R5; proposed for the orchestrator, not yet rated by the
-owner).** The answer is right; the scan reads every row group. `staging` before #1716 was faster and wrong on the
+owner).** The answer is right; the scan has no pruning predicate, so no row group can be skipped (no scan metrics
+were taken). `staging` before #1716 was faster and wrong on the
 same cell, so the cost is not a trade against a right answer.
 
 **Date:** 2026-12-31. **Filed by:** the records agent (`claude-opus-5-5`), from the draft of the closing round of

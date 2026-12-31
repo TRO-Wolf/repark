@@ -1,8 +1,7 @@
 # REPARTITION-HINT-NOT-PLANNED-1 — the `REPARTITION(n)` hint is not planned
 
 **Rating: proposed S3 (the review's rating for F4; proposed for the orchestrator, not yet rated by the owner).** The
-answer is right; the plan holds no repartition into `n` partitions, so a write from it does not get the partitions the
-user asked for.
+answer is right; the plan holds no repartition into `n` partitions; what a write from it makes is not measured.
 
 **Date:** 2026-12-31. **Filed by:** the records agent (`claude-opus-5-5`), from the draft of the records clerk
 (`claude-sonnet-5-5`) of 2026-12-30. **Found by:** the review of #1741 at `9aa4933c3`, finding F4

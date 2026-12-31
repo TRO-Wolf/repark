@@ -1,7 +1,9 @@
 # UNORDERED-READ-VARIES-ACROSS-PROCESSES-1 — order-dependent statements without an order change between processes on the direct read of an Iceberg table above one partition
 
 **Rating: proposed S3, pending a ruling (the records agent's proposal for the orchestrator; neither source rates the
-variation; not rated by the owner).** No value is wrong against Spark, which promises no order here; the product rule
+variation; not rated by the owner).** No value is wrong against Spark, which answers `first_value` and `last_value OVER ()` over the same table three
+ways in three runs (the review of #1737, `review/1737-935dbf632.md`, its `out/coop/spark.json`); for `row_number`
+Spark's order was not measured; the product rule
 "same query + same snapshot = same bytes, every time" (`PROJECT.md`, line 71) is what it fails, if that rule covers
 these statements.
 
@@ -9,8 +11,8 @@ these statements.
 (`claude-sonnet-5-5`) of 2026-12-30. **Found by:** unit RO4 (`handback/ro4.md` in the orchestrator's plan folder,
 "Step 0", "The bar" line 1, "What is left") and the review of #1741 at `9aa4933c3`, finding F5 and section 4
 (`review/1741-9aa4933c3.md`). **Measured:** by both on `staging` `dfeda8855` and the head of #1741; again on
-2026-12-31 by the records agent on the CI wheel of `staging` `b305724ef` (#1741 merged). Spark was not run on these
-statements by any source. Raw outputs are outside the tree.
+2026-12-31 by the records agent on the CI wheel of `staging` `b305724ef` (#1741 merged). Spark was run on the
+`first_value` and `last_value` statements by the review of #1737 only. Raw outputs are outside the tree.
 
 **Status:** open; a ruling first, on which statements the reproducibility rule covers.
 
