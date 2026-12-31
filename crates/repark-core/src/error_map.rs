@@ -45,6 +45,7 @@ const COERCION_FAILED_MARKER: &str = "user-defined coercion failed with: ";
 const DISTINCT_WINDOW_GUARD_HEADER: &str = "distinct_window_guard\ncaused by\n";
 const NATIVE_DISTINCT_GUARD_HEADER: &str = "native_distinct_aggregate_guard\ncaused by\n";
 const DISTINCT_WINDOW_RULE_HEADER: &str = "spark_distinct_window\ncaused by\n";
+const COLLECT_NULLS_RULE_HEADER: &str = "spark_collect_nulls_clause\ncaused by\n";
 const GROUPING_MISMATCH_HEAD: &str = "[GROUPING_ID_COLUMN_MISMATCH]";
 const GROUPING_UNSUPPORTED_HEAD: &str = "[UNSUPPORTED_GROUPING_EXPRESSION]";
 const JOIN_NONDET_HEAD: &str = "[INVALID_NON_DETERMINISTIC_EXPRESSIONS]";
@@ -72,7 +73,9 @@ fn coercion_refusal_message(display: &str) -> Option<String> {
 }
 
 fn distinct_window_refusal_message(display: &str) -> Option<String> {
-    let rest = display.strip_prefix(DISTINCT_WINDOW_RULE_HEADER)?;
+    let rest = display
+        .strip_prefix(DISTINCT_WINDOW_RULE_HEADER)
+        .or_else(|| display.strip_prefix(COLLECT_NULLS_RULE_HEADER))?;
     Some(
         rest.strip_prefix(PLAN_DISPLAY_PREFIX)
             .unwrap_or(rest)

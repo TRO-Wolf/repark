@@ -28,6 +28,9 @@ use crate::avg_groups;
 
 #[cfg(test)]
 mod avg_tests;
+pub mod collect_nulls;
+#[cfg(test)]
+mod collect_nulls_tests;
 pub mod native_distinct;
 pub mod spark_collect;
 pub mod spark_distinct;

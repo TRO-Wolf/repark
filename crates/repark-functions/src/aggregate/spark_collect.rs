@@ -55,7 +55,7 @@ pub fn collect_set_udaf() -> Arc<AggregateUDF> {
 }
 
 #[derive(Debug, PartialEq, Eq, Hash)]
-struct SparkCollectList {
+pub(crate) struct SparkCollectList {
     name: &'static str,
     inner: Arc<AggregateUDF>,
 }
