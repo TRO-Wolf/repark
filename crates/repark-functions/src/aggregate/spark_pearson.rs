@@ -74,6 +74,9 @@ impl AggregateUDFImpl for SparkPearson {
     }
 
     fn state_fields(&self, args: StateFieldsArgs) -> Result<Vec<FieldRef>> {
+        if args.is_distinct {
+            return Ok(super::spark_distinct::state_fields(&args));
+        }
         Ok(STATE_NAMES
             .iter()
             .map(|part| {
@@ -86,7 +89,14 @@ impl AggregateUDFImpl for SparkPearson {
             .collect())
     }
 
-    fn accumulator(&self, _acc_args: AccumulatorArgs) -> Result<Box<dyn Accumulator>> {
+    fn accumulator(&self, acc_args: AccumulatorArgs) -> Result<Box<dyn Accumulator>> {
+        if acc_args.is_distinct {
+            let plain = Arc::new(AggregateUDF::new_from_impl(Self {
+                kind: self.kind,
+                inner: Arc::clone(&self.inner),
+            }));
+            return super::spark_distinct::accumulator(plain, &acc_args);
+        }
         Ok(Box::new(PearsonAccumulator {
             kind: self.kind,
             moments: Moments::default(),

@@ -165,9 +165,7 @@ pub(crate) fn narrow_provisional_integer_literal(expr: Expr) -> Transformed<Expr
 #[must_use]
 pub fn signed_aggregate_functions() -> Vec<Arc<AggregateUDF>> {
     vec![
-        Arc::new(AggregateUDF::new_from_impl(SignedAggregate::new(
-            regr_count_udaf(),
-        ))),
+        regr_count_signed_udaf(),
         Arc::new(AggregateUDF::new_from_impl(SignedAggregate::new(Arc::new(
             approx_distinct_udaf()
                 .as_ref()
@@ -189,8 +187,8 @@ pub fn approx_count_distinct_udaf() -> Arc<AggregateUDF> {
 
 #[must_use]
 pub fn regr_count_signed_udaf() -> Arc<AggregateUDF> {
-    Arc::new(AggregateUDF::new_from_impl(SignedAggregate::new(
-        regr_count_udaf(),
+    crate::aggregate::spark_distinct::honouring(Arc::new(AggregateUDF::new_from_impl(
+        SignedAggregate::new(regr_count_udaf()),
     )))
 }
 

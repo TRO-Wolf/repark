@@ -43,6 +43,7 @@ const CAST_OVERFLOW_IN_TABLE_INSERT_HEAD: &str = "[CAST_OVERFLOW_IN_TABLE_INSERT
 const CAUSED_BY_SEPARATOR: &str = "\ncaused by\n";
 const COERCION_FAILED_MARKER: &str = "user-defined coercion failed with: ";
 const DISTINCT_WINDOW_GUARD_HEADER: &str = "distinct_window_guard\ncaused by\n";
+const NATIVE_DISTINCT_GUARD_HEADER: &str = "native_distinct_aggregate_guard\ncaused by\n";
 const DISTINCT_WINDOW_RULE_HEADER: &str = "spark_distinct_window\ncaused by\n";
 const GROUPING_MISMATCH_HEAD: &str = "[GROUPING_ID_COLUMN_MISMATCH]";
 const GROUPING_UNSUPPORTED_HEAD: &str = "[UNSUPPORTED_GROUPING_EXPRESSION]";
@@ -265,10 +266,15 @@ pub fn engine_err(err: DataFusionError) -> Error {
         EngineErrorKind::ArithmeticOverflow(message) => Error::Arithmetic(message.to_string()),
         EngineErrorKind::Unsupported => {
             let display = err.to_string();
-            Error::NotImplemented(match display.strip_prefix(DISTINCT_WINDOW_GUARD_HEADER) {
-                Some(rest) => rest.to_string(),
-                None => display,
-            })
+            Error::NotImplemented(
+                match display
+                    .strip_prefix(DISTINCT_WINDOW_GUARD_HEADER)
+                    .or_else(|| display.strip_prefix(NATIVE_DISTINCT_GUARD_HEADER))
+                {
+                    Some(rest) => rest.to_string(),
+                    None => display,
+                },
+            )
         }
         EngineErrorKind::IllegalArgument => Error::IllegalArgument(err.to_string()),
         EngineErrorKind::IllegalArgumentMarked(marker) => Error::IllegalArgument(marker.0.clone()),

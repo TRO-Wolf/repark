@@ -28,7 +28,11 @@ use crate::avg_groups;
 
 #[cfg(test)]
 mod avg_tests;
+pub mod native_distinct;
 pub mod spark_collect;
+pub mod spark_distinct;
+#[cfg(test)]
+mod spark_distinct_tests;
 pub mod spark_extreme;
 #[cfg(test)]
 mod spark_kernel_tests;
@@ -208,7 +212,8 @@ impl AggregateUDFImpl for SparkAvgWithRetract {
             if self.keeps_core_distinct(&data_type) {
                 return datafusion::functions_aggregate::average::avg_udaf().accumulator(acc_args);
             }
-            return not_impl_err!("DistinctAvgAccumulator");
+            let plain = Arc::new(AggregateUDF::new_from_impl(self.clone()));
+            return spark_distinct::accumulator(plain, &acc_args);
         }
         match (&data_type, acc_args.return_type()) {
             (DataType::Float64, DataType::Float64) => {
@@ -276,6 +281,9 @@ impl AggregateUDFImpl for SparkAvgWithRetract {
     fn state_fields(&self, args: StateFieldsArgs) -> Result<Vec<FieldRef>> {
         if args.is_distinct && self.keeps_core_distinct(args.input_fields[0].data_type()) {
             return datafusion::functions_aggregate::average::avg_udaf().state_fields(args);
+        }
+        if args.is_distinct {
+            return Ok(spark_distinct::state_fields(&args));
         }
         if matches!(
             args.input_fields[0].data_type(),

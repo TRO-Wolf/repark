@@ -430,23 +430,25 @@ def test_avg_single_distinct_answers() -> None:
     assert _sig(ints) == [("a", "double", True)]
 
 
-def test_avg_multi_distinct_refuses() -> None:
-    """Multi-column distinct avg keeps its loud not-implemented refusal."""
+def test_avg_multi_distinct_answers_as_spark() -> None:
     """pins: perf-agg-avg-1/C-001."""
-    from repark.errors import UnsupportedOperationException
+    table = _session().sql(SQL_MULTI_DISTINCT).toArrow()
+    assert table.to_pylist() == [{"x": 1.5, "y": 10}]
+    assert [(name, kind) for name, kind, _ in _sig(table)] == [("x", "double"), ("y", "int64")]
 
-    with pytest.raises(UnsupportedOperationException, match="DistinctAvgAccumulator"):
-        _session().sql(SQL_MULTI_DISTINCT).toArrow()
 
-
-def test_avg_grouped_multi_distinct_refuses_bare() -> None:
-    """Grouped multi-distinct refuses as a bare PySparkException."""
+def test_avg_grouped_multi_distinct_answers_as_spark() -> None:
     """pins: perf-agg-avg-1/C-001."""
-    from repark.errors import PySparkException
-
-    with pytest.raises(PySparkException, match="DistinctAvgAccumulator") as caught:
-        _session().sql(SQL_GROUPED_MULTI_DISTINCT).toArrow()
-    assert type(caught.value) is PySparkException
+    table = _session().sql(SQL_GROUPED_MULTI_DISTINCT).toArrow()
+    assert sorted(table.to_pylist(), key=lambda row: row["k"]) == [
+        {"k": 1, "x": 1.5, "y": 10},
+        {"k": 2, "x": 1.0, "y": 10},
+    ]
+    assert [(name, kind) for name, kind, _ in _sig(table)] == [
+        ("k", "int32"),
+        ("x", "double"),
+        ("y", "int64"),
+    ]
 
 
 def test_avg_grouped_float_drift_within_spark() -> None:

@@ -113,10 +113,9 @@ pub fn register_all(ctx: &SessionContext) {
     for udaf in aggregate::functions() {
         ctx.register_udaf(udaf.as_ref().clone());
     }
-    ctx.register_udaf(percentile_approx::percentile_approx_udaf().as_ref().clone());
-    let approx_cont =
-        datafusion::functions_aggregate::approx_percentile_cont::approx_percentile_cont_udaf();
-    ctx.register_udaf(approx_cont.as_ref().clone());
+    for udaf in aggregate::spark_distinct::spark_kernels() {
+        ctx.register_udaf(udaf.as_ref().clone());
+    }
     for udwf in datafusion_spark::all_default_window_functions() {
         ctx.register_udwf(udwf.as_ref().clone());
     }

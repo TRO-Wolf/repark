@@ -537,6 +537,9 @@ impl repark_core::SessionExtension for NativeDoorTypes {
         rules.push(std::sync::Arc::new(
             repark_functions::collection::SparkMapRewrite,
         ));
+        rules.push(std::sync::Arc::new(
+            repark_functions::aggregate::native_distinct::NativeDistinctAggregateGuard,
+        ));
         Ok(rules)
     }
 }

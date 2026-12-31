@@ -519,10 +519,10 @@ async fn mean_is_spark_avg_and_keeps_its_name() {
         "2.0"
     );
     let mixed = format!("SELECT mean(DISTINCT v), count(v) FROM {source} s");
-    let error = first_text(&ctx, &mixed)
+    let answer = first_text(&ctx, &mixed)
         .await
-        .expect_err("mixed DISTINCT refuses");
-    assert!(error.contains("DistinctAvgAccumulator"), "{error}");
+        .expect("mixed DISTINCT answers");
+    assert_eq!(answer, "1.255000");
     let registered = datafusion::execution::FunctionRegistry::udaf(&ctx.state(), "mean")
         .expect("mean registered");
     assert!(
