@@ -676,3 +676,154 @@ async fn taking_the_marks_clears_them_below_the_root() {
         .unwrap();
     assert_eq!(summed.iter().map(RecordBatch::num_rows).sum::<usize>(), 1);
 }
+
+const TYPED_AS_PLANNED: [&str; 11] = [
+    "SELECT abs(id + 1), upper(concat(name, '1')), round(id * 2.5, 2), coalesce(id, 3) - 1 FROM src",
+    "SELECT id, count(*), sum(id) + 1 FROM src GROUP BY id",
+    "SELECT CASE WHEN id > 1 THEN 'big' ELSE 'small' END, CAST(id AS STRING) FROM src",
+    "SELECT id + 1 FROM src ORDER BY id",
+    "SELECT upper(name) FROM src ORDER BY upper(name) LIMIT 2",
+    "SELECT DISTINCT id * 2 FROM src",
+    "SELECT Upper(NAME), ID + 1 FROM src ORDER BY ID + 1, name",
+    "SELECT name AS n, id, id + 1 AS m, upper(name) FROM src",
+    "WITH c AS (SELECT id, name FROM src) SELECT upper(name), id * 2 FROM c",
+    "SELECT CAST(id AS STRING), upper(name), name, id + 1 FROM ice.sales.typed",
+    "SELECT count(*) FROM ice.sales.typed",
+];
+
+fn retyped_unlike(plan: &datafusion::logical_expr::LogicalPlan) -> Vec<String> {
+    let mut unlike = Vec::new();
+    datafusion::common::tree_node::TreeNode::apply(plan, |node| {
+        let retyped = node.clone().recompute_schema()?;
+        if retyped.schema() != node.schema() {
+            unlike.push(node.display().to_string());
+        }
+        Ok(datafusion::common::tree_node::TreeNodeRecursion::Continue)
+    })
+    .unwrap();
+    unlike
+}
+
+#[tokio::test]
+async fn every_schema_the_names_give_is_the_one_its_items_type_to() {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    run(
+        &ctx,
+        &catalogs,
+        "CREATE TABLE ice.sales.typed AS SELECT id, name FROM src",
+    )
+    .await;
+    for sql in TYPED_AS_PLANNED {
+        let frame = user_frame(&ctx, &catalogs, sql).await;
+        assert!(marks(&frame).contains(&true), "{sql}");
+        assert_eq!(
+            retyped_unlike(frame.logical_plan()),
+            Vec::<String>::new(),
+            "{sql}"
+        );
+        let (frame, _) = crate::take_auto_alias_marks(frame).unwrap();
+        let unmarked = retyped_unlike(frame.logical_plan());
+        assert_eq!(unmarked, Vec::<String>::new(), "{sql} without its marks");
+        let frame = execute(&ctx, &catalogs, sql).await.unwrap();
+        assert_eq!(
+            retyped_unlike(frame.logical_plan()),
+            Vec::<String>::new(),
+            "{sql} unmarked"
+        );
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+enum Root {
+    #[default]
+    Kept,
+    Renamed,
+    Refused,
+}
+
+#[derive(Debug, Default)]
+struct SeesTheRoot {
+    marked: std::sync::atomic::AtomicUsize,
+    root: Root,
+}
+
+impl datafusion::optimizer::AnalyzerRule for SeesTheRoot {
+    fn analyze(
+        &self,
+        plan: datafusion::logical_expr::LogicalPlan,
+        _: &datafusion::config::ConfigOptions,
+    ) -> datafusion::common::Result<datafusion::logical_expr::LogicalPlan> {
+        let datafusion::logical_expr::LogicalPlan::Projection(projection) = plan else {
+            return Ok(plan);
+        };
+        let marked = projection
+            .schema
+            .fields()
+            .iter()
+            .filter(|field| field.metadata().contains_key(AUTO_ALIAS_KEY))
+            .count();
+        self.marked
+            .fetch_add(marked, std::sync::atomic::Ordering::SeqCst);
+        let computed = |item: &Expr| !matches!(item, Expr::Alias(_) | Expr::Column(_));
+        match self.root {
+            Root::Refused if projection.expr.iter().any(computed) => {
+                datafusion::common::plan_err!("an unnamed root")
+            }
+            Root::Kept | Root::Refused => Ok(datafusion::logical_expr::LogicalPlan::Projection(
+                projection,
+            )),
+            Root::Renamed => {
+                let items = projection
+                    .expr
+                    .into_iter()
+                    .map(|item| match item {
+                        Expr::Alias(_) | Expr::Column(_) => item,
+                        other => {
+                            let name = format!("{} again", other.schema_name());
+                            other.alias(name)
+                        }
+                    })
+                    .collect();
+                let renamed =
+                    datafusion::logical_expr::Projection::try_new(items, projection.input)?;
+                Ok(datafusion::logical_expr::LogicalPlan::Projection(renamed))
+            }
+        }
+    }
+
+    fn name(&self) -> &'static str {
+        "sees_the_root"
+    }
+}
+
+async fn seen(root: Root) -> (Vec<String>, Vec<bool>, usize) {
+    let wh = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&wh).await;
+    let rule = Arc::new(SeesTheRoot {
+        root,
+        ..SeesTheRoot::default()
+    });
+    ctx.add_analyzer_rule(Arc::clone(&rule) as _);
+    let frame = user_frame(&ctx, &catalogs, "SELECT id, id + 1, upper(name) FROM src").await;
+    let marked = rule.marked.load(std::sync::atomic::Ordering::SeqCst);
+    (field_names(&frame), marks(&frame), marked)
+}
+
+#[tokio::test]
+async fn the_analyzer_reads_the_statement_before_it_is_named() {
+    let (names, marked, seen_marked) = seen(Root::Kept).await;
+    assert_eq!(names, ["id", "(id + 1)", "upper(name)"]);
+    assert_eq!(marked, [false, true, true]);
+    assert_eq!(seen_marked, 0);
+}
+
+#[tokio::test]
+async fn a_root_the_analyzer_renames_or_refuses_unnamed_is_named_before_it_is_analyzed() {
+    for root in [Root::Renamed, Root::Refused] {
+        let (names, marked, seen_marked) = seen(root).await;
+        assert_eq!(names, ["id", "(id + 1)", "upper(name)"], "{root:?}");
+        assert_eq!(marked, [false, true, true], "{root:?}");
+        assert_eq!(seen_marked, 2, "{root:?}");
+    }
+}

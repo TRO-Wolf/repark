@@ -333,11 +333,10 @@ async fn execute_passthrough_inner(
                 state: &state,
                 unnamed: unnamed.as_ref(),
             };
-            crate::spark_typed::select_names::name_select_items(plan, naming)?
+            crate::spark_typed::select_names::analyze_named(plan, naming)?
         }
-        None => plan,
+        None => repark_functions::analyze_eagerly(&state, plan)?,
     };
-    let plan = repark_functions::analyze_eagerly(&state, plan)?;
     let plan = conform_insert_narrowed_ints(ctx, plan).await?;
     let target = insert_defaults::dml_target(under_analyze(&plan))
         .and_then(|(name, ident)| catalogs.get(&name).map(|catalog| (catalog, ident)));
