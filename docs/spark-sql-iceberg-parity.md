@@ -16147,22 +16147,42 @@ Shared roster pin for every heading:
 - **FILTER-NOT-BOOLEAN-1 — FIXED.** An aggregate `FILTER (WHERE p)` whose `p` is not BOOLEAN (a NULL
   literal, a number, a string, `'true'`, a NULL-typed or numeric column, `v + 1`) failed on `staging`
   `88f891a6d` in all 810 measured cells: 770 in an internal error or a worker panic (600 and 170), 40 in
-  another error (`Schema: no field`, 20; `over() applies only to a window or aggregate`, 20). The Spark door
-  now refuses it as Spark 4.1.2 does, `[INVALID_AGGREGATE_FILTER.NOT_BOOLEAN]` with Spark's message parameter
-  `filterExpr`, in GROUP BY, global, HAVING, subquery and window aggregates, before any DISTINCT window
-  refusal. Of two such FILTERs it names the one Spark names: the lower operator's, and an operator's own
-  aggregates before the subqueries in its expressions. A non-deterministic FILTER (`rand`, `randn`,
-  `randstr`, `uniform`, `uuid` or `shuffle` inside it, BOOLEAN or not) refuses
-  `[INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC]` first, as Spark does. The predicate is written as Spark
-  writes it for a column, a literal, an arithmetic operator, a cast, a double cast, a DATE literal, a struct
-  field, a CASE and an aggregate, and never with an internal name. Left as named differences of the text: a
-  cast inside another expression, `||` (Spark writes `concat`), a function RePark names otherwise, and HAVING
-  and ORDER BY (Spark writes `tempresolvedcolumn(…)`); of the order: two FILTERs Spark resolves in one
-  operator that RePark plans in two (a window over an aggregate, written first). `EXPLAIN` of such a
-  statement raises the refusal, as RePark raises on `EXPLAIN` for every analysis refusal, where Spark answers
-  rows carrying it. The native door refuses a non-BOOLEAN FILTER by name; its message still begins with
-  DataFusion's `distinct_window_guard` wrapper line, which the error map strips only for the DISTINCT
-  refusals. Nothing is written on a refused write (6 forms by 11 write paths).
+  another error (`Schema: no field`, 20; `over() applies only to a window or aggregate`, 20). A FILTER that
+  calls `rand`, `randn`, `randstr`, `uniform`, `uuid` or `shuffle` answered, and a write of it stored rows
+  Spark refuses to compute: on `staging` `b305724ef` 10 of 10 write cells stored them (`rand(1) > 0.5` and
+  `uuid() IS NOT NULL` by INSERT … SELECT, CTAS, MERGE, an append and an INSERT of a window). The Spark door
+  now refuses both as Spark 4.1.2 does, `[INVALID_AGGREGATE_FILTER.NOT_BOOLEAN]` and
+  `[INVALID_AGGREGATE_FILTER.NON_DETERMINISTIC]` with Spark's message parameter `filterExpr`, in GROUP BY,
+  global, HAVING, subquery and window aggregates, before any DISTINCT window refusal; a refused write leaves
+  no file, table or changed row (28 write cells by seven paths).
+- Of several such FILTERs it names the one Spark resolves first: the lower operator's; an operator's own
+  aggregates before the subqueries in its expressions; a subquery inside a FILTER before that FILTER; of two
+  windows, the first written; a FILTER that is not BOOLEAN before a BOOLEAN non-deterministic one, which
+  Spark resolves a round later, but a select list's non-deterministic FILTER before a HAVING's.
+- The predicate is written as Spark writes it for a column, a literal, an arithmetic operator, a cast, a
+  cast RePark plans as its own function (`CAST(d AS INT)`, `CAST(s AS DOUBLE)`), `TRY_CAST`, a string
+  under a cast, a DATE, TIMESTAMP_NTZ or binary literal, a struct field, a CASE and an aggregate, and a
+  window's FILTER over an aggregate's output names the aggregate (`sum(sum(v)) FILTER (WHERE count(v))
+  OVER ()` names `count(v)` from SQL, a view and `selectExpr`). No FILTER refusal carries an internal name
+  or a table qualifier. Of the review kit's 831 cells a run that Spark refuses by a FILTER class, RePark
+  gives Spark's class and text in 605, Spark's class with another text in 145, and another refusal in 81
+  (an `F.expr` text the API road does not take, a window over GROUP BY refused on its grouping first).
+- Left as named differences of the text (cells a run of those 145): `1L`, `1.5D`, `1e3`,
+  `CAST('2024-01-01' AS DATE)` and the timestamp twin plan as the casts or typed literals they equal, so
+  RePark cannot write them as written (30); a cast Spark adds inside another expression (12); an operator or
+  function RePark names otherwise: `||` for `concat`, `BIT_XOR`, `length`, `nvl`, `if`, `round(d)`, an
+  array, map or struct access (54); BETWEEN, IN and LIKE under a CASE (18); interval literals (18); a
+  window function inside the FILTER (6); a scalar subquery (3); through `F.expr` on the API road,
+  `CAST(dt AS TIMESTAMP_NTZ)` written `dt` (2) and, over a window, `- v` written `v` (2). Also left:
+  HAVING and ORDER BY (Spark writes `tempresolvedcolumn(…)`), a correlated column (Spark writes
+  `outer(ft.v)`), and a column written in another case than its schema's. Of the order: two FILTERs Spark
+  resolves in one operator that RePark plans in two (a window over an aggregate, written first), and a
+  missing column beside the FILTER in its operator, which RePark names first (both refuse). `EXPLAIN` of a
+  statement with such a FILTER raises the refusal, as RePark raises on `EXPLAIN` for every analysis refusal,
+  where Spark answers rows carrying it. The native door refuses a non-BOOLEAN FILTER by name; its message
+  still begins with DataFusion's `distinct_window_guard` wrapper line, which the error map strips only for
+  the DISTINCT refusals. A BOOLEAN deterministic FILTER over a window still answers where Spark refuses
+  `_LEGACY_ERROR_TEMP_1030`, and an INSERT of it stores the rows (1 write cell measured).
 - **FIRST-VALUE-IGNORENULLS-1 — FIXED.** `F.first_value` / `F.last_value` take every `ignoreNulls` form
   PySpark takes (`None`, a bool, the keyword, an enum, `lit(True)`, `expr("true")`) and refuse a column
   that is not a bare boolean literal, an aliased literal among them, by Spark's `_LEGACY_ERROR_TEMP_1210`
