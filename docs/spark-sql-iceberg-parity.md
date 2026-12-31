@@ -6229,8 +6229,8 @@ still open is `isModifiable`.
     a quotient past the result precision raises `[NUMERIC_VALUE_OUT_OF_RANGE]`; ANSI off and `try_avg`: NULL. An
     analyzer arm picks the mode; the display name stays `avg(x)` / `mean(x)`;
   - `mean` is RePark's averager (its own instance and name), so `avg(c), mean(c)` in one query now answers, and
-    a decimal `mean(DISTINCT x)` beside another aggregate refuses as `avg` does (ruled; AVG-DISTINCT-MIXED-1 holds
-    both), while a `DOUBLE` or integer one keeps main's answer.
+    `avg(DISTINCT x)` and `mean(DISTINCT x)` answer Spark's value beside another aggregate for every input type
+    (AVG-DISTINCT-MIXED-1, repaired 2026-12-31 by #1705; see DISTINCT-PAIR-AGG-1).
 - **spark** — Spark 4.1.2 `Average` (read from the jar): `If(count = 0, NULL, DecimalDivideWithOverflowCheck(sum,
   count, bounded(p + 4, s + 4), nullOnOverflow = evalMode != ANSI))`; `Decimal.$div` truncates at scale 39, then
   `toPrecision` rounds `HALF_UP`. *(oracle: measured live 2026-11-17, `task/wo/avg-decimal-round-1/evidence/` and
@@ -6239,7 +6239,7 @@ still open is `isModifiable`.
   - Spark's grouped hash aggregate stores its sum buffer per row, so a grouped sum that passes 38 digits inside one
     partition and comes back answers NULL or raises on Spark; RePark answers (the ruled unbounded running sum; owner ruling (a), 2026-11-17, card AVG-GROUPED-SUM-STICKY-1, not label-blocking);
   - ANSI on, a window `avg` past `Decimal(38, 4)` raises `NUMERIC_VALUE_OUT_OF_RANGE` as a bare `PySparkException`, without Spark's `.WITH_SUGGESTION` (the same condition; text only);
-  - `avg(DISTINCT x)` or `mean(DISTINCT x)` beside another aggregate refuses (AVG-DISTINCT-MIXED-1, S3); `avg(d / 3)`
+  - `avg(d / 3)`
     rounds at RePark's wider quotient scale (DECIMAL-DIVIDE-LITERAL-1, S1); `avg(d38_10 * 3)` raises Arrow's overflow
     (its S2 card); a bare aggregate in a DataFrame `select(F.expr(…))` refuses (FEXPR-COUNT-STAR-AGG-1, S3);
   - the native `repark.sql()` door keeps DataFusion's truncating `Avg` and division (NATIVE-DECIMAL-AVG-DIVIDE-1, S2);
@@ -16349,6 +16349,54 @@ Shared roster pin for every heading:
   nothing (raw outputs in the orchestrator's plan folder, `results/mv0`): 1,355 of 2,256 answered
   moving-frame SQL cells held a row that was not Spark's and 1,099 a row beyond 1e-9; INSERT and
   CTAS stored 246 nonzero rows for 0.0, 346 rows wrong after a spike and 346 NaN after a NaN.
+
+### DISTINCT-PAIR-AGG-1 — `corr`, `covar_*`, the `regr_*` family, `stddev`, `variance` and `percentile_approx` ignored DISTINCT in GROUP BY — **REPAIRED 2026-12-31 (#1705)**
+
+- **repark** — On the Spark door each keeps its distinct input tuples, -0.0 and NaN folded, and feeds them to its
+  kernel in sorted order (`crates/repark-functions/src/aggregate/spark_distinct.rs`); `regr_avgx` and `regr_sxx` keep x
+  alone, `regr_avgy` and `regr_syy` y alone; `nth_value(DISTINCT)` refuses with
+  `INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX`. `avg`, `mean` and `try_avg` with DISTINCT answer for every
+  input type, alone and beside other aggregates (AVG-DISTINCT-MIXED-1). On the native door the fourteen aggregates
+  whose kernels ignore DISTINCT refuse by name in GROUP BY, as in a window
+  (`crates/repark-functions/src/aggregate/native_distinct.rs`).
+- **spark** — Spark 4.1.2 dedupes before the kernel; `regr_avgx`, `regr_sxx`, `regr_avgy` and `regr_syy` are
+  `If(both present, one side, NULL)` replacements, so DISTINCT dedupes that side. *(oracle:
+  `python/repark/tests/functions/spark_distinct_aggregates_1_spark_oracle.json`, 320 cells a mode, recorded 2026-12-30.)*
+- **Still unlike Spark:** 208 of the 640 cells sit 1 to 3 ulps from Spark's, because Spark feeds the distinct tuples in
+  its shuffle-hash order; `approx_percentile_cont` answers on the Spark door where Spark has no such routine;
+  `regr_avgy` over decimals returns a double; `avg` over a year-month interval is mistyped with and without DISTINCT; a
+  stale DataFrame keeps the ANSI mode it was built under (division, decimal `sum`/`avg`, casts and now `corr`).
+
+### CONCAT-WS-ARRAY-1 — `concat_ws` over an array printed the array's text — **REPAIRED 2026-12-31 (#1705)**
+
+- **repark** — The Spark door registers a Spark `concat_ws` (`crates/repark-functions/src/string/concat_ws.rs`) and the
+  DataFrame API's `F.concat_ws` builds the same kernel, so SQL, `F.expr`, `selectExpr` and the API reach one kernel;
+  over strings alone it is the engine's own. On the native door a rule gives every road the engine's own
+  `concat_ws`, so `F.expr` and `F.concat_ws` keep what native SQL answers (the array's text).
+- **spark** — Spark joins an array's elements, skips NULL elements and NULL arrays, answers `''` for a separator
+  alone and NULL for a NULL separator. *(oracle: `python/repark/tests/functions/spark_concat_ws_array_1_spark_oracle.json`,
+  54 cells a mode, recorded 2026-12-31.)*
+
+### COLLECT-IGNORE-NULLS-1 — `array_agg(DISTINCT v) IGNORE NULLS` and `collect_list(v) IGNORE NULLS` answered where Spark refuses — **REPAIRED 2026-12-31 (#1705); the plain form stays open**
+
+- **repark** — A Spark-door analyzer rule (`crates/repark-functions/src/aggregate/collect_nulls.rs`) refuses the clause
+  with `INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX` in GROUP BY, a global aggregate and a window, written in
+  SQL, `F.expr` or `selectExpr`, and under `F.expr(…).over()`; `F.collect_list` and `F.collect_set` keep answering.
+  The native door's API road now resolves the engine's own `array_agg`, so a FILTER no row passes answers NULL, as
+  native SQL does.
+- **spark** — Spark 4.1.2 refuses IGNORE NULLS on `collect_list` (and its alias `array_agg`) and `collect_set`.
+  *(oracle: `python/repark/tests/functions/spark_collect_nulls_clause_1_spark_oracle.json`, 24 cells a mode.)*
+- **Still unlike Spark:** `array_agg(v) IGNORE NULLS` without DISTINCT still answers on every text road (12 cells, a
+  strict expected failure), because the DataFrame API writes `F.collect_list` and `F.collect_set` as that text
+  (`python/repark/src/repark/spark/functions.py`); `collect_set(v) IGNORE NULLS` refuses with the engine's planner
+  message rather than Spark's class; the API window road names `collect_set` where Spark names `collect_list`.
+
+### LIMITED-AGG-KEY-SHAPE-1 — `GROUP BY k ORDER BY k LIMIT n` and `SELECT DISTINCT k ORDER BY k LIMIT n` lost their limited aggregation — **REPAIRED 2026-12-31 (#1705)**
+
+- **repark** — Limited aggregation is back at its default; a physical rule after every stock rule
+  (`crates/repark-core/src/session/df_guards/aggregate_limit.rs`) clears the limit on each aggregate whose aggregate
+  list is not empty, so `min` and `max` under ORDER BY … LIMIT keep every NULL group, also when a session sets the
+  option, and the key shape keeps `lim=[n]` with the NULL key placed by its order.
 
 ### WIN-RANGE-DF-1 — DataFrame-door `rangeBetween` ignored its offsets unless the ORDER BY key was BIGINT — **FIXED 2026-09-04 (WIN-SLIDE-1)**
 
