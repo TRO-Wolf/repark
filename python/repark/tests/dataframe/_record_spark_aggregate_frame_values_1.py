@@ -939,7 +939,7 @@ def record(path: Path, scratch: Path, jar: str) -> None:
     )
     document = {
         "spark": session.version,
-        "recorded": "2026-12-24",
+        "recorded": "2026-12-30",
         "modes": {ansi: measure(session, functions, Window, scratch, ansi) for ansi in ANSI_MODES},
     }
     session.stop()
