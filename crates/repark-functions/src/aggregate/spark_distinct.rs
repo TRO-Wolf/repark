@@ -113,6 +113,86 @@ fn normalized(array: &ArrayRef) -> ArrayRef {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Formula {
+    Inner,
+    Mean,
+    SquaredDeviations,
+    PopulationVariance,
+    SampleVariance,
+    PopulationDeviation,
+    SampleDeviation,
+}
+
+impl Formula {
+    fn of(name: &str) -> Self {
+        match name {
+            "regr_avgx" | "regr_avgy" => Self::Mean,
+            "regr_sxx" | "regr_syy" => Self::SquaredDeviations,
+            "var_pop" => Self::PopulationVariance,
+            "var" => Self::SampleVariance,
+            "stddev_pop" => Self::PopulationDeviation,
+            "stddev" => Self::SampleDeviation,
+            _ => Self::Inner,
+        }
+    }
+
+    fn answer(self, values: &[f64]) -> Option<f64> {
+        if values.is_empty() {
+            return None;
+        }
+        if self == Self::Mean {
+            let (sum, rows) = values
+                .iter()
+                .fold((0.0, 0.0), |(sum, rows), value| (sum + value, rows + 1.0));
+            return Some(sum / rows);
+        }
+        let mut partial = SparkMoments::default();
+        for value in values {
+            partial.update(*value);
+        }
+        let moments = SparkMoments::default().merge(partial);
+        let (rows, squares) = (moments.rows, moments.squares);
+        match self {
+            Self::SquaredDeviations => Some(squares),
+            Self::PopulationVariance => Some(squares / rows),
+            Self::PopulationDeviation => Some((squares / rows).sqrt()),
+            Self::SampleVariance if rows > 1.0 => Some(squares / (rows - 1.0)),
+            Self::SampleDeviation if rows > 1.0 => Some((squares / (rows - 1.0)).sqrt()),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+struct SparkMoments {
+    rows: f64,
+    mean: f64,
+    squares: f64,
+}
+
+impl SparkMoments {
+    fn update(&mut self, value: f64) {
+        let rows = self.rows + 1.0;
+        let delta = value - self.mean;
+        let step = delta / rows;
+        self.mean += step;
+        self.squares += delta * (delta - step);
+        self.rows = rows;
+    }
+
+    fn merge(self, other: Self) -> Self {
+        let rows = self.rows + other.rows;
+        let delta = other.mean - self.mean;
+        let step = if rows > 0.0 { delta / rows } else { 0.0 };
+        Self {
+            rows,
+            mean: self.mean + step * other.rows,
+            squares: self.squares + other.squares + delta * step * self.rows * other.rows,
+        }
+    }
+}
+
 fn refused<T>(name: &str) -> Result<T> {
     plan_err!(
         "[INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX] Invalid SQL syntax: The function \
@@ -259,6 +339,23 @@ impl Accumulator for DistinctRows {
 
     fn evaluate(&mut self) -> Result<ScalarValue> {
         let tuples = self.sorted();
+        let formula = Formula::of(self.udaf.name());
+        if formula != Formula::Inner && self.return_field.data_type() == &DataType::Float64 {
+            let side = usize::from(self.key == Key::Second);
+            let values = self
+                .column(&tuples, side)?
+                .into_iter()
+                .filter(|value| !value.is_null())
+                .map(|value| match value.cast_to(&DataType::Float64)? {
+                    ScalarValue::Float64(Some(value)) => Ok(value),
+                    other => Err(internal_datafusion_err!(
+                        "{} keeps a DISTINCT value that is not a DOUBLE: {other}",
+                        self.name
+                    )),
+                })
+                .collect::<Result<Vec<f64>>>()?;
+            return Ok(ScalarValue::Float64(formula.answer(&values)));
+        }
         let mut inner = self.inner()?;
         if !tuples.is_empty() {
             let columns = (0..self.expr_fields.len())

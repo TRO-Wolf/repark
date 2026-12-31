@@ -113,7 +113,7 @@ async fn a_regression_spark_rewrites_to_one_side_dedupes_that_side_alone() {
             ),
         )
         .await,
-        vec!["2.666666666666667 | 2.666666666666667 | 2.5714285714285716"]
+        vec!["2.6666666666666665 | 2.6666666666666665 | 2.5714285714285716"]
     );
 }
 
@@ -252,5 +252,41 @@ async fn the_native_rule_gives_back_the_engine_s_own_kernel_for_a_distinct_aggre
             let kept = outcome(&kept, &sql).await;
             assert!(kept.is_ok(), "{sql}: {kept:?}");
         }
+    }
+}
+
+const EDGES: &str = "(VALUES \
+    (104, CAST('Infinity' AS DOUBLE), CAST('1.0' AS DOUBLE)), \
+    (104, CAST('1.0' AS DOUBLE), CAST('2.0' AS DOUBLE)), \
+    (104, CAST('2.0' AS DOUBLE), CAST('-Infinity' AS DOUBLE)), \
+    (104, CAST('3.0' AS DOUBLE), CAST('4.0' AS DOUBLE)), \
+    (104, CAST('3.0' AS DOUBLE), CAST('4.0' AS DOUBLE)), \
+    (108, CAST('1e300' AS DOUBLE), CAST('1e300' AS DOUBLE)), \
+    (108, CAST('-1e300' AS DOUBLE), CAST('2e300' AS DOUBLE)), \
+    (108, CAST('1e300' AS DOUBLE), CAST('-1e300' AS DOUBLE)), \
+    (108, CAST('5.0' AS DOUBLE), CAST('6.0' AS DOUBLE))) AS t(g, x, y)";
+
+#[tokio::test]
+async fn a_distinct_mean_or_spread_over_infinite_or_huge_values_answers_by_spark_s_formulas() {
+    let ctx = spark();
+    for (call, low, high) in [
+        ("regr_avgx(DISTINCT x, y)", "-inf", "5e299"),
+        ("regr_avgy(DISTINCT y, x)", "-inf", "5e299"),
+        ("regr_sxx(DISTINCT x, y)", "NaN", "NaN"),
+        ("regr_syy(DISTINCT x, y)", "NaN", "inf"),
+        ("var_samp(DISTINCT x)", "NaN", "inf"),
+        ("var_pop(DISTINCT y)", "NaN", "NaN"),
+        ("stddev_pop(DISTINCT y)", "NaN", "NaN"),
+        ("stddev(DISTINCT x)", "NaN", "inf"),
+    ] {
+        assert_eq!(
+            answer(
+                &ctx,
+                &format!("SELECT g, {call}, count(*) FROM {EDGES} GROUP BY g ORDER BY g"),
+            )
+            .await,
+            vec![format!("104 | {low} | 5"), format!("108 | {high} | 4")],
+            "{call}"
+        );
     }
 }
