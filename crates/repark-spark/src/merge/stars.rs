@@ -1,7 +1,10 @@
+use std::collections::HashSet;
+
+use datafusion::common::DFSchema;
 use datafusion::error::Result;
 use datafusion::prelude::SessionContext;
 use datafusion::sql::sqlparser::ast::{
-    Ident, ObjectNamePart, Query, Select, SelectItem, SetExpr, TableFactor,
+    Expr, Ident, ObjectNamePart, Query, Select, SelectItem, SetExpr, TableFactor,
     WildcardAdditionalOptions,
 };
 use datafusion::sql::sqlparser::dialect::DatabricksDialect;
@@ -146,19 +149,28 @@ pub(super) async fn take_target_names(
     let Some((text, select)) = items_select(&mut query) else {
         return Ok(());
     };
-    let names = |frame: datafusion::prelude::DataFrame| -> Vec<String> {
-        frame
-            .schema()
+    if written_names(select)
+        .is_some_and(|written| fields.iter().all(|field| written.contains(field)))
+    {
+        return Ok(());
+    }
+    let columns = |schema: &DFSchema| -> Vec<String> {
+        schema
             .fields()
             .iter()
             .map(|field| field.name().clone())
             .collect()
     };
-    let Ok(planned) = crate::spark_ast::execute_passthrough(ctx, catalogs, &text)
-        .await
-        .map(names)
-    else {
-        return Ok(());
+    let named = crate::spark_ast::execute_named_beside(ctx, catalogs, &text).await;
+    let (planned, spark) = match named {
+        Ok((Some(planned), frame)) => (columns(&planned), Some(columns(frame.schema()))),
+        named => match crate::spark_ast::execute_passthrough(ctx, catalogs, &text).await {
+            Ok(frame) => (
+                columns(frame.schema()),
+                named.ok().map(|(_, frame)| columns(frame.schema())),
+            ),
+            Err(_) => return Ok(()),
+        },
     };
     if fields
         .iter()
@@ -166,10 +178,7 @@ pub(super) async fn take_target_names(
     {
         return Ok(());
     }
-    let Ok(spark) = crate::spark_ast::execute_named_query(ctx, catalogs, &text)
-        .await
-        .map(names)
-    else {
+    let Some(spark) = spark else {
         return Ok(());
     };
     if !alias_held_names(select, &planned, &spark, &fields) {
@@ -226,6 +235,18 @@ fn alias_held_names(
         }
     }
     changed
+}
+
+fn written_names(select: &Select) -> Option<HashSet<String>> {
+    select
+        .projection
+        .iter()
+        .map(|item| match item {
+            SelectItem::ExprWithAlias { alias, .. } => Some(alias.value.to_lowercase()),
+            SelectItem::UnnamedExpr(Expr::Identifier(column)) => Some(column.value.to_lowercase()),
+            _ => None,
+        })
+        .collect()
 }
 
 fn item_positions(items: &[SelectItem], width: usize) -> Option<Vec<Option<usize>>> {

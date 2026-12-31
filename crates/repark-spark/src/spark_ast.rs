@@ -4,6 +4,7 @@ use std::ops::ControlFlow;
 use std::sync::Arc;
 
 use datafusion::arrow::datatypes::DataType as ArrowDataType;
+use datafusion::common::DFSchemaRef;
 use datafusion::config::Dialect;
 use datafusion::error::{DataFusionError, Result};
 use datafusion::execution::SessionState;
@@ -80,12 +81,20 @@ pub(crate) async fn execute_named_query(
     catalogs: &CatalogRegistry,
     sql: &str,
 ) -> Result<DataFrame> {
+    Ok(execute_named_beside(ctx, catalogs, sql).await?.1)
+}
+
+pub(crate) async fn execute_named_beside(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    sql: &str,
+) -> Result<(Option<DFSchemaRef>, DataFrame)> {
     let mode = Passthrough {
         insert_source: false,
         source_by_name: false,
         names: Some(false),
     };
-    run_passthrough(ctx, catalogs, sql, mode).await
+    run_passthrough_beside(ctx, catalogs, sql, mode).await
 }
 
 fn spark_names(write_options: &crate::write_options::StatementWriteOptions) -> Option<bool> {
@@ -113,8 +122,28 @@ async fn run_passthrough(
     sql: &str,
     mode: Passthrough,
 ) -> Result<DataFrame> {
+    Ok(run_passthrough_beside(ctx, catalogs, sql, mode).await?.1)
+}
+
+async fn run_passthrough_beside(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    sql: &str,
+    mode: Passthrough,
+) -> Result<(Option<DFSchemaRef>, DataFrame)> {
     let mut sort_rewrite_fired = false;
-    match execute_passthrough_inner(ctx, catalogs, sql, mode, true, &mut sort_rewrite_fired).await {
+    let mut planned = None;
+    let first = execute_passthrough_inner(
+        ctx,
+        catalogs,
+        sql,
+        mode,
+        true,
+        &mut sort_rewrite_fired,
+        &mut planned,
+    )
+    .await;
+    match first {
         Err(_) if sort_rewrite_fired => Box::pin(execute_passthrough_inner(
             ctx,
             catalogs,
@@ -122,10 +151,12 @@ async fn run_passthrough(
             mode,
             false,
             &mut sort_rewrite_fired,
+            &mut None,
         ))
         .await
+        .map(|frame| (None, frame))
         .map_err(door_error),
-        outcome => outcome.map_err(door_error),
+        outcome => outcome.map(|frame| (planned, frame)).map_err(door_error),
     }
 }
 
@@ -238,6 +269,7 @@ async fn execute_passthrough_inner(
     mode: Passthrough,
     allow_sort_rewrite: bool,
     sort_rewrite_fired: &mut bool,
+    planned: &mut Option<DFSchemaRef>,
 ) -> Result<DataFrame> {
     let mut state = Box::new(ctx.state());
     install_statement_pairing(&mut state, mode.source_by_name);
@@ -333,7 +365,9 @@ async fn execute_passthrough_inner(
                 state: &state,
                 unnamed: unnamed.as_ref(),
             };
-            crate::spark_typed::select_names::analyze_named(plan, naming)?
+            let (analyzed, named) = crate::spark_typed::select_names::analyze_named(plan, naming)?;
+            *planned = analyzed;
+            named
         }
         None => repark_functions::analyze_eagerly(&state, plan)?,
     };

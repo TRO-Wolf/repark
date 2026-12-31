@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use datafusion::arrow::datatypes::DataType;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
-use datafusion::common::{Column, Result, ScalarValue};
+use datafusion::common::{Column, DFSchemaRef, Result, ScalarValue};
 use datafusion::execution::SessionState;
 use datafusion::logical_expr::expr::{
     AggregateFunction, AggregateFunctionParams, Alias, Between, BinaryExpr, Case, Cast, InList,
@@ -289,19 +289,23 @@ pub(crate) struct Items {
 }
 
 type Chosen = Vec<Option<(String, bool)>>;
+type Named = (Option<DFSchemaRef>, LogicalPlan);
 
-pub(crate) fn analyze_named(plan: LogicalPlan, naming: Naming<'_>) -> Result<LogicalPlan> {
+pub(crate) fn analyze_named(plan: LogicalPlan, naming: Naming<'_>) -> Result<Named> {
     let analyze = |plan| repark_functions::analyze_eagerly(naming.state, plan);
+    let schema_of = |plan: &LogicalPlan| Some(Arc::clone(plan.schema()));
     let Some(chosen) = choose(&plan, naming) else {
-        return analyze(plan);
+        return analyze(plan).map(|plan| (schema_of(&plan), plan));
     };
-    if let Ok(analyzed) = analyze(plan.clone()) {
+    let first = analyze(plan.clone());
+    let planned = first.as_ref().ok().and_then(schema_of);
+    if let Ok(analyzed) = first {
         let (named, renamed) = rename_root(analyzed, &chosen)?;
         if !renamed.is_empty() {
-            return Ok(named);
+            return Ok((planned, named));
         }
     }
-    analyze(rename_root(plan, &chosen)?.0)
+    Ok((planned, analyze(rename_root(plan, &chosen)?.0)?))
 }
 
 pub(crate) fn unnamed_items(statement: &Statement) -> Option<Items> {
