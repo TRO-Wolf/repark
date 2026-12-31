@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import warnings
 import weakref
 from collections import deque
@@ -16,8 +17,42 @@ from repark.spark.dataframe.eager import _resolve_cache_budgets
 
 _LOGGER = logging.getLogger(__name__)
 _TABLE_LEVEL_KEY = "cache_table_level_frames"
+_STATE_LOCK_KEY = "session_state_lock"
 _COLLECTED: deque[None] = deque()
 _LIVE: weakref.WeakSet[Any] = weakref.WeakSet()
+
+
+def _state_lock(token: dict[str, Any]) -> Any:
+    lock = token.get(_STATE_LOCK_KEY)
+    if lock is None:
+        lock = token.setdefault(_STATE_LOCK_KEY, threading.RLock())
+    return lock
+
+
+def _token_slot(token: dict[str, Any], key: str, kind: type) -> Any:
+    slot = token.get(key)
+    if isinstance(slot, kind):
+        return slot
+    with _state_lock(token):
+        slot = token.get(key)
+        if not isinstance(slot, kind):
+            slot = kind()
+            token[key] = slot
+        return slot
+
+
+def _live(container: Any) -> list[Any]:
+    members = (ref() for ref in tuple(container.data))
+    return [member for member in members if member is not None]
+
+
+def _live_items(mapping: Any) -> list[tuple[Any, Any]]:
+    pairs = []
+    for ref, value in tuple(mapping.data.items()):
+        key = ref()
+        if key is not None:
+            pairs.append((key, value))
+    return pairs
 
 
 def _drop_cache_view_registration(
@@ -64,11 +99,7 @@ class CacheViewHandle:
             self, _drop_cache_view_registration, session, alive_token, view_name
         )
         self._finalizer.atexit = False
-        registry = alive_token.get("cache_view_handles")
-        if not isinstance(registry, weakref.WeakSet):
-            registry = weakref.WeakSet()
-            alive_token["cache_view_handles"] = registry
-        registry.add(self)
+        _token_slot(alive_token, "cache_view_handles", weakref.WeakSet).add(self)
 
     @property
     def view_name(self) -> str:
@@ -93,7 +124,7 @@ class CacheViewHandle:
 
 
 def _release_collected() -> None:
-    for handle in list(_LIVE):
+    for handle in _live(_LIVE):
         if not handle._alive_token.get("alive", True):
             handle.release()
     while _COLLECTED:
@@ -140,11 +171,7 @@ def bind_registered_view(frame: Any, view_name: str, lineage: Any) -> None:
 
 
 def _note_table_level(frame: Any) -> Any:
-    frames = frame._alive_token.get(_TABLE_LEVEL_KEY)
-    if not isinstance(frames, weakref.WeakSet):
-        frames = weakref.WeakSet()
-        frame._alive_token[_TABLE_LEVEL_KEY] = frames
-    frames.add(frame)
+    _token_slot(frame._alive_token, _TABLE_LEVEL_KEY, weakref.WeakSet).add(frame)
     return frame
 
 
@@ -272,8 +299,4 @@ def _warn_storage_level_cosmetic_once(
 
 def _register_cache_frame(alive_token: dict[str, Any], frame: DataFrame) -> None:
     """Track a DataFrame marked for cache/persist so :meth:`Catalog.clearCache` can drop it."""
-    registry = alive_token.get("cache_frames")
-    if not isinstance(registry, weakref.WeakSet):
-        registry = weakref.WeakSet()
-        alive_token["cache_frames"] = registry
-    registry.add(frame)
+    _token_slot(alive_token, "cache_frames", weakref.WeakSet).add(frame)

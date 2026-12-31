@@ -21,7 +21,9 @@ def _cache_lineages(frame: DataFrame) -> dict[str, Any]:
     registry = frame._alive_token.get("cache_frames")
     if registry is None:
         return lineages
-    for cached in list(registry):
+    from repark.spark.dataframe.cache_handle import _live
+
+    for cached in _live(registry):
         view = cached._cache_view
         lineage = cached._lineage_inner
         if view is None or lineage is None:
