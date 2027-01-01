@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn expr_sql_substr_zero_matches_spark() {
-    let column = PyColumn::sql("substr('hello', 0, 3)", false).expect("parse");
+    let column = PyColumn::sql("substr('hello', 0, 3)", false, false).expect("parse");
     let context = datafusion::prelude::SessionContext::new();
     repark_functions::register_all(&context);
     for rule in repark_functions::analyzer_rules() {
@@ -87,7 +87,7 @@ fn call_scalar_substr_zero_matches_spark() {
 fn expr_sql_integer_division_hands_off_float64() {
     use datafusion::arrow::array::Float64Array;
 
-    let column = PyColumn::sql("5/2", false).expect("parse");
+    let column = PyColumn::sql("5/2", false, false).expect("parse");
     let context = datafusion::prelude::SessionContext::new();
     repark_functions::register_all(&context);
     for rule in repark_functions::analyzer_rules() {
@@ -265,7 +265,7 @@ fn cached_column_op_levels_match_a_fresh_survey() {
 fn sql_text_levels_count_no_df_depth() {
     let left = PyColumn::column("a").expect("a column builds");
     let right = PyColumn::column("b").expect("a column builds");
-    let text = PyColumn::sql("a = 1 OR a = 2", false).expect("sql text parses");
+    let text = PyColumn::sql("a = 1 OR a = 2", false, false).expect("sql text parses");
     let (text_expr, text_plan) = text.grown_read(crate::deep_stack::survey_expression);
     assert_eq!(text.expression_depth(), text_expr);
     assert_eq!(text.df_depth(), 0, "sql text counts no df levels");
@@ -308,7 +308,7 @@ fn the_expression_context_plans_an_empty_dml_as_a_no_op() {
 fn fragment_sort_options(sql: &str) -> Vec<(bool, bool)> {
     use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
     use datafusion::logical_expr::LogicalPlan;
-    let column = PyColumn::sql(sql, false).expect("the fragment plans");
+    let column = PyColumn::sql(sql, false, false).expect("the fragment plans");
     let mut found = Vec::new();
     column
         .expr()
@@ -512,7 +512,7 @@ fn expr_context_defers_zoneless_timestamp_literals_and_folds_zoned_text() {
             "try_to_timestamp",
         ),
     ] {
-        let column = PyColumn::sql(sql, false).expect(sql);
+        let column = PyColumn::sql(sql, false, false).expect(sql);
         match column.expr() {
             Expr::ScalarFunction(function) => {
                 assert_eq!(function.func.name(), expected_udf, "{sql}");
@@ -525,7 +525,7 @@ fn expr_context_defers_zoneless_timestamp_literals_and_folds_zoned_text() {
         "TIMESTAMP '2024-01-01 02:00:00+00:00'",
         "TRY_CAST('2024-01-01 02:00:00Z' AS TIMESTAMP)",
     ] {
-        let column = PyColumn::sql(sql, false).expect(sql);
+        let column = PyColumn::sql(sql, false, false).expect(sql);
         match column.expr() {
             Expr::Literal(ScalarValue::TimestampMicrosecond(Some(micros), Some(zone)), _) => {
                 assert_eq!(micros, 1_704_074_400_000_000, "{sql}");
@@ -575,7 +575,7 @@ fn fexpr_and_filter_respell_minus_all_after_spark_canonicalization() {
             "(SELECT count(*) FROM (SELECT 1e2BD AS a UNION ALL SELECT 1e2BD MINUS ALL SELECT 100BD AS a) x)",
             "(SELECT minus all FROM (SELECT 1 AS minus, 2 AS except) t)",
         ] {
-            let parsed = super::PyColumn::sql(fexpr_sql, false);
+            let parsed = super::PyColumn::sql(fexpr_sql, false, false);
             assert!(parsed.is_ok(), "F.expr {fexpr_sql}: {:?}", parsed.err());
         }
     });

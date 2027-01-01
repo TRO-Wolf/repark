@@ -56,10 +56,14 @@ fn mark_cell(cell: &mut Expr) {
         return;
     }
     let written = std::mem::replace(cell, null_expr());
+    let data_type = match &written {
+        Expr::Cast { data_type, .. } => data_type.clone(),
+        _ => DataType::Timestamp(None, TimezoneInfo::None),
+    };
     *cell = Expr::Cast {
         kind: CastKind::Cast,
         expr: Box::new(written),
-        data_type: DataType::Timestamp(None, TimezoneInfo::None),
+        data_type,
         array: false,
         format: None,
     };
@@ -125,7 +129,7 @@ mod tests {
         assert!(
             twice
                 .to_string()
-                .contains("VALUES (1, CAST(CAST(d AS TIMESTAMP) AS TIMESTAMP))"),
+                .contains("VALUES (1, CAST(CAST(d AS TIMESTAMP_LTZ) AS TIMESTAMP_LTZ))"),
             "{twice}"
         );
     }

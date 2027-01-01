@@ -5,7 +5,12 @@ use datafusion::sql::sqlparser::dialect::GenericDialect;
 use datafusion::sql::sqlparser::parser::ParserError;
 use datafusion::sql::sqlparser::tokenizer::{Token, Tokenizer};
 
-use super::{LiteralRegion, SparkLexDialect, apply_regions, literal_token_value};
+use super::{
+    LiteralRegion, SparkLexDialect, apply_regions, canonical_rewrite, literal_token_value,
+    sql_may_have_drop_temporary, sql_may_have_fromless_delete, sql_may_have_insert_partition,
+    sql_may_have_numeric_suffix, sql_may_have_wildcard_exclude, sql_may_have_zero_x_hex,
+    translate_parser_error,
+};
 
 #[allow(clippy::missing_errors_doc)]
 pub fn canonicalize_fragment_for_default_parse(
@@ -65,6 +70,59 @@ pub fn canonicalize_fragment_for_default_parse(
 
 fn requote_default(value: &str) -> String {
     format!("'{}'", value.replace('\\', "\\\\").replace('\'', "''"))
+}
+
+#[allow(clippy::missing_errors_doc)]
+pub fn canonicalize_session(sql: &str, keep_verbatim: bool, built: bool) -> Result<Cow<'_, str>> {
+    if !sql.as_bytes().contains(&b'\'')
+        && !sql.as_bytes().contains(&b'"')
+        && !sql.as_bytes().contains(&b'\\')
+        && !sql_may_have_numeric_suffix(sql)
+        && !sql_may_have_zero_x_hex(sql)
+        && !sql_may_have_drop_temporary(sql)
+        && !sql_may_have_fromless_delete(sql)
+        && !sql_may_have_wildcard_exclude(sql)
+        && !sql_may_have_insert_partition(sql)
+        && !crate::spark_rewrites::create_options::sql_may_have_create_options(sql)
+        && !crate::spark_rewrites::extract_field::sql_may_have_extract(sql)
+    {
+        return Ok(Cow::Borrowed(sql));
+    }
+    match canonical_rewrite(sql, keep_verbatim, built)? {
+        Some(rewrite) => Ok(Cow::Owned(rewrite.sql)),
+        None => Ok(Cow::Borrowed(sql)),
+    }
+}
+
+#[must_use]
+pub fn translate_downstream_error_session(
+    original: &str,
+    canonical: &str,
+    error: DataFusionError,
+    keep_verbatim: bool,
+    built: bool,
+) -> DataFusionError {
+    let Ok(Some(planned)) = canonical_rewrite(original, keep_verbatim, built) else {
+        return error;
+    };
+    if planned.sql != canonical {
+        return error;
+    }
+    let rewrite = apply_regions(original, &planned.regions, true);
+    if rewrite.sql != canonical {
+        return error;
+    }
+    translate_parser_error(error, &rewrite)
+}
+
+#[must_use]
+pub fn built_from_options(options: &datafusion::common::config::ConfigOptions) -> bool {
+    repark_functions::timestamp_type::spark_timestamp_type_from_options(options).is_ntz()
+}
+
+#[must_use]
+pub fn built_session(ctx: &datafusion::prelude::SessionContext) -> bool {
+    built_from_options(ctx.state_ref().read().config_options())
 }
 
 #[cfg(test)]

@@ -44,12 +44,18 @@ pub(crate) fn frame_verbatim(frame: &datafusion::prelude::DataFrame) -> bool {
     )
 }
 
+pub(crate) fn frame_built(frame: &datafusion::prelude::DataFrame) -> bool {
+    repark_spark::spark_literals::built_from_options(frame.task_ctx().session_config().options())
+}
+
 pub(crate) fn parse_canonical_predicate(
     frame: &crate::dataframe::PyDataFrame,
     predicate: &str,
 ) -> datafusion::error::Result<Expr> {
     let verbatim = frame_verbatim(frame.inner());
-    let raw_canonical = repark_spark::spark_literals::canonicalize_verbatim(predicate, verbatim)?;
+    let built = frame_built(frame.inner());
+    let raw_canonical =
+        repark_spark::spark_literals::canonicalize_session(predicate, verbatim, built)?;
     let schema = frame.inner().schema();
     let state = predicate_state(frame);
     let canonical = repark_core::minus_all_as_except_all(
@@ -68,11 +74,12 @@ pub(crate) fn parse_canonical_predicate(
         first => folded_qualifier_predicate(&state, schema, canonical.as_ref()).unwrap_or(first),
     };
     parsed.map_err(|error| {
-        repark_spark::spark_literals::translate_downstream_error_verbatim(
+        repark_spark::spark_literals::translate_downstream_error_session(
             predicate,
             raw_canonical.as_ref(),
             error,
             verbatim,
+            built,
         )
     })
 }
@@ -130,7 +137,9 @@ pub(crate) fn parse_canonical_predicate_exact(
     predicate: &str,
 ) -> datafusion::error::Result<Expr> {
     let verbatim = frame_verbatim(frame.inner());
-    let raw_canonical = repark_spark::spark_literals::canonicalize_verbatim(predicate, verbatim)?;
+    let built = frame_built(frame.inner());
+    let raw_canonical =
+        repark_spark::spark_literals::canonicalize_session(predicate, verbatim, built)?;
     let mut state = predicate_state(frame);
     state
         .config_mut()
@@ -157,11 +166,12 @@ pub(crate) fn parse_canonical_predicate_exact(
                 ));
             }
             Err(
-                repark_spark::spark_literals::translate_downstream_error_verbatim(
+                repark_spark::spark_literals::translate_downstream_error_session(
                     predicate,
                     raw_canonical.as_ref(),
                     error,
                     verbatim,
+                    built,
                 ),
             )
         }
@@ -623,14 +633,19 @@ pub(super) fn cast_to(expr: Expr, spec: &str, try_cast: bool) -> Result<Expr, St
     if spec.trim() == "intervaldaytosecond" {
         return Ok(repark_functions::temporal_ctor::day_time::day_time_cast_expr(expr, try_cast));
     }
-    let data_type = parse_data_type(spec)?;
+    let data_type = if spec.trim() == "timestamp_ltz" {
+        parse_data_type("timestamp")?
+    } else {
+        parse_data_type(spec)?
+    };
+    let field = repark_functions::spark_type_planner::written_type_field(spec, data_type);
     Ok(if try_cast {
-        Expr::TryCast(datafusion::logical_expr::TryCast::new(
+        Expr::TryCast(datafusion::logical_expr::TryCast::new_from_field(
             Box::new(expr),
-            data_type,
+            field,
         ))
     } else {
-        Expr::Cast(Cast::new(Box::new(expr), data_type))
+        Expr::Cast(Cast::new_from_field(Box::new(expr), field))
     })
 }
 

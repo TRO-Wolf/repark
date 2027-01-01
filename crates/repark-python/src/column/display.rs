@@ -860,6 +860,13 @@ impl PyColumnParts {
     }
 
     #[staticmethod]
+    fn lit_timestamp_ntz(micros: i64, text: &str) -> PyResult<(PyColumn, String)> {
+        fenced!("ColumnParts.lit_timestamp_ntz", {
+            Ok(construct::lit_timestamp_ntz(micros, text))
+        })
+    }
+
+    #[staticmethod]
     fn lit_date(text: &str) -> PyResult<(PyColumn, String)> {
         fenced!("ColumnParts.lit_date", { Ok(construct::lit_date(text)) })
     }
@@ -908,11 +915,12 @@ impl PyColumnParts {
         inner: Bound<'_, PyColumn>,
         child_parts: (&str, &str, &str),
         engine_type: &str,
-        spark_type: &str,
+        spark_types: (&str, &str),
         keyword: &str,
         flags: (bool, bool),
     ) -> PyResult<(Py<PyColumn>, String, String, Option<String>)> {
         fenced!("ColumnParts.cast", {
+            let (spark_type, sql_type) = spark_types;
             let (apply_engine, keep_child_sql) = flags;
             let native = if apply_engine {
                 Py::new(py, engine_cast(&inner.borrow(), engine_type, keyword)?)?
@@ -927,8 +935,8 @@ impl PyColumnParts {
                 Ok((
                     native,
                     spark_display,
-                    wrap_cast(keyword, child_sql, spark_type),
-                    Some(wrap_cast(keyword, child_join, spark_type)),
+                    wrap_cast(keyword, child_sql, sql_type),
+                    Some(wrap_cast(keyword, child_join, sql_type)),
                 ))
             }
         })

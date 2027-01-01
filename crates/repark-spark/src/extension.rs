@@ -290,6 +290,8 @@ impl SessionExtension for SparkExtension {
             "spark_timestamp_unit_widen",
             crate::view_ddl::temp_view::definition_plan,
         )?;
+        let rules =
+            repark_functions::datetime::ntz_ltz_widen::wall_operands::insert_wall_instant_operands_before_coercion(rules)?;
         Ok(repark_functions::generator::with_alias_mark_first(rules))
     }
 

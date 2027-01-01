@@ -17,7 +17,7 @@ use repark_common::spark_error;
 
 use crate::{Result, engine_err};
 
-pub use planner::StackQueryPlanner;
+pub use planner::{StackQueryPlanner, default_cast_fields, is_default_cast_field};
 pub use rewrite::StackRewrite;
 pub use try_cast_nullable::shield_try_cast_expr;
 pub use udf::stack_udf;

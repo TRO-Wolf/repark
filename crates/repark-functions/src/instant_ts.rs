@@ -9,14 +9,14 @@ use arrow::datatypes::TimestampMicrosecondType;
 use datafusion::arrow::compute::cast;
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, TimeUnit};
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
+use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
 use datafusion::common::{DFSchema, Result, ScalarValue, exec_err, internal_err};
 use datafusion::logical_expr::expr::ScalarFunction;
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::simplify::{ExprSimplifyResult, SimplifyContext};
 use datafusion::logical_expr::{
     Cast, ColumnarValue, Expr, ExprSchemable, LogicalPlan, ReturnFieldArgs, ScalarFunctionArgs,
-    ScalarUDF, ScalarUDFImpl, Signature, Volatility,
+    ScalarUDF, ScalarUDFImpl, Signature, TryCast, Union, Volatility,
 };
 use datafusion::optimizer::AnalyzerRule;
 
@@ -28,8 +28,13 @@ use crate::spark_string_timestamp::{
     StringCastFailure, cast_columnar_strings_to_ltz, is_string_type, rewrite_string_try_cast,
     spark_string_literal,
 };
-use crate::spark_type_planner::planned_instant_cast;
+use crate::spark_type_planner::{
+    is_written_keyword, is_written_ltz, is_written_ltz_cast, planned_instant_cast,
+    written_ltz_literal,
+};
 use crate::timestamp_type::{SparkTimestampType, spark_timestamp_type_from_options};
+
+const STAGED_FIELD: &str = "staged";
 
 /// Spark's default `TIMESTAMP` / LTZ Arrow type — µs with a UTC annotation.
 pub(crate) fn ltz_timestamp_type() -> DataType {
@@ -89,6 +94,13 @@ pub fn to_timestamp_udf() -> Arc<ScalarUDF> {
 
 pub(crate) fn arrow_grammar_to_timestamp_udf() -> Arc<ScalarUDF> {
     Arc::new(ScalarUDF::from(SparkToTimestamp::new(StringGrammar::Arrow)))
+}
+
+fn kept_nulls_to_timestamp_udf() -> Arc<ScalarUDF> {
+    Arc::new(ScalarUDF::from(SparkToTimestamp {
+        kept_nulls: true,
+        ..SparkToTimestamp::new(StringGrammar::Spark)
+    }))
 }
 
 fn cast_columnar_to_ltz(value: ColumnarValue) -> Result<ColumnarValue> {
@@ -181,6 +193,7 @@ struct SparkToTimestamp {
     signature: Signature,
     inner: datafusion::functions::datetime::to_timestamp::ToTimestampFunc,
     grammar: StringGrammar,
+    kept_nulls: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -198,13 +211,14 @@ impl SparkToTimestamp {
             signature: Signature::variadic_any(Volatility::Stable),
             inner,
             grammar,
+            kept_nulls: false,
         }
     }
 }
 
 impl PartialEq for SparkToTimestamp {
     fn eq(&self, other: &Self) -> bool {
-        self.grammar == other.grammar
+        self.grammar == other.grammar && self.kept_nulls == other.kept_nulls
     }
 }
 
@@ -223,12 +237,19 @@ impl ScalarUDFImpl for SparkToTimestamp {
         Ok(ltz_timestamp_type())
     }
 
-    fn return_field_from_args(&self, _args: ReturnFieldArgs<'_>) -> Result<FieldRef> {
-        Ok(Field::new(self.name(), ltz_timestamp_type(), true).into())
+    fn return_field_from_args(&self, args: ReturnFieldArgs<'_>) -> Result<FieldRef> {
+        let nullable = match args.arg_fields {
+            [value] if self.kept_nulls && !is_string_type(value.data_type()) => value.is_nullable(),
+            _ => true,
+        };
+        Ok(Field::new(self.name(), ltz_timestamp_type(), nullable).into())
     }
 
     fn with_updated_config(&self, _config: &ConfigOptions) -> Option<ScalarUDF> {
-        Some(ScalarUDF::from(Self::new(self.grammar)))
+        Some(ScalarUDF::from(Self {
+            kept_nulls: self.kept_nulls,
+            ..Self::new(self.grammar)
+        }))
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -246,6 +267,12 @@ fn invoke_single(spark: &SparkToTimestamp, args: ScalarFunctionArgs) -> Result<C
         && let Some(localized) = try_localize_date_or_ntz(&args.args[0], zone)?
     {
         return Ok(localized);
+    }
+    if let [value] = args.args.as_slice()
+        && let DataType::Timestamp(unit, Some(_)) = value.data_type()
+        && unit != TimeUnit::Nanosecond
+    {
+        return cast_columnar_to_ltz(value.clone());
     }
     let ansi = crate::ansi::spark_ansi_enabled_from_options(args.config_options.as_ref());
     if spark.grammar == StringGrammar::Spark
@@ -538,6 +565,7 @@ impl AnalyzerRule for SparkLtzTimestampCast {
             &|cell: Expr| {
                 cell.transform_up(|node| Ok(rewrite_cast(node, &empty, zone_ref, timestamp_type)))
                     .data()
+                    .and_then(crate::spark_type_planner::unwritten_literals)
             },
             timestamp_type.is_ntz(),
         )?;
@@ -568,16 +596,88 @@ fn rewrite_plan(
     let name_preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
-        let rewritten = expr.transform_up(|node| {
-            rewrite_cast(node, &schema, zone, timestamp_type).transform_data(|typed| {
-                crate::timestamp_ns_cast::wall_kernel_by_target(typed, &schema)
-            })
-        })?;
-        Ok(rewritten.update_data(|node| saved_name.restore(node)))
+        let members = crate::spark_type_planner::member_names(&expr);
+        let rewritten = expr.transform_down_up(
+            |node| {
+                if !(timestamp_type.is_ntz() && is_staged(&node)) {
+                    return Ok(Transformed::no(node));
+                }
+                let inside = node.transform_up(|node| {
+                    let cast = if is_written_ltz_cast(&node) && casts_text_literal(&node) {
+                        rewrite_cast(node, &schema, zone, timestamp_type)
+                    } else {
+                        staged_cast(node, &schema)
+                    };
+                    cast.transform_data(|typed| {
+                        crate::timestamp_ns_cast::wall_kernel_by_target(typed, &schema)
+                    })
+                })?;
+                Ok(Transformed::new(
+                    inside.data,
+                    inside.transformed,
+                    TreeNodeRecursion::Jump,
+                ))
+            },
+            |node| {
+                rewrite_cast(node, &schema, zone, timestamp_type).transform_data(|typed| {
+                    crate::timestamp_ns_cast::wall_kernel_by_target(typed, &schema)
+                })
+            },
+        )?;
+        Ok(match members {
+            Some(names) => {
+                rewritten.update_data(|node| crate::spark_type_planner::named_members(node, &names))
+            }
+            None => rewritten.update_data(|node| saved_name.restore(node)),
+        })
     })?;
-    transformed
+    let transformed = transformed
         .map_data(LogicalPlan::recompute_schema)?
-        .map_data(crate::timestamp_ns_cast::conform_values_timestamp_columns)
+        .map_data(crate::timestamp_ns_cast::conform_values_timestamp_columns)?;
+    if timestamp_type.is_ntz() {
+        transformed.transform_data(walled_union)
+    } else {
+        Ok(transformed)
+    }
+}
+
+fn walled_union(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
+    let LogicalPlan::Union(union) = &plan else {
+        return Ok(Transformed::no(plan));
+    };
+    let walled = |index: usize| {
+        union.inputs.iter().all(|input| {
+            input
+                .schema()
+                .fields()
+                .get(index)
+                .is_some_and(|field| field.data_type() == &ntz_timestamp_type())
+        })
+    };
+    let mut changed = false;
+    let fields = union
+        .schema
+        .iter()
+        .enumerate()
+        .map(|(index, (qualifier, field))| {
+            if is_ltz_timestamp(field.data_type()) && walled(index) {
+                changed = true;
+                let wall = field.as_ref().clone().with_data_type(ntz_timestamp_type());
+                (qualifier.cloned(), Arc::new(wall))
+            } else {
+                (qualifier.cloned(), Arc::clone(field))
+            }
+        })
+        .collect::<Vec<_>>();
+    if !changed {
+        return Ok(Transformed::no(plan));
+    }
+    let schema = DFSchema::new_with_metadata(fields, union.schema.metadata().clone())?
+        .with_functional_dependencies(union.schema.functional_dependencies().clone())?;
+    Ok(Transformed::yes(LogicalPlan::Union(Union {
+        inputs: union.inputs.clone(),
+        schema: Arc::new(schema),
+    })))
 }
 
 fn rewrite_cast(
@@ -586,13 +686,20 @@ fn rewrite_cast(
     zone: Option<&str>,
     timestamp_type: SparkTimestampType,
 ) -> Transformed<Expr> {
-    if timestamp_type.is_ntz() {
-        return rewrite_cast_as_ntz(expr, schema);
+    if timestamp_type.is_ntz() && !is_written_ltz_cast(&expr) {
+        let walled = rewrite_cast_as_ntz(expr, schema);
+        if walled.transformed {
+            return walled;
+        }
+        return match instant_day(&walled.data, schema) {
+            Some(day) => Transformed::yes(day),
+            None => walled,
+        };
     }
     if let Some(seamed) = crate::zone_seam::rewrite_zone_seam(&expr, schema) {
         return Transformed::yes(seamed);
     }
-    if let Some(rewritten) = rewrite_string_try_cast(&expr, schema, zone) {
+    if let Some(rewritten) = rewrite_string_try_cast(&expr, schema, zone, timestamp_type.is_ntz()) {
         return Transformed::yes(rewritten);
     }
     if let Expr::Cast(cast) = &expr {
@@ -628,10 +735,18 @@ fn rewrite_cast(
             if retyped && targeting_timestamp && !targeting_ns && is_wall_clock_cast_source(&source)
             {
                 if let Some(literal) = spark_string_literal(&cast.expr, zone) {
+                    if !timestamp_type.is_ntz() && is_written_ltz(&cast.field) {
+                        return Transformed::yes(written_ltz_literal(literal));
+                    }
                     return Transformed::yes(literal);
                 }
+                let udf = if timestamp_type.is_ntz() && !is_string_type(&source) {
+                    kept_nulls_to_timestamp_udf()
+                } else {
+                    to_timestamp_udf()
+                };
                 return Transformed::yes(Expr::ScalarFunction(ScalarFunction::new_udf(
-                    to_timestamp_udf(),
+                    udf,
                     vec![*cast.expr.clone()],
                 )));
             }
@@ -691,8 +806,30 @@ fn wrap_as_ltz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     Transformed::yes(Expr::Cast(Cast::new_from_field(Box::new(expr), field)))
 }
 
+fn instant_day(expr: &Expr, schema: &DFSchema) -> Option<Expr> {
+    let Expr::TryCast(cast) = expr else {
+        return None;
+    };
+    let instant = cast
+        .expr
+        .get_type(schema)
+        .is_ok_and(|source| is_ltz_timestamp(&source));
+    if !instant || cast.field.data_type() != &DataType::Date32 {
+        return None;
+    }
+    let day = crate::zone_seam::rewrite_zone_seam(expr, schema)?;
+    Some(Expr::ScalarFunction(ScalarFunction::new_udf(
+        crate::decimal_cast::spark_decimal_cast_nullable_udf(),
+        vec![day],
+    )))
+}
+
 /// `spark.sql.timestampType=TIMESTAMP_NTZ`: bare `TIMESTAMP` literals / casts become naive µs.
 pub(crate) fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+    cast_as_ntz(expr, schema, false)
+}
+
+fn cast_as_ntz(expr: Expr, schema: &DFSchema, staged: bool) -> Transformed<Expr> {
     if let Expr::Cast(cast) = &expr {
         let targeting_naive_us = matches!(
             cast.field.data_type(),
@@ -716,6 +853,9 @@ pub(crate) fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<
                 .expr
                 .get_type(schema)
                 .is_ok_and(|data_type| is_ltz_timestamp(&data_type));
+            if child_is_ltz && !child_is_to_timestamp && !staged {
+                return Transformed::yes(session_wall(*cast.expr.clone(), false));
+            }
             if child_is_to_timestamp || child_is_ltz {
                 return wrap_as_ntz(*cast.expr.clone(), schema);
             }
@@ -729,6 +869,14 @@ pub(crate) fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<
                 DataType::Timestamp(unit, None) => *unit != TimeUnit::Nanosecond,
                 other => is_wall_clock_cast_source(other),
             };
+            if targeting_timestamp && !targeting_ns && is_ltz_timestamp(&source) && !staged {
+                let zoned_target =
+                    matches!(cast.field.data_type(), DataType::Timestamp(_, Some(_)));
+                if zoned_target && !is_written_keyword(&cast.field) {
+                    return Transformed::no(expr);
+                }
+                return Transformed::yes(session_wall(*cast.expr.clone(), false));
+            }
             if targeting_timestamp && !targeting_ns && (wall || is_ltz_timestamp(&source)) {
                 return wrap_as_ntz(*cast.expr.clone(), schema);
             }
@@ -738,7 +886,54 @@ pub(crate) fn rewrite_cast_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<
             }
         }
     }
+    if staged {
+        return Transformed::no(expr);
+    }
+    if let Expr::TryCast(cast) = &expr
+        && is_written_keyword(&cast.field)
+        && cast
+            .expr
+            .get_type(schema)
+            .is_ok_and(|source| is_string_type(&source))
+    {
+        return Transformed::yes(crate::timestamp_ntz_cast::session_wall_try_cast(
+            *cast.expr.clone(),
+        ));
+    }
+    if let Expr::TryCast(cast) = &expr
+        && (cast.field.data_type() == &ntz_timestamp_type() || is_written_keyword(&cast.field))
+        && cast
+            .expr
+            .get_type(schema)
+            .is_ok_and(|source| is_ltz_timestamp(&source))
+    {
+        return Transformed::yes(session_wall(*cast.expr.clone(), true));
+    }
+    if let Expr::TryCast(cast) = &expr
+        && is_written_keyword(&cast.field)
+        && cast
+            .expr
+            .get_type(schema)
+            .is_ok_and(|source| is_wall_try_cast_source(&source))
+    {
+        return Transformed::yes(Expr::TryCast(TryCast::new(
+            cast.expr.clone(),
+            ntz_timestamp_type(),
+        )));
+    }
     Transformed::no(expr)
+}
+
+fn is_wall_try_cast_source(data_type: &DataType) -> bool {
+    match data_type {
+        DataType::Timestamp(unit, None) => *unit != TimeUnit::Nanosecond,
+        DataType::Date32 | DataType::Date64 | DataType::Null => true,
+        _ => false,
+    }
+}
+
+fn session_wall(instant: Expr, try_cast: bool) -> Expr {
+    crate::timestamp_ntz_cast::timestamp_ntz_cast_expr(instant, try_cast)
 }
 
 fn wrap_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
@@ -747,253 +942,36 @@ fn wrap_as_ntz(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
     Transformed::yes(Expr::Cast(Cast::new_from_field(Box::new(expr), field)))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use datafusion::arrow::array::AsArray;
-    use datafusion::arrow::datatypes::TimestampMicrosecondType;
-    use datafusion::prelude::SessionContext;
+pub(crate) fn staged_comparison(comparison: Expr, schema: &DFSchema) -> Expr {
+    let nullable = comparison.nullable(schema).unwrap_or(true);
+    let field = Arc::new(Field::new(STAGED_FIELD, DataType::Boolean, nullable));
+    Expr::Cast(Cast::new_from_field(Box::new(comparison), field))
+}
 
-    fn ctx() -> SessionContext {
-        let ctx =
-            crate::spark_type_planner::planned_context(datafusion::prelude::SessionConfig::new());
-        crate::register_all(&ctx);
-        for rule in crate::analyzer_rules() {
-            ctx.add_analyzer_rule(rule);
-        }
-        ctx
+pub(crate) fn is_staged(expr: &Expr) -> bool {
+    matches!(expr, Expr::Cast(cast) if cast.field.name() == STAGED_FIELD
+        && cast.field.data_type() == &DataType::Boolean)
+}
+
+pub(crate) fn staged_cast(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+    if is_written_ltz_cast(&expr) && casts_text_literal(&expr) {
+        return Transformed::no(expr);
     }
+    cast_as_ntz(expr, schema, true)
+}
 
-    #[tokio::test]
-    async fn now_and_current_timestamp_are_microsecond_utc_non_null() {
-        let ctx = ctx();
-        for sql in ["SELECT now() AS ts", "SELECT current_timestamp() AS ts"] {
-            let batches = ctx.sql(sql).await.expect(sql).collect().await.expect(sql);
-            let schema = batches[0].schema();
-            let field = schema.field(0);
-            assert_eq!(field.data_type(), &ltz_timestamp_type(), "{sql}: type");
-            assert!(!field.is_nullable(), "{sql}: Spark marks now() not-null");
-        }
-    }
-
-    #[tokio::test]
-    async fn to_timestamp_of_a_zone_suffixed_string_is_microsecond_utc() {
-        let ctx = ctx();
-        let sql = "SELECT to_timestamp('2024-03-10T01:30:00-05:00') AS ts";
-        let batches = ctx.sql(sql).await.expect(sql).collect().await.expect(sql);
-        let schema = batches[0].schema();
-        assert_eq!(schema.field(0).data_type(), &ltz_timestamp_type());
-        let ticks = batches[0]
-            .column(0)
-            .as_primitive::<TimestampMicrosecondType>()
-            .value(0);
-        assert_eq!(ticks, 1_710_052_200_000_000);
-    }
-
-    #[tokio::test]
-    async fn zoneless_to_timestamp_under_utc_session_keeps_wall_as_utc() {
-        let ctx = ctx();
-        let sql = "SELECT to_timestamp('2024-06-15 12:00:00') AS ts";
-        let batches = ctx.sql(sql).await.expect(sql).collect().await.expect(sql);
-        assert_eq!(
-            batches[0].schema().field(0).data_type(),
-            &ltz_timestamp_type()
-        );
-        let ticks = batches[0]
-            .column(0)
-            .as_primitive::<TimestampMicrosecondType>()
-            .value(0);
-        assert_eq!(ticks, 1_718_452_800_000_000);
-    }
-
-    fn ctx_at(zone: &str) -> SessionContext {
-        use datafusion::prelude::SessionConfig;
-        let config = crate::session_time_zone::with_session_time_zone(SessionConfig::new(), zone);
-        let ctx = crate::spark_type_planner::planned_context(config);
-        crate::register_all(&ctx);
-        for rule in crate::analyzer_rules() {
-            ctx.add_analyzer_rule(rule);
-        }
-        ctx
-    }
-
-    #[tokio::test]
-    async fn zoneless_inputs_localize_in_the_session_zone() {
-        let ctx = ctx_at("America/New_York");
-        let expected = 1_718_467_200_000_000_i64;
-        for sql in [
-            "SELECT to_timestamp('2024-06-15 12:00:00') AS ts",
-            "SELECT CAST('2024-06-15 12:00:00' AS TIMESTAMP) AS ts",
-            "SELECT TIMESTAMP '2024-06-15 12:00:00' AS ts",
-        ] {
-            let batches = ctx.sql(sql).await.expect(sql).collect().await.expect(sql);
-            assert_eq!(
-                batches[0].schema().field(0).data_type(),
-                &ltz_timestamp_type(),
-                "{sql}"
-            );
-            let ticks = batches[0]
-                .column(0)
-                .as_primitive::<TimestampMicrosecondType>()
-                .value(0);
-            assert_eq!(ticks, expected, "{sql}");
-        }
-    }
-
-    #[tokio::test]
-    async fn zone_suffixed_to_timestamp_is_not_localized_again() {
-        let ctx = ctx_at("America/New_York");
-        let sql = "SELECT to_timestamp('2024-06-15T12:00:00Z') AS ts";
-        let batches = ctx.sql(sql).await.expect(sql).collect().await.expect(sql);
-        let ticks = batches[0]
-            .column(0)
-            .as_primitive::<TimestampMicrosecondType>()
-            .value(0);
-        assert_eq!(ticks, 1_718_452_800_000_000);
-    }
-
-    #[tokio::test]
-    async fn integer_cast_to_timestamp_is_microsecond_utc_seconds() {
-        let ctx = ctx();
-        let sql = "SELECT CAST(CAST(-1800 AS BIGINT) AS TIMESTAMP) AS ts";
-        let batches = ctx.sql(sql).await.expect(sql).collect().await.expect(sql);
-        let schema = batches[0].schema();
-        assert_eq!(schema.field(0).data_type(), &ltz_timestamp_type());
-        let ticks = batches[0]
-            .column(0)
-            .as_primitive::<TimestampMicrosecondType>()
-            .value(0);
-        assert_eq!(ticks, -1_800_000_000);
-    }
-
-    fn ctx_ntz_at(zone: &str) -> SessionContext {
-        use datafusion::prelude::SessionConfig;
-        let config = crate::session_time_zone::with_session_time_zone(SessionConfig::new(), zone);
-        let config = crate::timestamp_type::with_spark_timestamp_type(
-            config,
-            crate::timestamp_type::SparkTimestampType::Ntz,
-        );
-        let ctx = crate::spark_type_planner::planned_context(config);
-        crate::register_all(&ctx);
-        for rule in crate::analyzer_rules() {
-            ctx.add_analyzer_rule(rule);
-        }
-        ctx
-    }
-
-    #[tokio::test]
-    async fn ntz_opt_in_bare_timestamp_is_naive_microseconds() {
-        let ctx = ctx_ntz_at("America/New_York");
-        let expected = 1_718_452_800_000_000_i64;
-        for sql in [
-            "SELECT TIMESTAMP '2024-06-15 12:00:00' AS ts",
-            "SELECT CAST('2024-06-15 12:00:00' AS TIMESTAMP) AS ts",
-        ] {
-            let batches = ctx.sql(sql).await.expect(sql).collect().await.expect(sql);
-            assert_eq!(
-                batches[0].schema().field(0).data_type(),
-                &ntz_timestamp_type(),
-                "{sql}"
-            );
-            let ticks = batches[0]
-                .column(0)
-                .as_primitive::<TimestampMicrosecondType>()
-                .value(0);
-            assert_eq!(ticks, expected, "{sql}");
-        }
-    }
-
-    #[tokio::test]
-    async fn ntz_opt_in_does_not_retarget_to_timestamp_or_now() {
-        let ctx = ctx_ntz_at("UTC");
-        let batches = ctx
-            .sql("SELECT to_timestamp('2024-06-15 12:00:00') AS ts")
-            .await
-            .expect("to_timestamp")
-            .collect()
-            .await
-            .expect("collect");
-        assert_eq!(
-            batches[0].schema().field(0).data_type(),
-            &ltz_timestamp_type(),
-            "to_timestamp stays LTZ; the knob is the SQL type name TIMESTAMP"
-        );
-        let batches = ctx
-            .sql("SELECT current_timestamp() AS ts")
-            .await
-            .expect("current_timestamp")
-            .collect()
-            .await
-            .expect("collect");
-        assert_eq!(
-            batches[0].schema().field(0).data_type(),
-            &ltz_timestamp_type(),
-            "current_timestamp is an instant, not the SQL type name"
-        );
-    }
-
-    #[tokio::test]
-    async fn ntz_opt_in_integer_cast_is_naive_microseconds_seconds() {
-        let ctx = ctx_ntz_at("UTC");
-        let sql = "SELECT CAST(CAST(-1800 AS BIGINT) AS TIMESTAMP) AS ts";
-        let batches = ctx.sql(sql).await.expect(sql).collect().await.expect(sql);
-        assert_eq!(
-            batches[0].schema().field(0).data_type(),
-            &ntz_timestamp_type()
-        );
-        let ticks = batches[0]
-            .column(0)
-            .as_primitive::<TimestampMicrosecondType>()
-            .value(0);
-        assert_eq!(ticks, -1_800_000_000);
-    }
-
-    #[tokio::test]
-    async fn deferred_session_zone_skips_zoneless_fold_and_keeps_zoned_fold() {
-        let config = crate::session_time_zone::with_deferred_session_time_zone(
-            datafusion::prelude::SessionConfig::new(),
-        );
-        let ctx = crate::spark_type_planner::planned_context(config);
-        crate::register_all(&ctx);
-        for rule in crate::analyzer_rules() {
-            ctx.add_analyzer_rule(rule);
-        }
-        for (sql, expected_fn) in [
-            (
-                "SELECT TIMESTAMP '2024-01-01 02:00:00' AS ts",
-                "to_timestamp",
-            ),
-            (
-                "SELECT CAST('2024-01-01 02:00:00' AS TIMESTAMP) AS ts",
-                "to_timestamp",
-            ),
-            (
-                "SELECT TRY_CAST('2024-01-01 02:00:00' AS TIMESTAMP) AS ts",
-                "try_to_timestamp",
-            ),
-        ] {
-            let unoptimized = ctx.sql(sql).await.expect(sql).into_unoptimized_plan();
-            let plan = crate::analyze_eagerly(&ctx.state(), unoptimized).expect(sql);
-            let display = format!("{plan}");
-            assert!(display.contains(expected_fn), "{sql}: {display}");
-            assert!(
-                !display.contains("TimestampMicrosecond("),
-                "{sql}: {display}"
-            );
-        }
-        for sql in [
-            "SELECT TIMESTAMP '2024-01-01 02:00:00Z' AS ts",
-            "SELECT CAST('2024-01-01 02:00:00+00:00' AS TIMESTAMP) AS ts",
-            "SELECT TRY_CAST('2024-01-01 02:00:00Z' AS TIMESTAMP) AS ts",
-        ] {
-            let unoptimized = ctx.sql(sql).await.expect(sql).into_unoptimized_plan();
-            let plan = crate::analyze_eagerly(&ctx.state(), unoptimized).expect(sql);
-            let display = format!("{plan}");
-            assert!(
-                display.contains("TimestampMicrosecond(1704074400000000"),
-                "{sql}: {display}"
-            );
-            assert!(!display.contains("to_timestamp"), "{sql}: {display}");
-        }
+fn casts_text_literal(expr: &Expr) -> bool {
+    match expr {
+        Expr::Cast(Cast { expr, .. }) => matches!(
+            expr.as_ref(),
+            Expr::Literal(
+                ScalarValue::Utf8(_) | ScalarValue::LargeUtf8(_) | ScalarValue::Utf8View(_),
+                _
+            )
+        ),
+        _ => false,
     }
 }
+
+#[cfg(test)]
+mod tests;

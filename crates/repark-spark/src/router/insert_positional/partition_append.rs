@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use datafusion::arrow::array::StringArray;
 use datafusion::arrow::compute::{CastOptions, cast_with_options};
-use datafusion::arrow::datatypes::DataType as ArrowDataType;
+use datafusion::arrow::datatypes::{DataType as ArrowDataType, TimeUnit};
 use datafusion::error::{DataFusionError, Result};
 use datafusion::prelude::SessionContext;
 use datafusion::sql::sqlparser::ast::{
@@ -465,7 +465,13 @@ fn static_literal(text: Option<&str>, field: &NestedFieldRef) -> Result<Expr> {
         ..CastOptions::default()
     };
     let probe = Arc::new(StringArray::from(vec![trimmed]));
-    if cast_with_options(probe.as_ref(), &arrow_type, &options).is_err() {
+    let refused = match arrow_type {
+        ArrowDataType::Timestamp(TimeUnit::Microsecond, None) => {
+            repark_functions::timestamp_ntz_cast::parse_timestamp_ntz_wall(trimmed).is_none()
+        }
+        _ => cast_with_options(probe.as_ref(), &arrow_type, &options).is_err(),
+    };
+    if refused {
         return Err(repark_iceberg::write::illegal_argument_error(
             spark_error::message(
                 spark_error::CAST_INVALID_INPUT,

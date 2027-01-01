@@ -1,19 +1,23 @@
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, TimeUnit};
 use datafusion::common::config::ConfigOptions;
+use datafusion::common::metadata::FieldMetadata;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode};
 use datafusion::common::{DFSchema, Result};
+use datafusion::logical_expr::expr::GroupingSet;
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::planner::TypePlanner;
-use datafusion::logical_expr::{Cast, Expr, ExprSchemable, LogicalPlan};
+use datafusion::logical_expr::{Cast, Expr, ExprSchemable, LogicalPlan, TryCast, Union};
 use datafusion::optimizer::AnalyzerRule;
 use datafusion::prelude::SessionContext;
 use datafusion::sql::sqlparser::ast::{DataType as SqlDataType, TimezoneInfo};
 
 use crate::instant_ts::{is_ltz_timestamp, ltz_timestamp_type, ntz_timestamp_type};
 
-const TIMESTAMP_LTZ: &str = "timestamp_ltz";
+const TIMESTAMP_LTZ: &str = repark_common::udf_names::WRITTEN_TIMESTAMP_LTZ_NAME;
+const WRITTEN_TIMESTAMP: &str = "timestamp";
 const TIMESTAMP_NS: &str = "timestamp_ns";
 const TIMESTAMPTZ_NS: &str = "timestamptz_ns";
 
@@ -70,9 +74,129 @@ fn planned_field(data_type: Option<DataType>) -> Option<FieldRef> {
     data_type.map(|data_type| Arc::new(Field::new("", data_type, true)) as FieldRef)
 }
 
+fn written_name(sql_type: &SqlDataType) -> &'static str {
+    match sql_type {
+        SqlDataType::Timestamp(None, TimezoneInfo::None) => WRITTEN_TIMESTAMP,
+        SqlDataType::Custom(name, modifiers)
+            if modifiers.is_empty() && name.to_string().eq_ignore_ascii_case(TIMESTAMP_LTZ) =>
+        {
+            TIMESTAMP_LTZ
+        }
+        _ => "",
+    }
+}
+
 impl TypePlanner for SparkTypePlanner {
     fn plan_type_field(&self, sql_type: &SqlDataType) -> Result<Option<FieldRef>> {
-        Ok(planned_field(planned_type(sql_type)))
+        Ok(planned_type(sql_type).map(|data_type| {
+            Arc::new(Field::new(written_name(sql_type), data_type, true)) as FieldRef
+        }))
+    }
+}
+
+#[must_use]
+pub fn written_type_field(spec: &str, data_type: DataType) -> FieldRef {
+    let spec = spec.trim();
+    let name = if !is_ltz_timestamp(&data_type) {
+        ""
+    } else if spec.eq_ignore_ascii_case(WRITTEN_TIMESTAMP) {
+        WRITTEN_TIMESTAMP
+    } else if spec.eq_ignore_ascii_case(TIMESTAMP_LTZ) {
+        TIMESTAMP_LTZ
+    } else {
+        ""
+    };
+    Arc::new(Field::new(name, data_type, true))
+}
+
+pub(crate) fn is_written_ltz(field: &Field) -> bool {
+    field.name() == TIMESTAMP_LTZ && is_ltz_timestamp(field.data_type())
+}
+
+pub(crate) fn is_written_keyword(field: &Field) -> bool {
+    field.name() == WRITTEN_TIMESTAMP && is_ltz_timestamp(field.data_type())
+}
+
+pub(crate) fn is_written_field(field: &Field) -> bool {
+    (field.name() == TIMESTAMP_LTZ || field.name() == WRITTEN_TIMESTAMP)
+        && is_ltz_timestamp(field.data_type())
+}
+
+#[must_use]
+pub(crate) fn written_ltz_literal(literal: Expr) -> Expr {
+    match literal {
+        Expr::Literal(value, _) => Expr::Literal(
+            value,
+            Some(FieldMetadata::new(BTreeMap::from([(
+                TIMESTAMP_LTZ.to_owned(),
+                String::new(),
+            )]))),
+        ),
+        other => other,
+    }
+}
+
+pub(crate) fn is_written_ltz_mark(metadata: &FieldMetadata) -> bool {
+    metadata.inner().contains_key(TIMESTAMP_LTZ)
+}
+
+pub(crate) fn unwritten_literals(expr: Expr) -> Result<Expr> {
+    expr.transform_up(|node| {
+        Ok(match node {
+            Expr::Literal(value, Some(metadata)) if is_written_ltz_mark(&metadata) => {
+                Transformed::yes(Expr::Literal(value, None))
+            }
+            other => Transformed::no(other),
+        })
+    })
+    .data()
+}
+
+pub(crate) fn unwritten_union(plan: LogicalPlan) -> LogicalPlan {
+    let LogicalPlan::Union(Union { inputs, schema }) = plan else {
+        return plan;
+    };
+    if !schema
+        .fields()
+        .iter()
+        .any(|field| field.metadata().contains_key(TIMESTAMP_LTZ))
+    {
+        return LogicalPlan::Union(Union { inputs, schema });
+    }
+    let fields = schema
+        .iter()
+        .map(|(qualifier, field)| {
+            let mut metadata = field.metadata().clone();
+            metadata.remove(TIMESTAMP_LTZ);
+            (
+                qualifier.cloned(),
+                Arc::new(field.as_ref().clone().with_metadata(metadata)),
+            )
+        })
+        .collect::<Vec<_>>();
+    let unwritten =
+        DFSchema::new_with_metadata(fields, schema.metadata().clone()).and_then(|unwritten| {
+            unwritten.with_functional_dependencies(schema.functional_dependencies().clone())
+        });
+    match unwritten {
+        Ok(unwritten) => LogicalPlan::Union(Union {
+            inputs,
+            schema: Arc::new(unwritten),
+        }),
+        Err(_) => LogicalPlan::Union(Union { inputs, schema }),
+    }
+}
+
+pub(crate) fn is_written_ltz_literal(expr: &Expr) -> bool {
+    matches!(expr, Expr::Literal(_, Some(metadata)) if is_written_ltz_mark(metadata))
+}
+
+pub(crate) fn is_written_ltz_cast(expr: &Expr) -> bool {
+    match expr {
+        Expr::Cast(Cast { field, .. }) | Expr::TryCast(TryCast { field, .. }) => {
+            is_written_ltz(field)
+        }
+        _ => false,
     }
 }
 
@@ -118,6 +242,13 @@ pub(crate) fn planned_instant_cast(
     match source {
         DataType::Null => Some(retargeted(cast.expr.clone(), target, nullable)),
         DataType::Timestamp(TimeUnit::Nanosecond, _) => Some(*cast.expr.clone()),
+        DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View
+            if cast.field.name() == WRITTEN_TIMESTAMP =>
+        {
+            Some(crate::timestamp_ntz_cast::session_wall_cast(
+                *cast.expr.clone(),
+            ))
+        }
         _ => None,
     }
 }
@@ -206,6 +337,46 @@ fn rewrite_cast(expr: Expr, schema: &DFSchema, naive_seconds: bool) -> Transform
         Some(planned) => Transformed::yes(planned),
         None => Transformed::no(expr),
     }
+}
+
+pub(crate) fn member_names(expr: &Expr) -> Option<Vec<String>> {
+    let Expr::GroupingSet(set) = expr else {
+        return None;
+    };
+    let members: Vec<&Expr> = match set {
+        GroupingSet::Rollup(members) | GroupingSet::Cube(members) => members.iter().collect(),
+        GroupingSet::GroupingSets(sets) => sets.iter().flatten().collect(),
+    };
+    Some(
+        members
+            .iter()
+            .map(|member| member.schema_name().to_string())
+            .collect(),
+    )
+}
+
+pub(crate) fn named_members(expr: Expr, names: &[String]) -> Expr {
+    let Expr::GroupingSet(set) = expr else {
+        return expr;
+    };
+    let mut remaining = names.iter();
+    let mut renamed = |member: Expr| match remaining.next() {
+        Some(name) if &member.schema_name().to_string() != name => member.alias(name),
+        _ => member,
+    };
+    Expr::GroupingSet(match set {
+        GroupingSet::Rollup(members) => {
+            GroupingSet::Rollup(members.into_iter().map(&mut renamed).collect())
+        }
+        GroupingSet::Cube(members) => {
+            GroupingSet::Cube(members.into_iter().map(&mut renamed).collect())
+        }
+        GroupingSet::GroupingSets(sets) => GroupingSet::GroupingSets(
+            sets.into_iter()
+                .map(|set| set.into_iter().map(&mut renamed).collect())
+                .collect(),
+        ),
+    })
 }
 
 #[cfg(test)]

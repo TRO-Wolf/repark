@@ -1,0 +1,4007 @@
+{
+ "cells": {
+  "cast_aggregate_filter_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_aggregate_filter",
+   "session": "blt",
+   "spark": [
+    [
+     "bigint"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_aggregate_filter_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_aggregate_filter",
+   "session": "blt",
+   "spark": [
+    [
+     "bigint"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_aggregate_filter_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_aggregate_filter",
+   "session": "blt",
+   "spark": [
+    [
+     "bigint"
+    ],
+    [
+     [
+      3
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_aggregate_filter_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_aggregate_filter",
+   "session": "blt",
+   "spark": [
+    [
+     "bigint"
+    ],
+    [
+     [
+      3
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_between_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_between",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_between_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_between",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_between_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_between",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_between_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_between",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_delete_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "store",
+   "name": "cast_delete",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_delete_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "store",
+   "name": "cast_delete",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_delete_utc_ansi_false": {
+   "ansi": "false",
+   "group": "store",
+   "name": "cast_delete",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_delete_utc_ansi_true": {
+   "ansi": "true",
+   "group": "store",
+   "name": "cast_delete",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_eq_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_eq",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_eq_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_eq",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_eq_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_eq",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_eq_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_eq",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_ge_flipped_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_ge_flipped",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      8
+     ],
+     [
+      9
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_ge_flipped_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_ge_flipped",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      8
+     ],
+     [
+      9
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_ge_flipped_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_ge_flipped",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      8
+     ],
+     [
+      9
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_ge_flipped_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_ge_flipped",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      8
+     ],
+     [
+      9
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_in_one_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_in_one",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_in_one_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_in_one",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_in_one_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_in_one",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_in_one_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_in_one",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_in_two_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_in_two",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      4
+     ],
+     [
+      9
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_in_two_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_in_two",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      4
+     ],
+     [
+      9
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_in_two_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_in_two",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      9
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_in_two_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_in_two",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      9
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_merge_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "store",
+   "name": "cast_merge",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_merge_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "store",
+   "name": "cast_merge",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_merge_utc_ansi_false": {
+   "ansi": "false",
+   "group": "store",
+   "name": "cast_merge",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_merge_utc_ansi_true": {
+   "ansi": "true",
+   "group": "store",
+   "name": "cast_merge",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_projected_between_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_projected_between",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      false
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_projected_between_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_projected_between",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      false
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_projected_between_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_projected_between",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      true
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_projected_between_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_projected_between",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      true
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_projected_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_projected",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      false
+     ],
+     [
+      4,
+      false
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_projected_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_projected",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      false
+     ],
+     [
+      4,
+      false
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_projected_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_projected",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      false
+     ],
+     [
+      4,
+      false
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_projected_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_projected",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      false
+     ],
+     [
+      4,
+      false
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_to_ltz_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_to_ltz",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_to_ltz_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_to_ltz",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_to_ltz_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_to_ltz",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_to_ltz_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_to_ltz",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_twice_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_twice",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_twice_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_twice",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_twice_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cast_twice",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_twice_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cast_twice",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_update_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "store",
+   "name": "cast_update",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_update_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "store",
+   "name": "cast_update",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cast_update_utc_ansi_false": {
+   "ansi": "false",
+   "group": "store",
+   "name": "cast_update",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cast_update_utc_ansi_true": {
+   "ansi": "true",
+   "group": "store",
+   "name": "cast_update",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cte_where_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cte_where",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cte_where_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cte_where",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "cte_where_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "cte_where",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "cte_where_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "cte_where",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_bad_text_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_bad_text",
+   "session": "blt",
+   "spark": [
+    "refused",
+    "INVALID_TYPED_LITERAL"
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_bad_text_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_bad_text",
+   "session": "blt",
+   "spark": [
+    "refused",
+    "INVALID_TYPED_LITERAL"
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_bad_text_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_bad_text",
+   "session": "blt",
+   "spark": [
+    "refused",
+    "INVALID_TYPED_LITERAL"
+   ],
+   "zone": "UTC"
+  },
+  "kw_bad_text_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_bad_text",
+   "session": "blt",
+   "spark": [
+    "refused",
+    "INVALID_TYPED_LITERAL"
+   ],
+   "zone": "UTC"
+  },
+  "kw_bad_zone_filter_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_bad_zone_filter",
+   "session": "blt",
+   "spark": [
+    "refused",
+    "INVALID_TIMEZONE"
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_bad_zone_filter_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_bad_zone_filter",
+   "session": "blt",
+   "spark": [
+    "refused",
+    "INVALID_TIMEZONE"
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_bad_zone_filter_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_bad_zone_filter",
+   "session": "blt",
+   "spark": [
+    "refused",
+    "INVALID_TIMEZONE"
+   ],
+   "zone": "UTC"
+  },
+  "kw_bad_zone_filter_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_bad_zone_filter",
+   "session": "blt",
+   "spark": [
+    "refused",
+    "INVALID_TIMEZONE"
+   ],
+   "zone": "UTC"
+  },
+  "kw_bad_zone_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_bad_zone",
+   "session": "blt",
+   "spark": [
+    "refused",
+    "INVALID_TIMEZONE"
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_bad_zone_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_bad_zone",
+   "session": "blt",
+   "spark": [
+    "refused",
+    "INVALID_TIMEZONE"
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_bad_zone_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_bad_zone",
+   "session": "blt",
+   "spark": [
+    "refused",
+    "INVALID_TIMEZONE"
+   ],
+   "zone": "UTC"
+  },
+  "kw_bad_zone_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_bad_zone",
+   "session": "blt",
+   "spark": [
+    "refused",
+    "INVALID_TIMEZONE"
+   ],
+   "zone": "UTC"
+  },
+  "kw_delete_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "store",
+   "name": "kw_delete",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_delete_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "store",
+   "name": "kw_delete",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_delete_utc_ansi_false": {
+   "ansi": "false",
+   "group": "store",
+   "name": "kw_delete",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_delete_utc_ansi_true": {
+   "ansi": "true",
+   "group": "store",
+   "name": "kw_delete",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_expr_filter_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_expr_filter",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_expr_filter_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_expr_filter",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_expr_filter_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_expr_filter",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_expr_filter_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_expr_filter",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_merge_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "store",
+   "name": "kw_merge",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      2
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      9,
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_merge_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "store",
+   "name": "kw_merge",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      2
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      9,
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_merge_utc_ansi_false": {
+   "ansi": "false",
+   "group": "store",
+   "name": "kw_merge",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      2
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      9,
+      2
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_merge_utc_ansi_true": {
+   "ansi": "true",
+   "group": "store",
+   "name": "kw_merge",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      2
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      9,
+      2
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_projected_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_projected",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      false
+     ],
+     [
+      3,
+      true
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      5,
+      true
+     ],
+     [
+      6,
+      true
+     ],
+     [
+      7,
+      true
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_projected_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_projected",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      false
+     ],
+     [
+      3,
+      true
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      5,
+      true
+     ],
+     [
+      6,
+      true
+     ],
+     [
+      7,
+      true
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_projected_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_projected",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      false
+     ],
+     [
+      3,
+      true
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      5,
+      true
+     ],
+     [
+      6,
+      true
+     ],
+     [
+      7,
+      true
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_projected_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_projected",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      false
+     ],
+     [
+      3,
+      true
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      5,
+      true
+     ],
+     [
+      6,
+      true
+     ],
+     [
+      7,
+      true
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_string_filter_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_string_filter",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_string_filter_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_string_filter",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_string_filter_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_string_filter",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_string_filter_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_string_filter",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_types_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_types",
+   "session": "blt",
+   "spark": [
+    [
+     "timestamp",
+     "timestamp"
+    ],
+    [
+     [
+      "2024-11-03 01:00:00",
+      1730613600000000,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_types_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_types",
+   "session": "blt",
+   "spark": [
+    [
+     "timestamp",
+     "timestamp"
+    ],
+    [
+     [
+      "2024-11-03 01:00:00",
+      1730613600000000,
+      "2024-11-03 01:30:00",
+      1730611800000000
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_types_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_types",
+   "session": "blt",
+   "spark": [
+    [
+     "timestamp",
+     "timestamp"
+    ],
+    [
+     [
+      "2024-11-03 06:00:00",
+      1730613600000000,
+      "2024-11-03 05:30:00",
+      1730611800000000
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_types_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_types",
+   "session": "blt",
+   "spark": [
+    [
+     "timestamp",
+     "timestamp"
+    ],
+    [
+     [
+      "2024-11-03 06:00:00",
+      1730613600000000,
+      "2024-11-03 05:30:00",
+      1730611800000000
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_update_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "store",
+   "name": "kw_update",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      1
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      1
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_update_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "store",
+   "name": "kw_update",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      1
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      1
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_update_utc_ansi_false": {
+   "ansi": "false",
+   "group": "store",
+   "name": "kw_update",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      1
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      1
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_update_utc_ansi_true": {
+   "ansi": "true",
+   "group": "store",
+   "name": "kw_update",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "int"
+    ],
+    [
+     [
+      1,
+      1
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      1
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_wall_kept_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_wall_kept",
+   "session": "blt",
+   "spark": [
+    [
+     "timestamp_ntz"
+    ],
+    [
+     [
+      "2024-11-03 06:00:00"
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_wall_kept_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_wall_kept",
+   "session": "blt",
+   "spark": [
+    [
+     "timestamp_ntz"
+    ],
+    [
+     [
+      "2024-11-03 06:00:00"
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_wall_kept_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_wall_kept",
+   "session": "blt",
+   "spark": [
+    [
+     "timestamp_ntz"
+    ],
+    [
+     [
+      "2024-11-03 06:00:00"
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_wall_kept_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_wall_kept",
+   "session": "blt",
+   "spark": [
+    [
+     "timestamp_ntz"
+    ],
+    [
+     [
+      "2024-11-03 06:00:00"
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_where_offset_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_where_offset",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      1
+     ],
+     [
+      8
+     ],
+     [
+      9
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_where_offset_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_where_offset",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      1
+     ],
+     [
+      8
+     ],
+     [
+      9
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_where_offset_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_where_offset",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      1
+     ],
+     [
+      8
+     ],
+     [
+      9
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_where_offset_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_where_offset",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      1
+     ],
+     [
+      8
+     ],
+     [
+      9
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_where_utc_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_where_utc",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_where_utc_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_where_utc",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_where_utc_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_where_utc",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_where_utc_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_where_utc",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_where_wall_column_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_where_wall_column",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_where_wall_column_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_where_wall_column",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "kw_where_wall_column_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "kw_where_wall_column",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "kw_where_wall_column_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "kw_where_wall_column",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      7
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "sub_projected_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "sub_projected",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      false
+     ],
+     [
+      4,
+      false
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "sub_projected_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "sub_projected",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      false
+     ],
+     [
+      4,
+      false
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "sub_projected_twice_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "sub_projected_twice",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      false
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "sub_projected_twice_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "sub_projected_twice",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      false
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "sub_projected_twice_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "sub_projected_twice",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      true
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "sub_projected_twice_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "sub_projected_twice",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      true
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "sub_projected_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "sub_projected",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      false
+     ],
+     [
+      4,
+      false
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "sub_projected_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "sub_projected",
+   "session": "blt",
+   "spark": [
+    [
+     "int",
+     "boolean"
+    ],
+    [
+     [
+      1,
+      false
+     ],
+     [
+      10,
+      null
+     ],
+     [
+      2,
+      true
+     ],
+     [
+      3,
+      false
+     ],
+     [
+      4,
+      false
+     ],
+     [
+      5,
+      false
+     ],
+     [
+      6,
+      false
+     ],
+     [
+      7,
+      false
+     ],
+     [
+      8,
+      false
+     ],
+     [
+      9,
+      false
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "sub_where_between_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "sub_where_between",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "sub_where_between_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "sub_where_between",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "sub_where_between_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "sub_where_between",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "sub_where_between_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "sub_where_between",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "sub_where_new_york_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "sub_where",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "sub_where_new_york_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "sub_where",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "America/New_York"
+  },
+  "sub_where_utc_ansi_false": {
+   "ansi": "false",
+   "group": "read",
+   "name": "sub_where",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  },
+  "sub_where_utc_ansi_true": {
+   "ansi": "true",
+   "group": "read",
+   "name": "sub_where",
+   "session": "blt",
+   "spark": [
+    [
+     "int"
+    ],
+    [
+     [
+      2
+     ]
+    ]
+   ],
+   "zone": "UTC"
+  }
+ },
+ "spark_version": "4.1.2"
+}

@@ -1,13 +1,12 @@
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, LazyLock};
 
-use arrow::compute::kernels::cast_utils::string_to_datetime;
-use chrono::{DateTime, Utc};
+use chrono::DateTime;
 use datafusion::arrow::array::{Array, AsArray, TimestampMicrosecondArray};
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, Int64Type, TimeUnit};
 use datafusion::common::tree_node::{Transformed, TreeNode};
 use datafusion::common::{DFSchema, DataFusionError, Result, ScalarValue};
-use datafusion::logical_expr::expr::{Alias, ScalarFunction};
+use datafusion::logical_expr::expr::{Alias, ScalarFunction, TryCast};
 use datafusion::logical_expr::{
     ColumnarValue, DmlStatement, Expr, ExprSchemable, LogicalPlan, Projection, ReturnFieldArgs,
     ScalarFunctionArgs, ScalarUDF, ScalarUDFImpl, Signature, Values, Volatility,
@@ -15,7 +14,6 @@ use datafusion::logical_expr::{
 
 use crate::ansi::spark_ansi_enabled_from_options;
 use crate::timestamp_cast::format_spark_timestamp_string;
-use crate::timestamp_ltz_ntz::wall_without_zone;
 
 pub use repark_common::udf_names::TIMESTAMP_NTZ_CAST_NAME;
 pub const TRY_TIMESTAMP_NTZ_CAST_NAME: &str = "__repark_try_cast_timestamp_ntz__";
@@ -28,6 +26,8 @@ static TRY_TIMESTAMP_NTZ_CAST: LazyLock<Arc<ScalarUDF>> =
     LazyLock::new(|| Arc::new(ScalarUDF::from(SparkTimestampNtzCast::new(true))));
 static FRAGMENT_TIMESTAMP_NTZ_CAST: LazyLock<Arc<ScalarUDF>> =
     LazyLock::new(|| Arc::new(ScalarUDF::from(SparkTimestampNtzCast::fragment())));
+static RENDERED_TIMESTAMP_NTZ_CAST: LazyLock<Arc<ScalarUDF>> =
+    LazyLock::new(|| Arc::new(ScalarUDF::from(SparkTimestampNtzCast::rendered())));
 static TIMESTAMP_NTZ_LITERAL: LazyLock<Arc<ScalarUDF>> =
     LazyLock::new(|| Arc::new(ScalarUDF::from(SparkTimestampNtzLiteral::new())));
 
@@ -49,6 +49,190 @@ pub fn fragment_timestamp_ntz_cast_udf() -> Arc<ScalarUDF> {
 pub fn timestamp_text_is_wall(text: &str) -> bool {
     crate::spark_string_timestamp::grammar::parse_timestamp_string(text)
         .is_some_and(|parsed| parsed.zone.is_none())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TimestampLiteralText<'text> {
+    Kept,
+    Instant,
+    InvalidZone(&'text str),
+    Unreadable,
+}
+
+const SPECIAL_TIMESTAMP_WORDS: [&str; 5] = ["epoch", "now", "today", "yesterday", "tomorrow"];
+
+#[must_use]
+pub fn timestamp_literal_text(text: &str) -> TimestampLiteralText<'_> {
+    let trimmed = text.trim_matches(|character: char| character <= ' ' || character == '\u{7f}');
+    let Some(parsed) = crate::spark_string_timestamp::grammar::parse_timestamp_string(text) else {
+        let first = trimmed.split(' ').next().unwrap_or("");
+        if SPECIAL_TIMESTAMP_WORDS
+            .iter()
+            .any(|word| first.eq_ignore_ascii_case(word))
+        {
+            return TimestampLiteralText::Kept;
+        }
+        return TimestampLiteralText::Unreadable;
+    };
+    if parsed.just_time {
+        return if parsed.zone.is_none() && !trimmed.starts_with(['T', 't']) {
+            TimestampLiteralText::Unreadable
+        } else {
+            TimestampLiteralText::Kept
+        };
+    }
+    match parsed.zone {
+        None => TimestampLiteralText::Kept,
+        Some(zone) if crate::spark_string_timestamp::zone::spark_zone_id(zone).is_some() => {
+            TimestampLiteralText::Instant
+        }
+        Some(zone) => {
+            TimestampLiteralText::InvalidZone(zone.trim_matches(|character: char| character <= ' '))
+        }
+    }
+}
+
+#[must_use]
+pub fn invalid_timestamp_literal_zone(zone: &str) -> DataFusionError {
+    crate::temporal_ctor::invalid_timezone(zone)
+}
+
+pub(crate) fn session_wall_cast(expr: Expr) -> Expr {
+    session_wall_text(expr, false)
+}
+
+pub(crate) fn session_wall_try_cast(expr: Expr) -> Expr {
+    session_wall_text(expr, true)
+}
+
+fn session_wall_text(expr: Expr, try_cast: bool) -> Expr {
+    if let Expr::Literal(
+        ScalarValue::Utf8(Some(text))
+        | ScalarValue::LargeUtf8(Some(text))
+        | ScalarValue::Utf8View(Some(text)),
+        _,
+    ) = &expr
+        && let Some(wall) = parse_timestamp_ntz_wall(text)
+    {
+        let literal = Expr::Literal(ScalarValue::TimestampMicrosecond(Some(wall), None), None);
+        return if try_cast {
+            nullable_literal(literal)
+        } else {
+            literal
+        };
+    }
+    timestamp_ntz_cast_expr(expr, try_cast)
+}
+
+pub(crate) fn nullable_literal(literal: Expr) -> Expr {
+    let Expr::Literal(value, _) = &literal else {
+        return literal;
+    };
+    let data_type = value.data_type();
+    Expr::TryCast(TryCast::new(Box::new(literal), data_type))
+}
+
+pub(crate) fn rendered_text_cast(expr: Expr, schema: &DFSchema) -> Transformed<Expr> {
+    let Expr::ScalarFunction(function) = &expr else {
+        return Transformed::no(expr);
+    };
+    let plain = function
+        .func
+        .inner()
+        .downcast_ref::<SparkTimestampNtzCast>()
+        .is_some_and(|cast| !cast.try_cast && !cast.fragment && !cast.rendered);
+    let [text] = function.args.as_slice() else {
+        return Transformed::no(expr);
+    };
+    let fallback = matches!(unaliased(text), Expr::ScalarFunction(inner)
+        if matches!(inner.func.name(), "nvl" | "ifnull" | "coalesce"));
+    if !plain || !fallback || !rendered_timestamp_text(text) {
+        return Transformed::no(expr);
+    }
+    let mut kinds = (false, false);
+    rendered_kinds(text, schema, &mut kinds);
+    let text = if kinds == (true, true) {
+        through_instants(text.clone(), schema)
+    } else {
+        text.clone()
+    };
+    Transformed::yes(Expr::ScalarFunction(ScalarFunction::new_udf(
+        Arc::clone(&RENDERED_TIMESTAMP_NTZ_CAST),
+        vec![text],
+    )))
+}
+
+pub(crate) fn unaliased(expr: &Expr) -> &Expr {
+    match expr {
+        Expr::Alias(Alias { expr, .. }) => unaliased(expr),
+        other => other,
+    }
+}
+
+fn rendered_timestamp_text(expr: &Expr) -> bool {
+    match unaliased(expr) {
+        Expr::ScalarFunction(function) => match function.func.name() {
+            "__repark_timestamp_to_string__" => true,
+            "nvl" | "ifnull" | "coalesce" => function.args.iter().all(rendered_timestamp_text),
+            _ => false,
+        },
+        Expr::Literal(value, _) => value.is_null(),
+        _ => false,
+    }
+}
+
+fn rendered_kinds(expr: &Expr, schema: &DFSchema, kinds: &mut (bool, bool)) {
+    let Expr::ScalarFunction(function) = unaliased(expr) else {
+        return;
+    };
+    match (function.func.name(), function.args.as_slice()) {
+        ("__repark_timestamp_to_string__", [value]) => match value.get_type(schema) {
+            Ok(DataType::Timestamp(TimeUnit::Microsecond, None)) => kinds.0 = true,
+            Ok(DataType::Timestamp(_, Some(_))) => kinds.1 = true,
+            _ => {}
+        },
+        ("nvl" | "ifnull" | "coalesce", args) => {
+            for arg in args {
+                rendered_kinds(arg, schema, kinds);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn through_instants(expr: Expr, schema: &DFSchema) -> Expr {
+    match expr {
+        Expr::Alias(alias) => Expr::Alias(Alias {
+            expr: Box::new(through_instants(*alias.expr, schema)),
+            ..alias
+        }),
+        Expr::ScalarFunction(ScalarFunction { func, args }) => {
+            let args = match func.name() {
+                "__repark_timestamp_to_string__" => args
+                    .into_iter()
+                    .map(|value| instant_of_wall(value, schema))
+                    .collect(),
+                "nvl" | "ifnull" | "coalesce" => args
+                    .into_iter()
+                    .map(|arg| through_instants(arg, schema))
+                    .collect(),
+                _ => args,
+            };
+            Expr::ScalarFunction(ScalarFunction { func, args })
+        }
+        other => other,
+    }
+}
+
+fn instant_of_wall(value: Expr, schema: &DFSchema) -> Expr {
+    if !matches!(
+        value.get_type(schema),
+        Ok(DataType::Timestamp(TimeUnit::Microsecond, None))
+    ) {
+        return value;
+    }
+    let instant = DataType::Timestamp(TimeUnit::Microsecond, Some(Arc::from("UTC")));
+    crate::zone_seam::seam_call(value.clone(), &instant, false).unwrap_or(value)
 }
 
 #[must_use]
@@ -215,11 +399,7 @@ fn is_ntz_cast_call(expr: &Expr) -> bool {
 
 #[must_use]
 pub fn parse_timestamp_ntz_wall(text: &str) -> Option<i64> {
-    let wall = wall_without_zone(text);
-    let parsed = string_to_datetime(&Utc, wall.trim()).ok()?;
-    parsed
-        .timestamp_nanos_opt()
-        .map(|nanos| nanos.div_euclid(1_000))
+    crate::spark_string_timestamp::string_to_wall_micros(text)
 }
 
 fn ntz_timestamp_type() -> DataType {
@@ -270,6 +450,7 @@ fn cast_refusal(
 struct SparkTimestampNtzCast {
     try_cast: bool,
     fragment: bool,
+    rendered: bool,
     signature: Signature,
 }
 
@@ -278,7 +459,15 @@ impl SparkTimestampNtzCast {
         Self {
             try_cast,
             fragment: false,
+            rendered: false,
             signature: Signature::any(1, Volatility::Volatile),
+        }
+    }
+
+    fn rendered() -> Self {
+        Self {
+            rendered: true,
+            ..Self::new(false)
         }
     }
 
@@ -290,15 +479,16 @@ impl SparkTimestampNtzCast {
         }
     }
 
-    fn forces_null(&self, source: &DataType) -> bool {
-        self.fragment
-            && (is_string_source(source) || matches!(source, DataType::Date32 | DataType::Date64))
+    fn forces_null(source: &DataType) -> bool {
+        is_string_source(source) || matches!(source, DataType::Date32 | DataType::Date64)
     }
 }
 
 impl PartialEq for SparkTimestampNtzCast {
     fn eq(&self, other: &Self) -> bool {
-        self.try_cast == other.try_cast && self.fragment == other.fragment
+        self.try_cast == other.try_cast
+            && self.fragment == other.fragment
+            && self.rendered == other.rendered
     }
 }
 
@@ -342,7 +532,9 @@ impl ScalarUDFImpl for SparkTimestampNtzCast {
                     let arg = scalar.map_or_else(|| field.name().to_owned(), ToString::to_string);
                     return Err(cast_refusal(self.try_cast, &arg, field.data_type(), scalar));
                 }
-                field.is_nullable() || self.try_cast || self.forces_null(field.data_type())
+                field.is_nullable()
+                    || self.try_cast
+                    || (!self.rendered && Self::forces_null(field.data_type()))
             }
             None => true,
         };
@@ -356,15 +548,13 @@ impl ScalarUDFImpl for SparkTimestampNtzCast {
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         let ansi = spark_ansi_enabled_from_options(args.config_options.as_ref());
         let tolerate = self.try_cast || !ansi;
-        let single_of = if self.fragment {
-            crate::timestamp_ltz_ntz::ntz_fragment_single
-        } else {
-            crate::timestamp_ltz_ntz::ntz_single
-        };
         match args.args.first() {
-            Some(ColumnarValue::Array(array)) => single_of(array, &args, tolerate),
+            Some(ColumnarValue::Array(array)) => {
+                crate::timestamp_ltz_ntz::ntz_single(array, &args, tolerate)
+            }
             Some(ColumnarValue::Scalar(scalar)) => {
-                let single = single_of(&scalar.to_array()?, &args, tolerate)?;
+                let single =
+                    crate::timestamp_ltz_ntz::ntz_single(&scalar.to_array()?, &args, tolerate)?;
                 let arrays = ColumnarValue::values_to_arrays(std::slice::from_ref(&single))?;
                 Ok(ColumnarValue::Scalar(ScalarValue::try_from_array(
                     &arrays[0], 0,
@@ -409,6 +599,9 @@ fn literal_wall_name(arg: &Expr) -> String {
     let wall = match arg {
         Expr::Literal(ScalarValue::Int64(Some(micros)), _) => {
             DateTime::from_timestamp_micros(*micros).map(|utc| utc.naive_utc())
+        }
+        Expr::Literal(ScalarValue::Int32(Some(micros)), _) => {
+            DateTime::from_timestamp_micros(i64::from(*micros)).map(|utc| utc.naive_utc())
         }
         _ => None,
     };
@@ -495,7 +688,8 @@ impl ScalarUDFImpl for SparkTimestampNtzLiteral {
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         match args.args.first() {
             Some(ColumnarValue::Array(array)) => {
-                let ticks = array.as_primitive::<Int64Type>();
+                let ticks = datafusion::arrow::compute::cast(array.as_ref(), &DataType::Int64)?;
+                let ticks = ticks.as_primitive::<Int64Type>();
                 let mut builder = TimestampMicrosecondArray::builder(ticks.len());
                 for row in 0..ticks.len() {
                     if ticks.is_null(row) {
@@ -508,6 +702,9 @@ impl ScalarUDFImpl for SparkTimestampNtzLiteral {
             }
             Some(ColumnarValue::Scalar(ScalarValue::Int64(micros))) => Ok(ColumnarValue::Scalar(
                 ScalarValue::TimestampMicrosecond(*micros, None),
+            )),
+            Some(ColumnarValue::Scalar(ScalarValue::Int32(micros))) => Ok(ColumnarValue::Scalar(
+                ScalarValue::TimestampMicrosecond(micros.map(i64::from), None),
             )),
             Some(ColumnarValue::Scalar(other)) => Err(DataFusionError::Plan(format!(
                 "'{TIMESTAMP_NTZ_LITERAL_NAME}' expects an Int64 wall, got {other}"

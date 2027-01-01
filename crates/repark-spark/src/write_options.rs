@@ -46,6 +46,14 @@ impl StatementWriteOptions {
     }
 
     #[must_use]
+    pub fn door_flags(&self, ctx: &datafusion::prelude::SessionContext) -> (bool, bool) {
+        (
+            self.effective_verbatim(ctx),
+            crate::spark_literals::built_session(ctx),
+        )
+    }
+
+    #[must_use]
     pub fn merge_schema(&self, ctx: &datafusion::prelude::SessionContext) -> bool {
         self.merge_schema.unwrap_or_else(|| {
             repark_functions::merge_schema::merge_schema_from_options(ctx.copied_config().options())

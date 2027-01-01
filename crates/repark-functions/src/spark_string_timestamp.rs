@@ -186,6 +186,7 @@ pub(crate) fn rewrite_string_try_cast(
     expr: &Expr,
     schema: &DFSchema,
     zone: Option<&str>,
+    built_ntz: bool,
 ) -> Option<Expr> {
     let Expr::TryCast(try_cast) = expr else {
         return None;
@@ -198,12 +199,19 @@ pub(crate) fn rewrite_string_try_cast(
     if !is_string_type(&source) {
         return None;
     }
-    Some(
-        spark_string_literal(&try_cast.expr, zone).unwrap_or_else(|| {
+    Some(spark_string_literal(&try_cast.expr, zone).map_or_else(
+        || {
             Expr::ScalarFunction(ScalarFunction::new_udf(
                 crate::timestamp_ltz_ntz::try_to_timestamp_udf(),
                 vec![*try_cast.expr.clone()],
             ))
-        }),
-    )
+        },
+        |literal| {
+            if built_ntz {
+                crate::timestamp_ntz_cast::nullable_literal(literal)
+            } else {
+                literal
+            }
+        },
+    ))
 }

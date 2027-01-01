@@ -82,8 +82,8 @@ another defect; this seat converts whatever instant it is given. Twelve cells, A
 
 On the last three doors the head keeps main's instant and takes Spark's text form, so it stores neither main's text
 nor Spark's. The added rows found the same literal on `UPDATE … SET d = <literal>` with no `WHERE` (two cells, main
-and head both `2024-03-10 02:30:00`). The pins hold all twelve at the head's answer
-(`python/repark/tests/writes/test_store_timestamp_utc_1.py`, `expect: head`).
+and head both `2024-03-10 02:30:00`). The pins hold all twelve at Spark's answer
+(`python/repark/tests/writes/test_store_timestamp_utc_1.py`, `expect: spark` on every cell).
 
 ## What stays
 

@@ -42,11 +42,9 @@ def test_fixture_covers_every_cell() -> None:
     assert set(ORACLE) == set(CELLS)
 
 
-def test_card_lines_are_the_ntz_build_gap_literals() -> None:
-    lines = sorted(key for key, cell in CELLS.items() if cell.card_line)
-    assert len(lines) == 12
-    assert all(ORACLE[key]["expect"] == "head" for key in lines)
-    assert all(ORACLE[key]["expect"] == "spark" for key in CELLS if key not in lines)
+def test_every_cell_expects_sparks_answer() -> None:
+    assert not any(cell.card_line for cell in CELLS.values())
+    assert all(ORACLE[key]["expect"] == "spark" for key in CELLS)
 
 
 @pytest.mark.parametrize("key", sorted(CELLS))

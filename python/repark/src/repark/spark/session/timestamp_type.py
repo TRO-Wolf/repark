@@ -80,6 +80,18 @@ def is_default_timestamp_ntz() -> bool:
     return active_timestamp_type() == TIMESTAMP_NTZ_VALUE
 
 
+def is_built_timestamp_ntz() -> bool:
+    """True when the live session was built with an NTZ default ``TIMESTAMP``."""
+    try:
+        from repark.spark.session.session_core import ReparkSession
+
+        session = ReparkSession.getActiveSession()
+        raw = None if session is None else session._builder_config.get(TIMESTAMP_TYPE_KEY)
+    except Exception:
+        return False
+    return isinstance(raw, str) and raw.strip() == TIMESTAMP_NTZ_VALUE
+
+
 def default_timestamp_arrow_type() -> pa.DataType:
     """Arrow type for an inferred bare ``TIMESTAMP`` column."""
     from repark.spark.types import repark_type_to_arrow

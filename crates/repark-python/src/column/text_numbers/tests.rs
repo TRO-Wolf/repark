@@ -4,7 +4,7 @@ use super::*;
 use crate::column::PyColumn;
 
 fn parsed(sql: &str) -> Expr {
-    PyColumn::sql(sql, false)
+    PyColumn::sql(sql, false, false)
         .unwrap_or_else(|error| panic!("{sql}: {error}"))
         .expr()
 }

@@ -18,7 +18,7 @@ use datafusion::logical_expr::{
     ColumnarValue, ScalarFunctionArgs, ScalarUDF, ScalarUDFImpl, Signature, Volatility,
 };
 
-pub(crate) mod ntz_ltz_widen;
+pub mod ntz_ltz_widen;
 mod session_wall;
 pub mod spark_date_part;
 

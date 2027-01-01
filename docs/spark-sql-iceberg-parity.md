@@ -10982,6 +10982,18 @@ the pin rather than obeying it.
 > writes silently (Spark refuses; R-NTZ-S2-2, its own unit); the RePark catalog does not
 > adopt a Spark `type=hadoop` warehouse (registered ICE-CATALOG-SESSION-HADOOP-1;
 > R-NTZ-S3-6).
+>
+> **Dated note (2026-12-31, PR #1736, not merged):** three shapes stay as `staging` or an
+> earlier round of the pull request left them, counted on its sixth independent review's
+> generator (3,000 statements, seed 7319026, five zones, ANSI off and on). Statement 408,
+> `CAST(nvl(timestamp_seconds(…), CAST(<text> AS TIMESTAMP_NTZ)) AS TIMESTAMP_NTZ)`, is nullable
+> where Spark 4.1.2 and `staging` type it non-null: 4 cells in each of the default, run-time-set
+> and built kinds; its values and stored rows are Spark's. Statements 460 and 1085: text that
+> carries a zone, beside a wall in `IN` or `<=`, keeps the zone under the pull request's string
+> grammar and then meets the older nanosecond coercion, which reads that zone where Spark
+> compares the wall: 1 cell each in the default and run-time-set kinds. **Pins:** none in the
+> tree; the cells are the review's generator statements, re-counted on the pull request's
+> GitHub CI wheel of `d16e59502`.
 
 ### TZ-7 — a zoneless TIMESTAMP input is read as UTC, not as a session-zone wall clock
 

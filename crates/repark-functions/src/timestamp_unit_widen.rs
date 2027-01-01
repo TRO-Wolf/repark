@@ -13,7 +13,10 @@ use datafusion::logical_expr::{
 };
 use datafusion::optimizer::AnalyzerRule;
 
+use crate::timestamp_type::spark_timestamp_type_from_options;
+
 mod nested;
+mod wall_text;
 
 pub(crate) use nested::{
     SparkNestedDatetimeWiden, common_datetime_type, install_datetime_operands,
@@ -45,9 +48,11 @@ const TYPE_COERCION_RULE: &str = "type_coercion";
 pub struct SparkTimestampUnitWiden;
 
 impl AnalyzerRule for SparkTimestampUnitWiden {
-    fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> Result<LogicalPlan> {
+    fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> Result<LogicalPlan> {
         let mut retyped = false;
-        plan.transform_up_with_subqueries(|node| widen_node(node, &mut retyped))
+        let hint = !spark_timestamp_type_from_options(config).is_ntz();
+        let plan = wall_text::keep_walls_on_the_spark_door(plan, config)?;
+        plan.transform_up_with_subqueries(|node| widen_node(node, &mut retyped, hint))
             .data()
     }
 
@@ -200,6 +205,7 @@ fn share_unit(
     schema: &DFSchema,
     unit_of: impl Fn(usize, &DataType) -> Option<TimeUnit>,
     dates: bool,
+    hint: bool,
 ) -> Result<Transformed<Vec<Expr>>> {
     let mut types = Vec::with_capacity(operands.len());
     for operand in &operands {
@@ -213,7 +219,10 @@ fn share_unit(
         .enumerate()
         .map(|(index, data_type)| unit_of(index, data_type))
         .collect();
-    let Some(target) = SharedTarget::of(&types, &units, dates) else {
+    let hinted = (dates && hint)
+        .then(|| hinted_types(&operands, &types, schema))
+        .flatten();
+    let Some(target) = SharedTarget::of(hinted.as_deref().unwrap_or(&types), &units, dates) else {
         return Ok(Transformed::no(operands));
     };
     let mut widened = Vec::with_capacity(operands.len());
@@ -224,6 +233,41 @@ fn share_unit(
         }
     }
     Ok(Transformed::yes(widened))
+}
+
+fn hinted_types(operands: &[Expr], types: &[DataType], schema: &DFSchema) -> Option<Vec<DataType>> {
+    if types
+        .iter()
+        .any(|data_type| timestamp_zone(data_type).is_some())
+        || !types.iter().any(joins_a_zoned_timestamp)
+    {
+        return None;
+    }
+    let mut hinted = types.to_vec();
+    let mut found = false;
+    for (operand, data_type) in operands.iter().zip(hinted.iter_mut()) {
+        if let DataType::Timestamp(unit, None) = data_type
+            && let Some(zone) = case_zone(operand, schema)
+        {
+            *data_type = DataType::Timestamp(*unit, Some(zone));
+            found = true;
+        }
+    }
+    found.then_some(hinted)
+}
+
+fn case_zone(operand: &Expr, schema: &DFSchema) -> Option<Arc<str>> {
+    let Expr::Case(case) = operand else {
+        return None;
+    };
+    case.when_then_expr
+        .iter()
+        .map(|(_, then)| then.as_ref())
+        .chain(case.else_expr.as_deref())
+        .find_map(|branch| match branch.get_type(schema) {
+            Ok(DataType::Timestamp(_, Some(zone))) => Some(zone),
+            _ => case_zone(branch, schema),
+        })
 }
 
 fn scalar_unit(_index: usize, data_type: &DataType) -> Option<TimeUnit> {
@@ -238,22 +282,23 @@ fn only_list_unit(_index: usize, data_type: &DataType) -> Option<TimeUnit> {
     list_unit(data_type)
 }
 
-fn widen_function(function: ScalarFunction, schema: &DFSchema) -> Result<Transformed<Expr>> {
-    let name = function.func.name().to_ascii_lowercase();
-    let ScalarFunction { func, args } = function;
+fn widen_call(call: ScalarFunction, schema: &DFSchema, hint: bool) -> Result<Transformed<Expr>> {
+    let name = call.func.name().to_ascii_lowercase();
+    let ScalarFunction { func, args } = call;
     let rebuilt = if SHARED_ARGUMENTS.contains(&name.as_str()) {
-        share_unit(args, schema, scalar_unit, true)?
+        share_unit(args, schema, scalar_unit, true, hint)?
     } else if SHARED_AFTER_FIRST.contains(&name.as_str()) {
         share_unit(
             args,
             schema,
             |index, data_type| (index > 0).then(|| timestamp_unit(data_type)).flatten(),
             true,
+            hint,
         )?
     } else if LIST_AND_ELEMENT.contains(&name.as_str()) {
-        share_unit(args, schema, list_or_element_unit, false)?
+        share_unit(args, schema, list_or_element_unit, false, false)?
     } else if LISTS.contains(&name.as_str()) {
-        share_unit(args, schema, only_list_unit, false)?
+        share_unit(args, schema, only_list_unit, false, false)?
     } else {
         Transformed::no(args)
     };
@@ -279,7 +324,7 @@ fn widen_aggregate_zero(
         )));
     }
     let lambdas = args.split_off(2);
-    share_unit(args, schema, aggregate_zero_unit, false)?.map_data(|mut shared| {
+    share_unit(args, schema, aggregate_zero_unit, false, false)?.map_data(|mut shared| {
         shared.extend(lambdas);
         Ok(Expr::HigherOrderFunction(HigherOrderFunction::new(
             func, shared,
@@ -287,9 +332,9 @@ fn widen_aggregate_zero(
     })
 }
 
-fn widen_case(case: Case, schema: &DFSchema) -> Result<Transformed<Expr>> {
+fn widen_case(case: Case, schema: &DFSchema, hint: bool) -> Result<Transformed<Expr>> {
     share_case(case, |operands| {
-        share_unit(operands, schema, scalar_unit, true)
+        share_unit(operands, schema, scalar_unit, true, hint)
     })
 }
 
@@ -375,15 +420,15 @@ fn exactly<T, const N: usize>(operands: Vec<T>) -> Result<[T; N]> {
     })
 }
 
-fn widen_expr(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
+fn widen_expr(expr: Expr, schema: &DFSchema, hint: bool) -> Result<Transformed<Expr>> {
     match expr {
-        Expr::ScalarFunction(function) => widen_function(function, schema),
-        Expr::Case(case) => widen_case(case, schema),
+        Expr::ScalarFunction(function) => widen_call(function, schema, hint),
+        Expr::Case(case) => widen_case(case, schema, hint),
         Expr::HigherOrderFunction(function) if function.func.name() == "aggregate" => {
             widen_aggregate_zero(function, schema)
         }
         Expr::BinaryExpr(BinaryExpr { left, op, right }) if is_comparison(op) => {
-            share_unit(vec![*left, *right], schema, scalar_unit, true)?.map_data(|operands| {
+            share_unit(vec![*left, *right], schema, scalar_unit, true, hint)?.map_data(|operands| {
                 let [left, right] = exactly(operands)?;
                 Ok(Expr::BinaryExpr(BinaryExpr {
                     left: Box::new(left),
@@ -397,8 +442,8 @@ fn widen_expr(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
             negated,
             low,
             high,
-        }) => {
-            share_unit(vec![*expr, *low, *high], schema, scalar_unit, true)?.map_data(|operands| {
+        }) => share_unit(vec![*expr, *low, *high], schema, scalar_unit, true, hint)?.map_data(
+            |operands| {
                 let [expr, low, high] = exactly(operands)?;
                 Ok(Expr::Between(Between {
                     expr: Box::new(expr),
@@ -406,8 +451,8 @@ fn widen_expr(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
                     low: Box::new(low),
                     high: Box::new(high),
                 }))
-            })
-        }
+            },
+        ),
         Expr::InList(InList {
             expr,
             list,
@@ -416,7 +461,7 @@ fn widen_expr(expr: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
             let mut operands = Vec::with_capacity(list.len() + 1);
             operands.push(*expr);
             operands.extend(list);
-            share_unit(operands, schema, scalar_unit, true)?.map_data(|mut operands| {
+            share_unit(operands, schema, scalar_unit, true, hint)?.map_data(|mut operands| {
                 let list = operands.split_off(1);
                 let [expr] = exactly(operands)?;
                 Ok(Expr::InList(InList {
@@ -591,7 +636,7 @@ fn widen_values_dates(values: Values) -> Result<Transformed<LogicalPlan>> {
     })))
 }
 
-fn widen_node(plan: LogicalPlan, retyped: &mut bool) -> Result<Transformed<LogicalPlan>> {
+fn widen_node(plan: LogicalPlan, typed: &mut bool, hint: bool) -> Result<Transformed<LogicalPlan>> {
     let (plan, dated) = match plan {
         LogicalPlan::Values(values) => {
             let widened = widen_values_dates(values)?;
@@ -599,18 +644,18 @@ fn widen_node(plan: LogicalPlan, retyped: &mut bool) -> Result<Transformed<Logic
         }
         other => (other, false),
     };
-    *retyped |= dated;
-    let widened = widen_plan(plan)?;
+    *typed |= dated;
+    let widened = widen_plan(plan, hint)?;
     if widened.transformed || dated {
         return Ok(Transformed::yes(widened.data));
     }
-    if !*retyped {
+    if !*typed {
         return Ok(widened);
     }
     widened.data.recompute_schema().map(Transformed::yes)
 }
 
-fn widen_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
+fn widen_plan(plan: LogicalPlan, hint: bool) -> Result<Transformed<LogicalPlan>> {
     if let LogicalPlan::Union(union) = &plan {
         return Ok(match widen_union(union)? {
             Some(widened) => Transformed::yes(widened),
@@ -624,7 +669,7 @@ fn widen_plan(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
     let name_preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
-        let rewritten = expr.transform_up(|node| widen_expr(node, &schema))?;
+        let rewritten = expr.transform_up(|node| widen_expr(node, &schema, hint))?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
     })?;
     if transformed.transformed {

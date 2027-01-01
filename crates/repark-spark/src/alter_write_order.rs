@@ -75,6 +75,9 @@ pub(crate) fn verbatim_write_order_sql(sql: &str) -> Option<std::borrow::Cow<'_,
 }
 
 pub(crate) fn try_parse_write_order_ddl(sql: &str) -> Option<Result<WriteOrderDdl>> {
+    if !repark_iceberg::write::alter::starts_with_alter(sql) {
+        return None;
+    }
     let significant = tokenize_significant(sql)?;
     if significant.len() < 4 {
         return None;
@@ -552,4 +555,24 @@ fn transform_width(arguments: &[TermArgument], described: &str) -> Result<u32> {
         .ok_or_else(|| {
             illegal_argument_error(format!("Unsupported width for transform: {described}"))
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, Instant};
+
+    use super::try_parse_write_order_ddl;
+
+    #[test]
+    fn a_long_values_statement_is_not_tokenized_as_write_order_ddl() {
+        let rows = vec!["(1, 'WRITE ORDERED BY', TIMESTAMP '2024-01-01 00:00:00')"; 100_000];
+        let sql = format!("INSERT INTO t VALUES {}", rows.join(", "));
+        let started = Instant::now();
+        assert!(try_parse_write_order_ddl(&sql).is_none());
+        assert!(
+            started.elapsed() < Duration::from_millis(50),
+            "{:?}",
+            started.elapsed()
+        );
+    }
 }

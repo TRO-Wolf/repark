@@ -23,12 +23,19 @@ def _spark_micros(value: datetime.datetime) -> int:
 
 
 def _lit_datetime(value: datetime.datetime) -> Column:
-    from repark.spark.session.timestamp_type import is_default_timestamp_ntz
+    from repark.spark.session.timestamp_type import (
+        is_built_timestamp_ntz,
+        is_default_timestamp_ntz,
+    )
 
     wall = value if value.tzinfo is None else value.astimezone(datetime.UTC).replace(tzinfo=None)
     text = wall.strftime("%Y-%m-%d %H:%M:%S.%f").rstrip("0").rstrip(".")
     micros = _spark_micros(value)
-    if micros < _SPARK_REBASE_MICROS or (value.tzinfo is None and is_default_timestamp_ntz()):
+    if value.tzinfo is None and is_built_timestamp_ntz():
+        since = wall - datetime.datetime(1970, 1, 1)
+        wall_micros = (since.days * 86_400 + since.seconds) * 1_000_000 + since.microseconds
+        parts = _native.PyColumnParts.lit_timestamp_ntz(wall_micros, text)
+    elif micros < _SPARK_REBASE_MICROS or (value.tzinfo is None and is_default_timestamp_ntz()):
         parts = _native.PyColumnParts.lit_timestamp(text)
     else:
         parts = _native.PyColumnParts.lit_timestamp_micros(micros, text)

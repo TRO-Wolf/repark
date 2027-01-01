@@ -106,6 +106,7 @@ fn core_evidence(expr: &Expr, branches: bool) -> Evidence {
                 .chain(case.else_expr.as_deref()),
         ),
         Expr::Literal(ScalarValue::TimestampMicrosecond(_, None), _) => Evidence::Wall,
+        _ if crate::spark_type_planner::is_written_ltz_cast(base) => Evidence::NamedInstant,
         Expr::TryCast(cast) if is_written_timestamp(cast.field.data_type()) && !shifted => {
             Evidence::Timestamp
         }
