@@ -809,3 +809,72 @@ async fn a_delete_whose_condition_holds_text_beside_a_wall_in_a_list_of_dates_ke
         );
     }
 }
+
+const TEXT_BESIDE_A_WALL: &str = "CASE WHEN id = 4 THEN 'not a time' ELSE n END";
+
+#[tokio::test]
+async fn text_beside_a_wall_read_through_a_cte_or_an_in_subquery_compares_as_spark_with_ansi_off() {
+    for session in [default_kind("false"), built("false")] {
+        let cte = format!(
+            "WITH c AS (SELECT id, {TEXT_BESIDE_A_WALL} AS v FROM t) SELECT id FROM c \
+             WHERE v IN (DATE '2024-03-10', DATE '2024-11-03')"
+        );
+        assert_eq!(ids(&session, &cte).await, Vec::<i32>::new(), "{cte}");
+        let subquery = format!(
+            "SELECT id FROM t WHERE {TEXT_BESIDE_A_WALL} IN (SELECT CAST(n AS DATE) FROM t)"
+        );
+        assert_eq!(
+            ids(&session, &subquery).await,
+            Vec::<i32>::new(),
+            "{subquery}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_merge_deleting_through_a_subquery_of_text_beside_a_wall_keeps_spark_rows() {
+    for session in [default_kind("false"), built("false")] {
+        let warehouse = tempfile::TempDir::new().expect("warehouse");
+        session
+            .register_memory_catalog("ice", warehouse.path().to_str().expect("path"))
+            .await
+            .expect("catalog");
+        collected(&session, "CREATE NAMESPACE ice.ns").await;
+        collected(
+            &session,
+            "CREATE TABLE ice.ns.d USING iceberg AS SELECT id, n FROM t",
+        )
+        .await;
+        collected(
+            &session,
+            &format!(
+                "MERGE INTO ice.ns.d AS g USING (SELECT id FROM (SELECT id, {TEXT_BESIDE_A_WALL} AS v \
+                 FROM t) y WHERE v IN (DATE '2024-03-10', DATE '2024-11-03')) AS r ON g.id = r.id \
+                 WHEN MATCHED THEN DELETE"
+            ),
+        )
+        .await;
+        assert_eq!(
+            ids(&session, "SELECT id FROM ice.ns.d").await,
+            vec![1, 2, 3, 4]
+        );
+    }
+}
+
+#[tokio::test]
+async fn an_nvl2_testing_a_number_beside_text_and_an_instant_plans_in_a_built_session_with_ansi_on()
+{
+    let session = built("true");
+    let sql = "SELECT id, nvl2(id, '2024-11-03 01:30:00', CAST(n AS TIMESTAMP_LTZ)) \
+               <=> TIMESTAMP_LTZ '2024-11-03 05:30:00 UTC' AS v FROM t ORDER BY id";
+    let mut flags = Vec::new();
+    for batch in collected(&session, sql).await {
+        let column = batch
+            .column(1)
+            .as_any()
+            .downcast_ref::<BooleanArray>()
+            .expect("flags");
+        flags.extend(column.iter());
+    }
+    assert_eq!(flags, vec![Some(true); 4], "{sql}");
+}
